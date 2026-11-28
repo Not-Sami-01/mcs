@@ -33,12 +33,15 @@ export function BlockRenderer({
   chrome,
   services = [],
   edit,
+  pagePath,
 }: {
   blocks: PageBlock[] | null | undefined;
   chrome: SiteChrome;
   /** Published services for auto/manual grids; resolved once per page. */
   services?: Service[];
   edit?: { pageId: number | string; updatedAt?: string | null };
+  /** Page path, so the form block knows which form it is rendering. */
+  pagePath?: string;
 }) {
   const blockTypes = PAGE_BLOCKS.map((block) => ({
     value: block.slug,
@@ -52,7 +55,7 @@ export function BlockRenderer({
         if (block.hidden && !edit) return null;
 
         const key = block.id ?? `${block.blockType}-${index}`;
-        const rendered = renderBlock(block, chrome, services, key);
+        const rendered = renderBlock(block, chrome, services, key, pagePath);
         const schema = edit ? getEditableSchema(block.blockType) : [];
 
         if (!edit || schema.length === 0) return rendered;
@@ -105,7 +108,13 @@ function blockLabel(blockType: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
-function renderBlock(block: PageBlock, chrome: SiteChrome, services: Service[], key: string) {
+function renderBlock(
+  block: PageBlock,
+  chrome: SiteChrome,
+  services: Service[],
+  key: string,
+  pagePath?: string,
+) {
   switch (block.blockType) {
     case 'hero':
       return <Hero key={key} block={block} chrome={chrome} />;
@@ -130,7 +139,7 @@ function renderBlock(block: PageBlock, chrome: SiteChrome, services: Service[], 
     case 'certificates':
       return <Certificates key={key} block={block} />;
     case 'inspectionForm':
-      return <InspectionForm key={key} block={block} />;
+      return <InspectionForm key={key} block={block} pagePath={pagePath} />;
     case 'faq':
       return <Faq key={key} block={block} />;
     case 'cta':

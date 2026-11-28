@@ -210,6 +210,37 @@
     "body": "The page could not be loaded. Please try again.",
     "retry": "Try again"
   },
+  "forms": {
+    "name": "Your name",
+    "phone": "Phone number",
+    "phoneHint": "We call this number to confirm the visit.",
+    "email": "Email (optional)",
+    "city": "City",
+    "area": "Area or neighbourhood",
+    "propertyType": "Property type",
+    "pestType": "Pest or problem",
+    "preferredTime": "Preferred time",
+    "message": "Message",
+    "choose": "Choose one",
+    "consent": "I agree to be contacted about this enquiry.",
+    "website": "Leave this field empty",
+    "submit": "Send message",
+    "sending": "Sending…",
+    "successTitle": "Message sent",
+    "successBody": "Thank you. Your message has reached us.",
+    "errorTitle": "Your message was not sent",
+    "errorBody": "Check the fields marked below and try again, or call us instead.",
+    "required": "Required",
+    "propertyTypes": {
+      "house": "House",
+      "apartment": "Apartment",
+      "office": "Office",
+      "shop": "Shop",
+      "warehouse": "Warehouse",
+      "farm": "Farm or agricultural",
+      "other": "Other"
+    }
+  },
   "whatsapp": {
     "greeting": "Hi MCS, I would like help with pest control.",
     "order": "Hi MCS, I would like to order: {item}. {url}"

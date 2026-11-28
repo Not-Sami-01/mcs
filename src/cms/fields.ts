@@ -48,10 +48,13 @@ export function emailField(args: Extra<TextField> & { label: string }): TextFiel
   return textField({
     ...args,
     preset: 'emailAddress',
-    validate: (value: string | string[] | null | undefined) =>
-      typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+    validate: (value: string | string[] | null | undefined) => {
+      // Optional fields are valid when empty; only a filled value is checked.
+      if (value === null || value === undefined || value === '') return true;
+      return typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
         ? true
-        : 'Enter a valid email address.',
+        : 'Enter a valid email address.';
+    },
   });
 }
 

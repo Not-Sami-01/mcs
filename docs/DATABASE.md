@@ -1,6 +1,6 @@
 # DATABASE — Collections, Access and Migrations
 
-> **Status:** `users` (including two-factor columns), `media`, `categories`, `pages`, `services`, `locations`, `products`, `price-history`, `posts`, `reviews`, `leads`, `audit-logs`, `site-settings` and `navigation` are implemented (CP-1.3–CP-6.1, leads 2026-11-28); `lead-photos` and `redirects` are designed, not implemented. Update this file in the same commit as any schema change (`AGENTS.md` section 3).
+> **Status:** `users` (including two-factor columns), `media`, `categories`, `pages`, `services`, `locations`, `products`, `price-history`, `posts`, `reviews`, `leads`, `audit-logs`, `rate-limits`, `site-settings` and `navigation` are implemented (CP-1.3–CP-6.2, leads 2026-11-28); `lead-photos` and `redirects` are designed, not implemented. Update this file in the same commit as any schema change (`AGENTS.md` section 3).
 > Payload defines the schema from collection configs and generates the PostgreSQL tables (Drizzle). Field shapes below are the intended design. Verify exact option names against the installed Payload version.
 
 ---
@@ -109,7 +109,7 @@ Auth (two-factor, implemented CP-2.2, ADR-008):
 | `retainUntil`                                                                 | From the retention setting (Q12)                    |
 | Indexes: `createdAt`, `leadStatus`, `assignedTo`. Delete is Super Admin only. |
 
-Implemented in `src/collections/Leads.ts` with hooks in `src/leads/hooks.ts`. No drafts and no public read: the form routes (CP-6.2) will create leads with `overrideAccess` after validating, spam-checking and rate-limiting the request. `retainUntil` is stamped on create from `site-settings.retentionMonths` (default 24) and `consentAt` from the consent checkbox. A new lead emails `site-settings.leadAlertRecipients`; `LEADS_ALERT_TO` is used only when that list is empty. Delivery is best-effort: `alertSentAt` records success and `alertError` shows a failure in the inbox instead of silently dropping it. `photos[]` waits for `lead-photos` in CP-6.3.
+Implemented in `src/collections/Leads.ts` with hooks in `src/leads/hooks.ts`. No drafts and no public read: the public route (CP-6.2, `src/leads/submit.ts`) creates leads with `overrideAccess` after validating, spam-checking and rate-limiting the request. `retainUntil` is stamped on create from `site-settings.retentionMonths` (default 24) and `consentAt` from the consent checkbox. A new lead emails `site-settings.leadAlertRecipients`; `LEADS_ALERT_TO` is used only when that list is empty. Delivery is best-effort: `alertSentAt` records success and `alertError` shows a failure in the inbox instead of silently dropping it. `photos[]` waits for `lead-photos` in CP-6.3.
 
 ### `lead-photos`
 
@@ -136,9 +136,9 @@ Payload upload collection on the Filebase **public** bucket: `alt` (required, `a
 
 Access: **no HTTP writes at all** (`create`, `update`, `delete` return false); wrote only by server hooks with `overrideAccess: true`. Read: Super Admin only. Hooks live in `src/audit/hooks.ts`; the TOTP plugin reports through `onAuditEvent` (`src/audit/log.ts`). `price_change` is written by the products hook (CP-5.3) and `export` by the product CSV export route (CP-5.4).
 
-### `rate_limits` (internal table, ADR-009)
+### `rate_limits` (implemented 2026-11-28, ADR-009)
 
-`key`, `windowStart`, `count`. Cleaned by a scheduled job.
+`key` (route plus salted IP hash, indexed), `windowStart` (indexed), `count`. Collection `rate-limits`, hidden from the admin and closed to every HTTP operation; only `src/leads/rate-limit.ts` touches it with `overrideAccess`. Fixed windows: public leads allow 5 submissions per 15 minutes per key. The limiter deletes older windows for the same key on each new window, so the table stays small without a separate job.
 
 ### Globals
 
@@ -178,6 +178,7 @@ Every block also carries a `hidden` checkbox (added with CP-4.2, default `false`
 | media         | CRUD        | CRUD               | CRUD            | R                         |
 | leads         | CRUD        | –                  | –               | CRU (no delete)           |
 | lead-photos   | R           | –                  | –               | R (via staff viewer only) |
+| rate-limits   | –           | –                  | –               | –                         |
 | redirects     | CRUD        | R                  | –               | –                         |
 | audit-logs    | R           | –                  | –               | –                         |
 | site-settings | U           | U (contact fields) | –               | –                         |
@@ -204,6 +205,7 @@ Add one entry per applied migration. Include how to roll back and what to check.
 | 2026-11-26 | `20261125_233557_cp53_products`            | CP-5.3: `products` (own + version tables), images/description/howToUse/safetyInfo/packSizes arrays, `products_rels` (category, safety documents), and `price_history`; plus `services_rels.products_id` for `services.productsUsed`. 67 statements including 7 enums.                                                                         | Generated with `payload migrate:create` against a database migrated from the 7 existing migrations only, then applied cleanly and exercised by the products integration test (5/5). Down drops the products/price-history tables, the services product relation and the enums; never run it where data matters.                                                |
 | 2026-11-26 | `20261126_024404_cp55_posts`               | CP-5.5 (partial): `posts`, `posts_rels`, `_posts_v`, `_posts_v_rels` (4 CREATE TABLE plus indexes/enums). Generated with `payload migrate:create cp55_posts` against a scratch database migrated from the previous 8 migrations only, then dropped. Down drops the posts tables; article history is lost, so never run it where data matters. | Generated with `payload migrate:create`; applied in order with the other nine on a fresh migrated database 2026-11-28. |
 | 2026-11-28 | `20261128_014341_cp55_reviews`             | CP-5.5: `reviews` (verified index, trash column) plus the `reviews` block tables for pages and services and their version tables, the `reviews` relation columns on all `*_rels` tables, and the `enum_reviews_source` enum.                                                                                                                                                                                                                        | Generated with `payload migrate:create cp55_reviews` against the database migrated through `20261126_024404_cp55_posts`; applied cleanly. Down drops the reviews and block tables and the relation columns; review data is lost, so never run it where it matters.                                                                                         |
+| 2026-11-28 | `20261128_105323_cp62_rate_limits` | CP-6.2: `rate_limits` (`key` and `window_start` indexes) plus the locked-documents relation column. | Generated with `payload migrate:create cp62_rate_limits` against the local database migrated through `cp61_leads`, then applied to the local `mcs` copy and the hosted Prisma database. Down drops the table and relation column; rate-limit counters are disposable. |
 | 2026-11-28 | `20261128_093023_cp61_leads` | CP-6.1: `leads` with `leads_items` (quote basket) and `leads_notes`, the `enum_leads_type`, `enum_leads_property_type` and `enum_leads_lead_status` enums, trash and the status/assignee/created-at indexes; plus the locked-documents relation. | Generated with `payload migrate:create cp61_leads` and applied to both the local `mcs` copy and the hosted Prisma database after recording the unlogged `cp55_posts`/`cp55_reviews` rows and removing the stale `dev` batch row. Down drops the lead tables and enums; lead history is lost, so never run it where it matters. |
 | 2026-11-23 | `20261123_105317`                          | CP-2.2: two-factor schema — `users.totp_enabled`, `totp_secret`, `totp_last_counter`, `users_totp_backup_codes` (hash + used), and `payload_totp_rate_limits` for the plugin's attempt locking.                                                                                                                                               | Generated with `payload migrate:create`; applied in order with the other three on a fresh scratch DB 2026-11-24, after which the full suite (including 5 TOTP integration tests) passed. Down drops the three columns and two tables; enrolment data is lost, so never run it against a live database.                                                         |
 

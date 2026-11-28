@@ -47,6 +47,10 @@ export const TEXT_LIMITS = {
   /** External link targets (added for block action links; not in the original table). */
   url: 200,
   emailAddress: 254,
+  /** Public lead name (CP-6.2). */
+  leadName: 80,
+  /** Public lead message (CP-6.2); docs/API.md caps it at 1,000. */
+  leadMessage: 1000,
   /** One audit-log line (CP-2.3). Never contains personal data. */
   auditSummary: 300,
   /** Hex SHA-256/HMAC output stored as an IP hash (CP-2.3). */

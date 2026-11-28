@@ -44,7 +44,7 @@ export const Leads: CollectionConfig = {
         { label: 'Free inspection request', value: 'inspection' },
       ],
     },
-    textField({ name: 'name', label: 'Name', preset: 'reviewerName', required: true }),
+    textField({ name: 'name', label: 'Name', preset: 'leadName', required: true }),
     textField({
       name: 'phone',
       label: 'Phone',
@@ -74,7 +74,7 @@ export const Leads: CollectionConfig = {
     },
     textField({ name: 'pestType', label: 'Pest', preset: 'listItem' }),
     textField({ name: 'preferredTime', label: 'Preferred time', preset: 'statLabel' }),
-    textareaField({ name: 'message', label: 'Message', preset: 'paragraph' }),
+    textareaField({ name: 'message', label: 'Message', preset: 'leadMessage' }),
     {
       name: 'items',
       label: 'Quote items',

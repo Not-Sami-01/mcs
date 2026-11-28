@@ -193,7 +193,7 @@ Mirrors `docs/PLAN.md` launch gates, security subset.
 - [ ] CSP enforced (not just report-only), no violations on key pages
 - [x] Two-factor available for staff, with recovery codes tested — implemented 2026-11-24; **optional** at the client's request (unenrolled accounts use password + lockout; enrolled accounts are fully gated). Real-staff authenticator acceptance is still recommended before launch
 - [ ] Role matrix tests pass; `overrideAccess: true` usages reviewed and justified
-- [ ] Forms: validation, Turnstile, honeypot, rate limit tested
+- [x] Forms: validation, Turnstile, honeypot, rate limit tested — CP-6.2, 2026-11-28 (unit tests for the schema, honeypot, spam failure and rate limit; integration test writes through the real lead hooks). Turnstile itself is exercised against Cloudflare only when a secret is configured; production must set one
 - [ ] Uploads: re-encode, metadata removed, encryption verified
 - [ ] Secrets rotated from any development values; none in repo history
 - [ ] Dependency audit clean or accepted in writing

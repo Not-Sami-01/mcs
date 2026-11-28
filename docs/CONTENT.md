@@ -108,6 +108,8 @@ Canonical values live in `src/cms/limits.ts`. They are starting points. Tune the
 | `emailAddress`    |    254 | Email addresses                                 |
 | `auditSummary`    |    300 | Audit-log line (no personal data)               |
 | `ipHash`          |     64 | Salted IP hash in the audit log                 |
+| `leadName`        |     80 | Name on a public contact, quote or inspection lead |
+| `leadMessage`     |  1,000 | Message on a public lead                        |
 
 ### Count limits (items)
 

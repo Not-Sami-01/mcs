@@ -65,9 +65,9 @@ export const pageGroupB = [
       },
       {
         blockType: 'inspectionForm',
-        headline: 'Start with the inspection',
+        headline: 'Request your quote',
         shortParagraph:
-          'A free inspection gives us the information to quote accurately and gives you a chance to meet the team before committing.',
+          'Send the property, pest and area details. We will confirm whether an inspection is needed and prepare a clear quote.',
       },
       {
         blockType: 'cta',

@@ -28,7 +28,13 @@ export async function PageView({
   return (
     <div>
       {hasHero ? null : <h1 className="sr-only">{page.title}</h1>}
-      <BlockRenderer blocks={page.layout} chrome={chrome} services={services} edit={edit} />
+      <BlockRenderer
+        blocks={page.layout}
+        chrome={chrome}
+        services={services}
+        edit={edit}
+        pagePath={page.path ?? ''}
+      />
     </div>
   );
 }

@@ -9,6 +9,7 @@ import * as migration_20261125_233557_cp53_products from './20261125_233557_cp53
 import * as migration_20261126_024404_cp55_posts from './20261126_024404_cp55_posts';
 import * as migration_20261128_014341_cp55_reviews from './20261128_014341_cp55_reviews';
 import * as migration_20261128_093023_cp61_leads from './20261128_093023_cp61_leads';
+import * as migration_20261128_105323_cp62_rate_limits from './20261128_105323_cp62_rate_limits';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261128_093023_cp61_leads.up,
     down: migration_20261128_093023_cp61_leads.down,
-    name: '20261128_093023_cp61_leads'
+    name: '20261128_093023_cp61_leads',
+  },
+  {
+    up: migration_20261128_105323_cp62_rate_limits.up,
+    down: migration_20261128_105323_cp62_rate_limits.down,
+    name: '20261128_105323_cp62_rate_limits'
   },
 ];

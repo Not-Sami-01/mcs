@@ -177,6 +177,12 @@ export const pageGroupA = [
         headline: 'Contact details',
       },
       {
+        blockType: 'inspectionForm',
+        headline: 'Send us a message',
+        shortParagraph:
+          'Tell us what you have seen and where the property is. We will reply with the next useful step.',
+      },
+      {
         blockType: 'textBlocks',
         headline: 'What to include in your message',
         paragraphs: [

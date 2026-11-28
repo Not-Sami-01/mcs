@@ -252,8 +252,8 @@
 
 ### CP-6.2 — Public forms
 
-- [ ] Contact, Get a Quote, Free Inspection forms; short; Zod on server; Turnstile; honeypot; rate limit
-- [ ] Accessible errors, no re-asking known data, works without JavaScript where practical
+- [x] Contact, Get a Quote, Free Inspection forms; short; Zod on server; Turnstile; honeypot; rate limit (2026-11-28; one validated service behind `POST /api/public/leads`, every text field capped from `limits.ts`, phone normalised to `+92…`, 5 requests per 15 minutes per salted IP in `rate_limits`. Turnstile fails closed in production; without a secret it is skipped in development/staging)
+- [x] Accessible errors, no re-asking known data, works without JavaScript where practical (2026-11-28; inline field errors with `aria-invalid`/`aria-describedby`, an alert summary with focus, native labels and browser validation. The same `<form>` posts normally without JavaScript and the route answers with a plain HTML page. The quote basket prefill waits for CP-6.4)
 - **Commit:** `checkpoint(CP-6.2): contact, quote and inspection forms with spam protection`
 
 ### CP-6.3 — Photo upload pipeline

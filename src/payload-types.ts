@@ -77,6 +77,7 @@ export interface Config {
     posts: Post;
     reviews: Review;
     leads: Lead;
+    'rate-limits': RateLimit;
     'price-history': PriceHistory;
     'audit-logs': AuditLog;
     'totp-rate-limits': TotpRateLimit;
@@ -98,6 +99,7 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
+    'rate-limits': RateLimitsSelect<false> | RateLimitsSelect<true>;
     'price-history': PriceHistorySelect<false> | PriceHistorySelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     'totp-rate-limits': TotpRateLimitsSelect<false> | TotpRateLimitsSelect<true>;
@@ -1590,7 +1592,7 @@ export interface Lead {
   id: number;
   type: 'contact' | 'quote' | 'inspection';
   /**
-   * Max 60 characters.
+   * Max 80 characters.
    */
   name: string;
   /**
@@ -1619,7 +1621,7 @@ export interface Lead {
    */
   preferredTime?: string | null;
   /**
-   * Max 600 characters.
+   * Max 1000 characters.
    */
   message?: string | null;
   /**
@@ -1692,6 +1694,19 @@ export interface Lead {
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rate-limits".
+ */
+export interface RateLimit {
+  id: number;
+  /**
+   * Route and salted IP hash. Never the raw address.
+   */
+  key: string;
+  windowStart: string;
+  count: number;
 }
 /**
  * Read-only. Written automatically whenever a published price or discount changes.
@@ -1956,6 +1971,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'leads';
         value: number | Lead;
+      } | null)
+    | ({
+        relationTo: 'rate-limits';
+        value: number | RateLimit;
       } | null)
     | ({
         relationTo: 'price-history';
@@ -2889,6 +2908,15 @@ export interface LeadsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rate-limits_select".
+ */
+export interface RateLimitsSelect<T extends boolean = true> {
+  key?: T;
+  windowStart?: T;
+  count?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

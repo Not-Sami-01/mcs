@@ -46,7 +46,7 @@ Decide in CP-0.3 whether to keep GraphQL at all. Default: off.
 | Route | Method | Purpose | Notes |
 |---|---|---|---|
 | `/api/health` | GET | Liveness and database ping | Returns `{ "ok": true }` with 200 when PostgreSQL responds to `select 1`; otherwise `{ "ok": false }` with 503. `Cache-Control: no-store`. No versions, errors or env |
-| `/api/public/leads` | POST | Create a lead (`contact`, `quote`, `inspection`) | **Planned (CP-6.2).** Zod, Turnstile token, honeypot, rate limit, payload cap |
+| `/api/public/leads` | POST | Create a lead (`contact`, `quote`, `inspection`) | **Implemented (CP-6.2).** Zod, Turnstile token, honeypot, rate limit, payload cap. Accepts JSON or a normal form post |
 | `/api/public/leads/photos` | POST | Upload up to 3 photos for a pending lead | See section 5 |
 
 ### `POST /api/public/leads`
@@ -77,8 +77,13 @@ Request (JSON):
 
 - `website` is the honeypot. Non-empty means a bot: respond as if accepted, store nothing.
 - Response `201`: `{ "ok": true }`. Never echo the lead.
-- Side effects: row in `leads` (retention and consent stamped), email alert to configured recipients, audit entry. Email failure does not fail the request; the error is recorded on the lead and shown in the inbox (`alertError`). Route not built yet (CP-6.2).
-- Errors: `400 VALIDATION`, `403 SPAM`, `413 TOO_LARGE`, `429 RATE_LIMITED`.
+- Side effects: row in `leads` (retention and consent stamped, phone normalised to `+92…`, salted IP hash), email alert to configured recipients. Email failure does not fail the request; the error is recorded on the lead and shown in the inbox (`alertError`).
+- Validation (`src/leads/schema.ts`) trims, caps and rejects unknown fields. Consent must be `true`. Contact requires a message; quote requires city, property type and message; inspection requires city and area. The name is 2–80 characters and the message 1,000.
+- Spam order: validation, honeypot (silent success), Turnstile, rate limit (`5` per `15` minutes per salted IP in `rate_limits`), then the write with `overrideAccess`.
+- Turnstile is verified server-side. Without `TURNSTILE_SECRET_KEY` the check is skipped in development/staging and fails closed in production; a missing or failed token is `403 SPAM`.
+- A browser without JavaScript posts the same form fields (`application/x-www-form-urlencoded`) and receives a small plain HTML confirmation or error page instead of JSON. A JSON caller is identified by `Content-Type: application/json` or `Accept: application/json`.
+- Errors (JSON): `{ "error": { "code": "VALIDATION", "message": "…", "fields": { "phone": "…" } } }`. Codes: `400 VALIDATION`, `403 SPAM`, `413 TOO_LARGE`, `429 RATE_LIMITED`, `503 UNAVAILABLE` (Turnstile unreachable/secret missing in production, or the lead could not be saved).
+- Body cap: 64 KB. Responses are `Cache-Control: no-store`.
 
 ---
 
