@@ -297,7 +297,7 @@
 
 ### CP-8.1 — Tests and accessibility
 
-- [~] Unit, integration and e2e coverage per `docs/QUALITY.md`; axe on every template; manual keyboard and screen reader pass (2026-11-29; **409/409 Vitest across 66 suites** and **11/11 Playwright**; the axe spec now resolves one published page per template from the sitemap and checks home, every index, service, product, city, area, Pest Library article, form, legal page and the 404 at **360 px and 1280 px** with no violations. It found and fixed one colour-only breadcrumb link on area pages. **Pending:** the manual keyboard and screen-reader pass on home, a service page, the forms and the content box; the admin/edit-route axe check is not automated)
+- [~] Unit, integration and e2e coverage per `docs/QUALITY.md`; axe on every template; manual keyboard and screen reader pass (2026-11-30; **409/409 Vitest across 66 suites** and **12/12 Playwright**; the axe spec resolves one published page per template from the sitemap and checks home, every index, service, product, city, area, Pest Library article, form, legal page and the 404 at **360 px and 1280 px**. A second spec signs in as a Super Admin and checks `/admin/login`, the custom dashboard, the edit route and the open content box with axe; it found the dashboard Published/Draft badges below contrast, now fixed for light and dark themes. The earlier sweep found and fixed a colour-only breadcrumb link on area pages. **Pending:** the manual keyboard and screen-reader pass on home, a service page, the forms and the content box)
 - **Commit:** `checkpoint(CP-8.1): test suite and accessibility audit` (automated coverage is uncommitted; checkpoint stays open until the manual pass)
 
 ### CP-8.2 — Performance

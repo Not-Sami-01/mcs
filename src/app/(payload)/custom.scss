@@ -519,13 +519,22 @@ a.mcs-dash__row-title:hover {
 }
 
 .mcs-dash__badge--published {
-  background: color-mix(in srgb, #23a06b 14%, transparent);
-  color: #157a4f;
+  background: color-mix(in srgb, #23a06b 18%, var(--mcs-panel));
+  color: #0b5c3f;
 }
 
 .mcs-dash__badge--draft {
-  background: color-mix(in srgb, #d9912b 16%, transparent);
-  color: #93600f;
+  background: color-mix(in srgb, #d9912b 18%, var(--mcs-panel));
+  color: #6b4306;
+}
+
+/* On the dark panel the light-theme greens are too dim to read (CP-8.1). */
+html[data-theme='dark'] .mcs-dash__badge--published {
+  color: #a8e6c4;
+}
+
+html[data-theme='dark'] .mcs-dash__badge--draft {
+  color: #f2c777;
 }
 
 .mcs-dash__actions {
