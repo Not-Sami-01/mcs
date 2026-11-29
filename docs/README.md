@@ -20,7 +20,7 @@ Custom Next.js website and admin panel for **Malaysian Care System (MCS)**, pest
 | Styling | Tailwind CSS |
 | CMS and admin | Payload CMS 3, embedded in the same Next.js project |
 | Database | PostgreSQL (Payload Postgres adapter) |
-| File storage | Filebase (S3-compatible), two buckets: public media and encrypted private uploads |
+| File storage | Supabase Storage (S3-compatible), one bucket with public media and encrypted customer uploads |
 | Forms | Zod validation, Cloudflare Turnstile spam protection |
 | Email alerts | Resend, Postmark or Amazon SES (to be decided) |
 | Analytics | Google Analytics 4, Search Console |
@@ -45,7 +45,7 @@ Everything a developer or AI agent needs is in the repo. Start with `AGENTS.md`.
 | [docs/DESIGNS.md](docs/DESIGNS.md) | Design tokens, components, accessibility patterns |
 | [docs/DATABASE.md](docs/DATABASE.md) | Collections, fields, access, migrations |
 | [docs/API.md](docs/API.md) | Routes, server actions and endpoints |
-| [docs/STORAGE.md](docs/STORAGE.md) | Filebase setup, buckets, upload pipeline |
+| [docs/STORAGE.md](docs/STORAGE.md) | Supabase Storage setup, buckets, upload pipeline |
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model, standards, launch gates |
 | [docs/QUALITY.md](docs/QUALITY.md) | Tests, performance and accessibility targets |
 | [docs/SEO.md](docs/SEO.md) | Metadata, sitemap, schema, redirects, analytics |
@@ -76,7 +76,7 @@ pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm build
 
 ## Ownership
 
-MCS owns the domain, code repository, hosting, database, Filebase, Cloudflare and email accounts from day one. Accounts must never be created under a developer's personal login. Checklist in [docs/OPERATIONS.md](docs/OPERATIONS.md).
+MCS owns the domain, code repository, hosting, database, Supabase, Cloudflare and email accounts from day one. Accounts must never be created under a developer's personal login. Checklist in [docs/OPERATIONS.md](docs/OPERATIONS.md).
 
 ## License
 

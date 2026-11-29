@@ -20,10 +20,10 @@
 - **Consequences:** see `docs/DATABASE.md` for naming and the forbidden `status` field name. Host choice is part of ADR-012.
 
 ### ADR-003 — Filebase for storage, two buckets, encrypt private uploads
-- **Status:** Accepted with constraints
+- **Status:** Superseded by ADR-018 (2026-11-30)
 - **Decision:** Filebase through its S3-compatible API. One **public** bucket for site media. One **private** bucket for customer photos, which are **encrypted by the server before upload**.
 - **Why:** Filebase IPFS buckets make every object retrievable through its CID even when the bucket is private. Encryption is the only real protection.
-- **Consequences:** public buckets need a paid plan. Deleting an object unpins it but cannot recall copies already fetched by others. See `docs/STORAGE.md`.
+- **Consequences:** public buckets need a paid plan. Deleting an object unpins it but cannot recall copies already fetched by others. See `docs/STORAGE.md`. The S3 adapter shape, single bucket and mandatory encryption carried over to Supabase (ADR-018); the IPFS/CID and two-bucket details did not.
 
 ### ADR-004 — Inline editing through a dynamic edit route
 - **Status:** Proposed
@@ -78,7 +78,7 @@
 | Topic | Constraint on Vercel | How this project handles it |
 |---|---|---|
 | Postgres connections | Serverless connection limits; use a pooler | Pooled `DATABASE_URL` (pooler) at deploy time; `pg` pool only |
-| Upload size | About 4.5 MB request limit | Filebase/S3 for stored objects; check presigned direct upload if bigger files are needed |
+| Upload size | About 4.5 MB request limit | Supabase Storage/S3 for stored objects; check presigned direct upload if bigger files are needed |
 | Scheduled publish | Needs a cron calling the jobs endpoint | Vercel Cron with `CRON_SECRET` (see `docs/OPERATIONS.md`, CP-4.x) |
 | Image optimization cost | Metered | Keep `sharp` variants small; revisit per-image budgets in `docs/QUALITY.md` |
 
@@ -100,17 +100,23 @@
 - **Why:** Payload has no built-in invitation feature, and this reuses its tested token storage, expiry and password-reset endpoint instead of inventing a custom token table. It also keeps one "set your password" mechanism for both invites and resets.
 - **Consequences:** Payload requires a password when creating an auth user, so the create hook overwrites the typed value with a random secret; the invite link is the only way in. Until the email provider is chosen (Q10), the console adapter means the link is logged in non-production only. `pnpm seed:admin` fills the first-user gap, so the first-register admin screen is never the way in.
 
-### ADR-015 — Media delivery: Payload route now, Filebase direct or Cloudflare later
-- **Status:** Accepted (CP-1.1 spike, 2026-11-19; delivery deferred 2026-11-29; probe evidence in `docs/STORAGE.md` §4)
-- **Decision:** Payload's media route (`/api/media/file/…`) serves every image for now. Serve public media straight from Filebase at `https://<bucket>.s3.filebase.io/<object-key>` only once the bucket is public, or through Cloudflare later (human, 2026-11-29). Do **not** put the Next image optimizer in the hot path.
-- **Why:** Filebase requires a paid plan for public buckets (confirmed 2026-11-29), so the anonymous direct URL still returns 403 even after the console change. The Payload route works today with a private bucket but streams every hit through a serverless function and sends no `Cache-Control`. The Next optimizer rejects Payload's `?prefix=` URLs under Next 16's default `localPatterns` (400; gotcha 23) and would be metered on Vercel (ADR-012). Cloudflare has no domain to sit in front of yet (Q9) and is planned later.
-- **Consequences:** `FILEBASE_PUBLIC_BASE_URL` stays empty until the bucket is public or Cloudflare fronts it; when set to `https://vaultifier.s3.filebase.io` (or the Cloudflare host), the per-collection `generateFileURL` in `src/payload.config.ts` rewrites media and size URLs on read — an env-only flip, no re-upload. Upload keeps generating fixed variants (WebP + AVIF), so responsive images work without an optimizer. Revisit when the paid plan or Cloudflare lands, or if on-demand widths, observed Filebase latency, or an actual domain change the picture.
+### ADR-015 — Media delivery: Payload route now, Supabase direct or Cloudflare later
+- **Status:** Accepted (CP-1.1 spike, 2026-11-19; storage migrated from Filebase to Supabase 2026-11-30; probe evidence in `docs/STORAGE.md` §4)
+- **Decision:** Payload's media route (`/api/media/file/…`) serves every image for now. Serve public media straight from Supabase Storage at `https://<ref>.supabase.co/storage/v1/object/public/vaultifier/<key>` only once the bucket is deliberately public, or through Cloudflare later. Do **not** put the Next image optimizer in the hot path.
+- **Why:** The Payload route works with the private bucket but streams every hit through a serverless function; the media response now carries a long `Cache-Control`, so repeat views and a CDN avoid that function. The direct Supabase public URL is available once the bucket is public (no Filebase-style paid gate), but leaving it private until the switch is verified is safer and keeps customer-photo handling unchanged. The Next optimizer rejects Payload's `?prefix=` URLs under Next 16's default `localPatterns` (400; gotcha 23) and would be metered on Vercel (ADR-012). Cloudflare has no domain to sit in front of yet (Q9).
+- **Consequences:** `SUPABASE_STORAGE_PUBLIC_BASE_URL` stays empty until the bucket is public or Cloudflare fronts it; when set, the per-collection `generateFileURL` in `src/payload.config.ts` rewrites media and size URLs on read — an env-only flip, no re-upload. Upload keeps generating fixed variants (WebP + AVIF), so responsive images work without an optimizer. Customer photos stay encrypted before upload regardless of bucket visibility. Revisit when Cloudflare lands, or if on-demand widths, observed storage latency, or an actual domain change the picture.
 
 ### ADR-017 — Custom product CSV instead of the import-export plugin
 - **Status:** Accepted (CP-5.4, 2026-11-26)
 - **Decision:** Product export and import live in two small staff routes (`/api/staff/products/export`, `/api/staff/products/import`) backed by `src/csv/`, not `@payloadcms/plugin-import-export`.
 - **Why:** the official plugin (v3.94.1, out of beta) was evaluated first. Its "preview" is a field-mapping screen, not a synchronous dry run with row-level validation results; imports run through the jobs queue and write as batches complete; and it registers its own S3-backed `exports`/`imports` upload collections. CP-5.4 needs a dry run that writes nothing, per-row errors, hard byte/row caps, a role check on the route and an audited export. One row per pack is a small, well-understood format, so roughly 300 lines of tested code meet the contract without extra collections or an admin-only workflow.
 - **Consequences:** the custom routes fail closed — any invalid row rejects the whole file, so half a price list is never applied. Revisit if staff need an in-admin CSV screen, JSON import, or asynchronous files beyond the 1 MB / 500 row caps. `price-history.source = csv` is set through the request context by the import; admin and inline saves keep `admin`.
+
+### ADR-018 — Supabase Storage replaces Filebase
+- **Status:** Accepted (2026-11-30)
+- **Decision:** File storage moves to **Supabase Storage** through its S3-compatible endpoint. One bucket (`vaultifier`, private by default) holds public media under `media/` and encrypted customer photos under `leads/`. Env vars are `SUPABASE_STORAGE_*`; the adapter code, prefixes, variants, size caps and photo encryption stay the same. Existing objects are copied across, preserving keys.
+- **Why:** Filebase's public buckets require a paid plan, its IPFS-backed objects are retrievable by CID regardless of bucket privacy, and its endpoint was intermittently unreachable from this network. Supabase keeps the S3 adapter and offers public buckets without that gate, and the client already has a Supabase/Postgres footprint. Customer photos stay encrypted because the bucket is still treated as untrusted.
+- **Consequences:** Supabase's S3 endpoint is `https://<ref>.storage.supabase.co/storage/v1/s3`, needs path-style addressing and its own S3 access keys. There is no object versioning, so overwrites and deletes are permanent. `SUPABASE_STORAGE_PUBLIC_BASE_URL` stays empty until the bucket is deliberately made public; media then flips to `https://<ref>.supabase.co/storage/v1/object/public/vaultifier/<key>` with no row rewrite. Copy `media/` and `leads/` before switching an environment (docs/STORAGE.md §3).
 
 ---
 
@@ -132,7 +138,7 @@ Until answered, the **default assumption** is used and every affected page shows
 | Q10 | Email provider (Resend, Postmark, Amazon SES) and sender address | CP-2.1 | Console mail adapter in development | |
 | Q11 | Live chat provider (Tawk.to, Crisp, Chatwoot) | CP-6.4 | Provider-agnostic loader | |
 | Q12 | Lead and photo retention period; applicable privacy law | CP-6.3 | 24 months, configurable | |
-| Q13 | Filebase plan (public buckets need a paid plan) | CP-1.1 | One bucket `vaultifier`, human makes it public | Solved 2026-11-19: single bucket `vaultifier`, human confirms public access is covered |
+| Q13 | Storage plan (public buckets need a paid plan) | CP-1.1 | One bucket `vaultifier` | Superseded 2026-11-30: moved to Supabase Storage (ADR-018); bucket stays private until the flip is verified |
 | Q14 | Real numbers for the trust strip (years, rating, team size) and proof | CP-3.3 | Strip stays unpublished | |
 | Q15 | Customer consent for before and after photos and reviews | CP-5.5 | Blocks stay unpublished | |
 | Q16 | Old WordPress domain and any backups | CP-7.2 | Recovery via Search Console and Internet Archive | |

@@ -10,14 +10,14 @@ export const metadata: Metadata = {
 };
 
 /**
- * CP-1.1 exit-criterion page: real uploads from the Filebase-backed `media`
- * collection, served through the path chosen in ADR-015 — Payload's media route
- * while `FILEBASE_PUBLIC_BASE_URL` is empty (bucket private), direct Filebase
- * URLs once it is set (bucket public).
+ * CP-1.1 exit-criterion page: real uploads from the Supabase Storage-backed
+ * `media` collection, served through the path chosen in ADR-015 — Payload's
+ * media route while `SUPABASE_STORAGE_PUBLIC_BASE_URL` is empty (bucket
+ * private), direct Supabase Storage URLs once it is set (bucket public).
  *
  * Rendered at build time like every other public page (AGENTS.md rule 6), so a
  * rebuild picks up newly uploaded test media. The library is empty in CI
- * (Filebase tests are skipped there), which renders the notice below instead.
+ * (storage integration tests are skipped there), which renders the notice below instead.
  */
 export default async function MediaTestPage() {
   const payload = await getPayload({ config });
@@ -28,19 +28,19 @@ export default async function MediaTestPage() {
     depth: 0,
   });
 
-  const directBase = process.env.FILEBASE_PUBLIC_BASE_URL?.trim();
+  const directBase = process.env.SUPABASE_STORAGE_PUBLIC_BASE_URL?.trim();
   const delivery = directBase
-    ? `Filebase direct (${directBase})`
-    : "Payload's media route (FILEBASE_PUBLIC_BASE_URL empty)";
+    ? `Supabase Storage direct (${directBase})`
+    : "Payload's media route (SUPABASE_STORAGE_PUBLIC_BASE_URL empty)";
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-16">
       <p className="text-sm font-medium text-neutral-500 ">Malaysian Care System</p>
       <h1 className="text-3xl font-medium text-neutral-900">Media delivery test</h1>
       <p className="mt-4 text-neutral-600">
-        Every image below was uploaded through the admin panel, stored in Filebase and is served
-        through <span className="font-medium">{delivery}</span>. Alt text is required before an
-        image can be saved.
+        Every image below was uploaded through the admin panel, stored in Supabase Storage and is
+        served through <span className="font-medium">{delivery}</span>. Alt text is required before
+        an image can be saved.
       </p>
 
       {docs.length === 0 ? (

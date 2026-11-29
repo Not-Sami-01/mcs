@@ -10,10 +10,10 @@ import {
 /**
  * Where ciphertext lives (CP-6.3, docs/STORAGE.md §3 and §5).
  *
- * The bucket is shared with public media and Filebase exposes objects through
- * IPFS CIDs, so keys are random and the bytes are always encrypted. Keys sit
- * under the `leads/` prefix, carry no names or contact details, and are never
- * reused: a new key per upload means a cache can never serve the wrong photo.
+ * The bucket is shared with public media, so keys are random and the bytes are
+ * always encrypted. Keys sit under the `leads/` prefix, carry no names or
+ * contact details, and are never reused: a new key per upload means a cache can
+ * never serve the wrong photo.
  */
 
 export type PhotoStore = {
@@ -29,16 +29,17 @@ export function newPhotoKey(): string {
 let client: S3Client | null = null;
 
 function s3Client(env: Record<string, string | undefined>): S3Client | null {
-  const endpoint = env.FILEBASE_ENDPOINT?.trim();
-  const region = env.FILEBASE_REGION?.trim();
-  const accessKeyId = env.FILEBASE_ACCESS_KEY_ID?.trim();
-  const secretAccessKey = env.FILEBASE_SECRET_ACCESS_KEY?.trim();
+  const endpoint = env.SUPABASE_STORAGE_ENDPOINT?.trim();
+  const region = env.SUPABASE_STORAGE_REGION?.trim();
+  const accessKeyId = env.SUPABASE_STORAGE_ACCESS_KEY_ID?.trim();
+  const secretAccessKey = env.SUPABASE_STORAGE_SECRET_ACCESS_KEY?.trim();
 
   if (!endpoint || !region || !accessKeyId || !secretAccessKey) return null;
 
   client ??= new S3Client({
     endpoint,
     region,
+    // Supabase's S3 endpoint requires path-style addressing.
     forcePathStyle: true,
     maxAttempts: 5,
     credentials: { accessKeyId, secretAccessKey },
@@ -48,14 +49,14 @@ function s3Client(env: Record<string, string | undefined>): S3Client | null {
 }
 
 /**
- * The Filebase store, or null when credentials are absent (the upload route
- * then answers 503 instead of pretending a photo was saved).
+ * The Supabase Storage store, or null when credentials are absent (the upload
+ * route then answers 503 instead of pretending a photo was saved).
  */
-export function filebasePhotoStore(
+export function supabasePhotoStore(
   env: Record<string, string | undefined> = process.env,
 ): PhotoStore | null {
   const s3 = s3Client(env);
-  const bucket = env.FILEBASE_BUCKET?.trim();
+  const bucket = env.SUPABASE_STORAGE_BUCKET?.trim();
   if (!s3 || !bucket) return null;
 
   return {

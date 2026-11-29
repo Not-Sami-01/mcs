@@ -12,10 +12,10 @@ const PLACEHOLDER = 'ci-placeholder';
 const enabled = Boolean(
   process.env.DATABASE_URL &&
   process.env.PAYLOAD_SECRET &&
-  process.env.FILEBASE_ACCESS_KEY_ID &&
-  process.env.FILEBASE_SECRET_ACCESS_KEY &&
-  process.env.FILEBASE_ACCESS_KEY_ID !== PLACEHOLDER &&
-  process.env.FILEBASE_SECRET_ACCESS_KEY !== PLACEHOLDER,
+  process.env.SUPABASE_STORAGE_ACCESS_KEY_ID &&
+  process.env.SUPABASE_STORAGE_SECRET_ACCESS_KEY &&
+  process.env.SUPABASE_STORAGE_ACCESS_KEY_ID !== PLACEHOLDER &&
+  process.env.SUPABASE_STORAGE_SECRET_ACCESS_KEY !== PLACEHOLDER,
 );
 
 const config = enabled ? (await import('../payload.config')).default : null;

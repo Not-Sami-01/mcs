@@ -3,11 +3,11 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 /**
  * Customer photo encryption (CP-6.3, docs/STORAGE.md §5).
  *
- * Filebase exposes every object in an IPFS bucket through its CID, so a photo
- * is only private if the stored bytes are useless on their own. Each file is
- * encrypted with AES-256-GCM and a fresh 12-byte IV; the bucket only ever holds
- * ciphertext. The GCM tag makes a tampered object fail to decrypt instead of
- * returning garbage.
+ * A bucket is only private while every access path stays private, so a photo
+ * is treated as public unless the stored bytes are useless on their own. Each
+ * file is encrypted with AES-256-GCM and a fresh 12-byte IV; the bucket only
+ * ever holds ciphertext. The GCM tag makes a tampered object fail to decrypt
+ * instead of returning garbage.
  */
 
 export const IV_BYTES = 12;

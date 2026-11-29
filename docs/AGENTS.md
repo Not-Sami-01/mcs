@@ -10,7 +10,7 @@
 A custom **Next.js website with an admin panel** for **Malaysian Care System (MCS)**, a pest control company in Lahore, Pakistan. It replaces a WordPress site that is currently down.
 
 - **Goal:** turn visitors into calls, WhatsApp chats, free inspection bookings and quote requests.
-- **Stack:** Next.js (latest stable, App Router) + TypeScript + Tailwind CSS, **Payload CMS 3** embedded in the same project, **PostgreSQL**, **Filebase** (S3-compatible) for file storage.
+- **Stack:** Next.js (latest stable, App Router) + TypeScript + Tailwind CSS, **Payload CMS 3** embedded in the same project, **PostgreSQL**, **Supabase Storage** (S3-compatible) for file storage.
 - **Signature feature:** when staff are logged in, they click any content on the real site and edit it in a **content box** with **fixed character and item limits**, so the layout can never overflow. See `docs/INLINE-EDITING.md`.
 - **Prices are in PKR.** Mobile first. Fast. Accessible (WCAG 2.2 AA). Urdu can be added later.
 
@@ -96,7 +96,7 @@ If you sense you are near your limit (very long session, many large files read, 
 1. **Authorization lives on the server.** Hiding a button is not security. Every write and every private read checks role and ownership server-side.
 2. **Text limits come from one place:** `src/cms/limits.ts`. Payload fields, the inline editor and tests all read it. Never hard-code a limit elsewhere. Every text field has a `maxLength`. Every repeating list has `minRows`/`maxRows`.
 3. **Never invent business facts.** No lorem ipsum, fake statistics, fake reviews, fake certificates, fake prices or fake addresses in anything that ships. Unknown fact → write `TODO(client): <what is needed>` in the content and add a row to the open questions in `docs/DECISIONS.md`. Stat and claim blocks need a `proofNote` before they can be published.
-4. **Filebase is IPFS-backed.** Assume anything uploaded can be retrieved by anyone who learns its CID, even from a "private" bucket. Customer uploads are encrypted before upload. Read `docs/STORAGE.md` before touching any upload code.
+4. **A storage bucket is only private while every access path stays private.** Supabase buckets can be flipped public, URLs leak, and there is no object versioning. Customer uploads are encrypted before upload. Read `docs/STORAGE.md` before touching any upload code.
 5. **Do not trust your memory of library APIs or versions.** Next.js, Payload, Tailwind and React move fast. Check the installed version and the current docs before using an API. Record exact versions in `docs/QUALITY.md`.
 6. **Public pages are static or ISR.** No per-visitor personalisation on public routes. Edit mode uses a separate dynamic route (`docs/INLINE-EDITING.md`).
 7. **Money is integer PKR rupees**, computed by one server-side function that has tests. The client never decides a price.
@@ -112,7 +112,7 @@ If you sense you are near your limit (very long session, many large files read, 
 
 - A business fact is missing: prices, warranty terms, certifications, real numbers, brand colours and logo, phone and WhatsApp numbers, addresses, hours, domain.
 - Legal text, chemical labelling or safety claims, or the meaning of "Malaysian" for MCS (it needs proof).
-- Anything that costs money or creates an account: Filebase plan, hosting, email provider, Cloudflare, domain.
+- Anything that costs money or creates an account: Supabase plan, hosting, email provider, Cloudflare, domain.
 - You would deviate from an **Accepted** ADR in `docs/DECISIONS.md`.
 - A destructive action on data or git history.
 - A critical or high security finding.
@@ -134,7 +134,7 @@ When you must guess to keep moving, pick the safest default, record it as an ass
 | Colours, components, layout, accessibility patterns | `docs/DESIGNS.md` |
 | Collections, fields, access, migrations, seeds | `docs/DATABASE.md` |
 | Routes, server actions, request/response shapes | `docs/API.md` |
-| Uploads, Filebase, images, media delivery | `docs/STORAGE.md` |
+| Uploads, Supabase Storage, images, media delivery | `docs/STORAGE.md` |
 | Auth, roles, headers, uploads, forms, secrets | `docs/SECURITY.md` |
 | Tests, performance, accessibility, versions | `docs/QUALITY.md` |
 | Metadata, sitemap, schema, redirects, analytics | `docs/SEO.md` |

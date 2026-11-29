@@ -16,7 +16,7 @@ A custom website for **Malaysian Care System (MCS)**, a pest control company in 
 
 **Additional requirements from the project owner (not in the docx)**
 
-- **Filebase** for file storage and **PostgreSQL** for the database.
+- **Supabase Storage** (S3-compatible) for file storage and **PostgreSQL** for the database.
 - Every page and every **category > page** group is manageable in the admin panel.
 - **Click-to-edit:** a logged-in admin clicks any content on the site and edits it in a content box, adding or removing items, within **fixed text limits** so the site never overflows.
 - Structure reference: https://apexcore.pk/ (a competitor's pest control site). Used for layout ideas only. Do not copy its text or images.
@@ -75,7 +75,7 @@ Online checkout, customer accounts, Urdu content, native apps. Enquiry only, pri
 | Styling | Tailwind CSS | Tokens in `docs/DESIGNS.md` |
 | CMS and admin | Payload CMS 3 | Runs inside the same Next.js app |
 | Database | PostgreSQL via Payload's Postgres adapter | Migrations in production |
-| Files | Filebase S3-compatible API | `@payloadcms/storage-s3` plus custom code for private uploads |
+| Files | Supabase Storage S3-compatible API | `@payloadcms/storage-s3` plus custom code for private uploads |
 | Rich text | Payload Lexical | Blog and legal pages only; marketing pages use structured fields |
 | Validation | Zod | Custom endpoints and server actions |
 | Images | sharp | Resize, strip EXIF |
@@ -94,7 +94,7 @@ Online checkout, customer accounts, Urdu content, native apps. Enquiry only, pri
 ```
 Visitor → Cloudflare → Next.js (static / ISR page)
                          └─ content read from PostgreSQL at build/revalidate time via Payload Local API
-Forms   → /api/public/* route handlers → Zod → Turnstile → rate limit → PostgreSQL (+ Filebase for photos) → email alert
+Forms   → /api/public/* route handlers → Zod → Turnstile → rate limit → PostgreSQL (+ Supabase Storage for photos) → email alert
 ```
 
 ### Request flow (staff, edit mode)
@@ -186,10 +186,10 @@ Verified while planning, 2026-11-17. Re-verify against installed versions.
 
 | # | Gotcha | Consequence |
 |---|---|---|
-| 1 | **Filebase IPFS buckets expose every object through its CID, even in private buckets.** | Never store customer photos unencrypted. See `docs/STORAGE.md`. |
-| 2 | Filebase has no object-level ACLs. | Do not set ACLs in the S3 adapter. One bucket (`vaultifier`) with `media/` and `leads/` prefixes (2026-11-19); customer photos are protected by encryption, not bucket privacy. |
-| 3 | Filebase docs show two endpoints (`s3.filebase.com` with region `us-east-1`, and `s3.filebase.io` with region `auto`). | Confirmed 2026-11-19 against current Filebase docs: `s3.filebase.io` + `auto`. Still env vars, never hard-coded. |
-| 4 | Filebase S3 API effective limit is about 100 requests per second. | Cache media in front. Avoid per-request bucket listing. |
+| 1 | **Supabase buckets are public or private, and Supabase Storage has no object versioning.** | Never store customer photos unencrypted; an overwrite or delete is permanent. See `docs/STORAGE.md`. |
+| 2 | Supabase's S3 endpoint requires path-style addressing, and its S3 access keys are separate from the anon/service_role API keys. | Set `forcePathStyle: true`; read credentials from Storage → S3 Access Keys. One bucket (`vaultifier`) with `media/` and `leads/` prefixes. |
+| 3 | Supabase's S3 endpoint is `https://<ref>.storage.supabase.co/storage/v1/s3` with the project's region. | Confirmed against current Supabase docs 2026-11-30. Still env vars, never hard-coded. |
+| 4 | Supabase Storage throughput depends on the project plan. | Cache media in front. Keep one S3 client per process. Avoid per-request bucket listing. |
 | 5 | Payload has no built-in two-factor login. | Spike in CP-2.2. |
 | 6 | With the Postgres adapter and drafts enabled, `status` is a forbidden custom field name. | Use `leadStatus`, `stockStatus`, etc. Payload manages `_status`. |
 | 7 | Payload trash (soft delete) is enabled per collection with `trash: true`. A trashed document cannot have a version restored until it is restored from trash. | Build the restore UI in that order. |
@@ -197,7 +197,7 @@ Verified while planning, 2026-11-17. Re-verify against installed versions.
 | 9 | A reported Payload issue (payloadcms/payload #17508) describes sparse block arrays in Postgres with drafts plus localization. | Do not enable localization at launch (ADR-010). Re-check before Urdu. |
 | 10 | Vercel request bodies are limited to about 4.5 MB. | Resize photos in the browser before upload, or use direct uploads. |
 | 11 | Next.js 16 renamed `middleware` to `proxy` (verify against the installed version). | Use the correct file name and runtime. |
-| 12 | Payload serves media through its own route unless direct bucket URLs are configured. | Delivery path decided in CP-1.1 (ADR-015): direct Filebase URLs via `generateFileURL` once `FILEBASE_PUBLIC_BASE_URL` is set, Payload route until then (`docs/STORAGE.md` §4). |
+| 12 | Payload serves media through its own route unless direct bucket URLs are configured. | Delivery path decided in CP-1.1 (ADR-015): direct Supabase Storage URLs via `generateFileURL` once `SUPABASE_STORAGE_PUBLIC_BASE_URL` is set, Payload route until then (`docs/STORAGE.md` §4). |
 | 13 | Dates: store UTC, display and apply discount windows in `Asia/Karachi`. | One helper; tests around boundaries. |
 | 14 | The reference site shows lorem ipsum prices in dollars, counters starting at zero, typos ("Rodant", "Faislabad") and near-duplicate city pages. | Do not repeat these. |
 | 15 | Payload logs emails to the console when no email adapter is configured (observed on first local admin request, 2026-11-19). | This is only suitable for local development. Configure a real adapter before invites, password resets or production email; provider is still open under ADR-010 / Q10. |
@@ -207,8 +207,8 @@ Verified while planning, 2026-11-17. Re-verify against installed versions.
 | 19 | The Payload import map is generated, not automatic: a stale one logs `PayloadComponent not found … run the payload generate:importmap command` at runtime (seen on the admin dashboard, 2026-11-19). | Re-run `pnpm generate:importmap` after collection/component changes and commit `src/app/(payload)/admin/importMap.js`. |
 | 20 | In collection hooks, `req.file.size` is `undefined` for non-image uploads after `generateFileData` rewrites `req.file` (observed 2026-11-19), although the type says `size: number`. | Measure `req.file.data.length` (fall back to `size`) in `beforeValidate` hooks; see `src/collections/Media.ts`. |
 | 21 | `@payloadcms/storage-s3@3.94.0` declares Node engines `^22.23.5 \|\| ^24.22.3 \|\| >=26.13.1`; this machine and CI run 22.23.1. pnpm does not enforce it and everything passes. | Upgrade Node to ≥22.23.5 before the first production/Vercel deploy (tracked in `docs/PROGRESS.md` known issues). |
-| 22 | The Filebase endpoint (`s3.filebase.io:443`) times out intermittently from this network (IPv4 `ETIMEDOUT`, IPv6 `ENETUNREACH`); only the Filebase integration test and live uploads are affected. | S3 clients are configured with `maxAttempts: 5`. Re-run `pnpm test` before treating a Filebase test failure as a regression. |
-| 23 | Next 16's default `images.localPatterns` is `{pathname: '**', search: ''}` and `search` is compared as an **exact string**, so the image optimizer returns 400 `"url" parameter is not allowed` for any local URL that carries a query string (observed with Payload's `?prefix=media`, 2026-11-19). | If `next/image` is ever pointed at Payload media URLs, add an exact `localPatterns` entry for the query form — or drop the query / use direct Filebase URLs. Media delivery avoids the optimizer anyway (ADR-015). |
+| 22 | **Migrating storage providers does not move existing objects.** The database stores filenames, not URLs. | Copy `media/` and `leads/` from the old bucket to Supabase before switching env vars, then verify object counts (`docs/STORAGE.md` §3). |
+| 23 | Next 16's default `images.localPatterns` is `{pathname: '**', search: ''}` and `search` is compared as an **exact string**, so the image optimizer returns 400 `"url" parameter is not allowed` for any local URL that carries a query string (observed with Payload's `?prefix=media`, 2026-11-19). | If `next/image` is ever pointed at Payload media URLs, add an exact `localPatterns` entry for the query form — or drop the query / use direct storage URLs. Media delivery avoids the optimizer anyway (ADR-015). |
 | 24 | A `pkill -f "next start"`/`pkill -f "next-server"` inside a shell one-liner matches the **script's own command line** (the pattern text is part of it) and SIGTERMs the whole script (exit 143, no output — observed 2026-11-21). | Use a pattern that cannot match its own text: `pkill -f 'next[-]server'`, `pkill -f 'next[ ]start'`. |
 | 25 | A `next start` started earlier in the same session can survive its `pkill`, keep port 3000, and serve a **stale `.next`** — a rebuilt `index, follow` app then appears to still emit `noindex, nofollow` (observed 2026-11-21). | Before re-smoking: `pkill` the old server, confirm port 3000 is free (`ss -ltnp \| grep 3000`), then start. Verify against the running server, not only `.next/server/app/*.html`. |
 | 26 | Payload's `/api/users/first-register` endpoint calls `payload.create({ overrideAccess: true })`, so `access.create` does **not** stop a stranger from registering the first user (verified in `node_modules/payload/dist/auth/operations/registerFirstUser.js`, 2026-11-23). | Block unauthenticated creates in a `beforeChange` hook (`src/access/first-user.ts`) and bootstrap the first Super Admin through `pnpm seed:admin` with a Local-API-only context flag. |

@@ -32,13 +32,13 @@ jobs:
       # Valid 64-hex placeholder so the TOTP integration test can encrypt secrets.
       # CI only; never reuse it anywhere else.
       TOTP_ENCRYPTION_KEY: '1111111111111111111111111111111111111111111111111111111111111111'
-      # Placeholder Filebase config: payload.config.ts requires these names to exist.
-      # No upload tests run in CI, so the values are never used to reach Filebase.
-      FILEBASE_ENDPOINT: https://s3.filebase.io
-      FILEBASE_REGION: auto
-      FILEBASE_BUCKET: ci-placeholder
-      FILEBASE_ACCESS_KEY_ID: ci-placeholder
-      FILEBASE_SECRET_ACCESS_KEY: ci-placeholder
+      # Placeholder Supabase Storage config: payload.config.ts requires these names
+      # to exist. No upload tests run in CI, so the values never reach Supabase.
+      SUPABASE_STORAGE_ENDPOINT: https://ci-placeholder.storage.supabase.co/storage/v1/s3
+      SUPABASE_STORAGE_REGION: us-east-1
+      SUPABASE_STORAGE_BUCKET: ci-placeholder
+      SUPABASE_STORAGE_ACCESS_KEY_ID: ci-placeholder
+      SUPABASE_STORAGE_SECRET_ACCESS_KEY: ci-placeholder
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

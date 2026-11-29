@@ -10,7 +10,8 @@ const mb = (bytes: number) => Math.round(bytes / (1024 * 1024));
 
 /**
  * Public media library (site images, product/blog images, safety PDFs).
- * Storage: Filebase via the S3 adapter, under the `media/` key prefix (docs/STORAGE.md).
+ * Storage: Supabase Storage via the S3 adapter, under the `media/` key prefix
+ * (docs/STORAGE.md).
  */
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -28,7 +29,7 @@ export const Media: CollectionConfig = {
     adminThumbnail: 'thumb',
     displayPreview: true,
     // Public images get a unique Payload filename for each upload, so let
-    // browsers and the CDN keep them instead of refetching Filebase on every
+    // browsers and the CDN keep them instead of refetching storage on every
     // view (docs/QUALITY.md performance budgets).
     modifyResponseHeaders: ({ headers }) => {
       headers.set(

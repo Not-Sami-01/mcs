@@ -29,18 +29,19 @@ function requireEnv(name: string): string {
 const databaseURL = requireEnv('DATABASE_URL');
 const secret = requireEnv('PAYLOAD_SECRET');
 
-const filebaseEndpoint = requireEnv('FILEBASE_ENDPOINT');
-const filebaseRegion = requireEnv('FILEBASE_REGION');
-const filebaseBucket = requireEnv('FILEBASE_BUCKET');
-const filebaseAccessKeyId = requireEnv('FILEBASE_ACCESS_KEY_ID');
-const filebaseSecretAccessKey = requireEnv('FILEBASE_SECRET_ACCESS_KEY');
+const storageEndpoint = requireEnv('SUPABASE_STORAGE_ENDPOINT');
+const storageRegion = requireEnv('SUPABASE_STORAGE_REGION');
+const storageBucket = requireEnv('SUPABASE_STORAGE_BUCKET');
+const storageAccessKeyId = requireEnv('SUPABASE_STORAGE_ACCESS_KEY_ID');
+const storageSecretAccessKey = requireEnv('SUPABASE_STORAGE_SECRET_ACCESS_KEY');
 
 // Optional (ADR-015): while the bucket is private this stays empty and Payload's
-// media route serves every file. Once the bucket is public, set it to the bucket's
-// public origin (e.g. https://vaultifier.s3.filebase.io) and every media URL is
-// rewritten to point straight at Filebase's edge CDN — an env-only flip, no re-upload.
-// Verify the bucket is actually public first (anonymous curl must return 200).
-const filebasePublicBaseUrl = process.env.FILEBASE_PUBLIC_BASE_URL?.trim() ?? '';
+// media route serves every file. Once the bucket is public, set it to Supabase's
+// public object origin (e.g. https://<ref>.supabase.co/storage/v1/object/public/vaultifier)
+// and every media URL is rewritten to point straight at Supabase Storage — an
+// env-only flip, no re-upload. Verify the bucket is actually public first
+// (anonymous curl must return 200).
+const storagePublicBaseUrl = process.env.SUPABASE_STORAGE_PUBLIC_BASE_URL?.trim() ?? '';
 
 // CSRF/CORS allowlist (docs/SECURITY.md C3): our own origin only, never `*`.
 // Local development also accepts the default Next.js origin so `pnpm dev` keeps
@@ -91,29 +92,28 @@ export default buildConfig({
   globals: GLOBALS,
   plugins: [
     s3Storage({
-      bucket: filebaseBucket,
+      bucket: storageBucket,
       collections: {
         media: {
           prefix: 'media',
-          // ADR-015: direct Filebase URLs only when the bucket is public.
-          ...(filebasePublicBaseUrl
+          // ADR-015: direct Supabase Storage URLs only when the bucket is public.
+          ...(storagePublicBaseUrl
             ? {
                 generateFileURL: ({ filename, prefix }: { filename: string; prefix?: string }) =>
-                  publicFileUrl({ baseUrl: filebasePublicBaseUrl, prefix, filename }),
+                  publicFileUrl({ baseUrl: storagePublicBaseUrl, prefix, filename }),
               }
             : {}),
         },
       },
       config: {
-        endpoint: filebaseEndpoint,
-        region: filebaseRegion,
+        endpoint: storageEndpoint,
+        region: storageRegion,
+        // Supabase's S3 endpoint requires path-style addressing.
         forcePathStyle: true,
-        // The Filebase endpoint can be slow/unreachable in bursts from some
-        // networks (observed ETIMEDOUT, 2026-11-19); retry before failing.
         maxAttempts: 5,
         credentials: {
-          accessKeyId: filebaseAccessKeyId,
-          secretAccessKey: filebaseSecretAccessKey,
+          accessKeyId: storageAccessKeyId,
+          secretAccessKey: storageSecretAccessKey,
         },
       },
     }),

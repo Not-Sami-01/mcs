@@ -73,7 +73,7 @@ describe('customer photo deletion and retention (CP-6.3)', () => {
         return Buffer.alloc(0);
       },
       async delete() {
-        throw new Error('Filebase timed out');
+        throw new Error('Storage timed out');
       },
     };
 

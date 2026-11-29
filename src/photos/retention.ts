@@ -1,7 +1,7 @@
 import type { CollectionBeforeDeleteHook, Payload } from 'payload';
 
 import { PHOTO_LIMITS } from '../cms/limits';
-import { filebasePhotoStore, type PhotoStore } from './storage';
+import { supabasePhotoStore, type PhotoStore } from './storage';
 
 /**
  * Customer photo deletion (CP-6.3, docs/STORAGE.md §5).
@@ -18,7 +18,7 @@ import { filebasePhotoStore, type PhotoStore } from './storage';
 export async function deletePhotoDocuments({
   payload,
   photos,
-  store = filebasePhotoStore(),
+  store = supabasePhotoStore(),
 }: {
   payload: Payload;
   photos: { id: number | string; storageKey: string }[];
@@ -92,7 +92,7 @@ export type PhotoCleanup = { orphans: number; expired: number; leads: number };
  */
 export async function cleanupLeadPhotos({
   payload,
-  store = filebasePhotoStore(),
+  store = supabasePhotoStore(),
   now = new Date(),
   limit = 100,
 }: {

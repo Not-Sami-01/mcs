@@ -12,7 +12,7 @@ test('media test page renders uploads with alt text, or an empty-library notice'
 
   const images = page.locator('main img');
   if ((await images.count()) === 0) {
-    // CI's database starts empty (Filebase integration tests are skipped there).
+    // CI's database starts empty (storage integration tests are skipped there).
     await expect(page.getByText('The media library is empty.')).toBeVisible();
     return;
   }

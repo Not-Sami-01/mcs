@@ -29,7 +29,7 @@
 
 ## Scope
 
-**In scope for launch:** everything in `MCS_Website_Requirements.docx` sections 1 to 7, plus click-to-edit with text limits and Filebase storage.
+**In scope for launch:** everything in `MCS_Website_Requirements.docx` sections 1 to 7, plus click-to-edit with text limits and Supabase Storage.
 
 **Out of scope for launch** (record as future work, do not build): online checkout and payments (enquiry only, prices visible), customer accounts, Urdu content (but the site must be Urdu-ready), native mobile apps, loyalty or referral programmes.
 
@@ -72,14 +72,14 @@
 
 ## Phase 1 — Data model, storage, media
 
-**Goal:** the content model exists, files go to Filebase, limits are enforced from one registry.
+**Goal:** the content model exists, files go to object storage, limits are enforced from one registry.
 
-### CP-1.1 — Users, access helpers, Filebase media
+### CP-1.1 — Users, access helpers, Supabase Storage media
 
 - [x] `users` collection with `roles` (`super-admin`, `editor`, `product-manager`, `sales-support`) and access helper functions (`docs/DATABASE.md`) (2026-11-19; 8 unit tests pass, typecheck/lint/build pass)
-- [x] Filebase account checked: endpoint and region confirmed against current Filebase docs; public and private buckets created (the human creates accounts; see `docs/STORAGE.md`) (2026-11-19; `https://s3.filebase.io` + region `auto` confirmed in current Filebase docs; one **public** bucket `vaultifier`, human confirmed — two-bucket plan dropped, see `docs/STORAGE.md` §3)
-- [x] `media` collection using the S3 storage adapter pointed at Filebase. No object ACLs (Filebase does not support them) (2026-11-19; `@payloadcms/storage-s3`, prefix `media/`, no `acl` option set)
-- [x] Spike: choose the media delivery path (Next image optimizer, Filebase gateway, or Cloudflare in front). Record in `docs/STORAGE.md` and `DECISIONS.md` (2026-11-19; all five candidates probed live: Filebase direct chosen for launch with the Payload route as interim — ADR-015, `docs/STORAGE.md` §4. Evidence: signed GET 200 / anonymous 403 (bucket flip pending), Payload route 200 but no `Cache-Control`, optimizer 400 on `?prefix=media` under Next 16's default `localPatterns`, gateway hostnames do not resolve, Cloudflare deferred until a domain exists)
+- [x] Storage account checked: endpoint and region confirmed against current storage docs; bucket created (the human creates accounts; see `docs/STORAGE.md`) (2026-11-19 Filebase, migrated to Supabase Storage 2026-11-30; one bucket `vaultifier`, two-bucket plan dropped, see `docs/STORAGE.md` §3)
+- [x] `media` collection using the S3 storage adapter pointed at Supabase Storage (2026-11-19 on Filebase, migrated 2026-11-30; `@payloadcms/storage-s3`, prefix `media/`, no `acl` option set)
+- [x] Spike: choose the media delivery path (Next image optimizer, Filebase gateway, or Cloudflare in front). Record in `docs/STORAGE.md` and `DECISIONS.md` (2026-11-19; all five candidates probed live, Supabase direct URL chosen for later with the Payload route as interim — ADR-015, `docs/STORAGE.md` §4. Evidence: direct URL gated on making the bucket public, Payload route 200 and now cached, optimizer 400 on `?prefix=media` under Next 16's default `localPatterns`, Cloudflare deferred until a domain exists)
 - [x] Image processing on upload (resized variants, WebP/AVIF), required alt text (2026-11-19; thumb/card/hero in WebP + card/hero in AVIF, `withoutEnlargement`; `alt` required with `maxLength` from `src/cms/limits.ts`; server-side size caps)
 - [x] Integration test: upload, read back, delete (2026-11-19; `src/collections/media.integration.test.ts`, 5 tests against the real bucket + local PostgreSQL, skipped in CI)
 - **Exit:** an uploaded image appears on a test page with the right URL; alt text is enforced
@@ -302,7 +302,7 @@
 
 ### CP-8.2 — Performance
 
-- [~] Lighthouse mobile 90 or higher on home, service, product, location, post; Core Web Vitals pass; tested on throttled slow 4G and a mid-range Android phone (2026-11-30; Lighthouse 12.8.2 mobile, simulated slow 4G: **home 95, service 95, product 92, location 94, post 94**; CLS **0** everywhere, TBT 150–250 ms, first-load JS 165–169 KB (under the 170 KB budget), accessibility 100. **LCP 2.0–2.9 s** — above the 2.5 s target on service/product/post because the Payload media route fetches each image from Filebase (two S3 round trips: HEAD then GET). Public media now sends `Cache-Control` so browsers/CDNs can keep it; a paid public bucket or Cloudflare is needed for a stable cold-load LCP under 2.5 s. No physical mid-range Android or field Core Web Vitals data)
+- [~] Lighthouse mobile 90 or higher on home, service, product, location, post; Core Web Vitals pass; tested on throttled slow 4G and a mid-range Android phone (2026-11-30; Lighthouse 12.8.2 mobile, simulated slow 4G: **home 95, service 95, product 92, location 94, post 94**; CLS **0** everywhere, TBT 150–250 ms, first-load JS 165–169 KB (under the 170 KB budget), accessibility 100. **LCP 2.0–2.9 s** — above the 2.5 s target on service/product/post because the Payload media route fetches each image from object storage (two S3 round trips: HEAD then GET). Public media now sends `Cache-Control` so browsers/CDNs can keep it; a public Supabase bucket URL or Cloudflare is needed for a stable cold-load LCP under 2.5 s. No physical mid-range Android or field Core Web Vitals data)
 - **Commit:** `checkpoint(CP-8.2): performance pass` (score target met; stays open on LCP/media delivery and the real-device check)
 
 ### CP-8.3 — Security pass
@@ -364,7 +364,7 @@
 | Missing business facts (prices, warranty, numbers) | Blocks content, delays launch       | Placeholders and gates; ask early (`DECISIONS.md`)                        |
 | Old WordPress URLs not recoverable                 | SEO loss                            | Start recovery now: Search Console, hosting backup, Internet Archive      |
 | Payload has no built-in two-factor                 | Delay in CP-2.2                     | Timeboxed spike; fall back to custom TOTP                                 |
-| Filebase objects retrievable by CID                | Customer photo exposure             | Encrypt before upload (`STORAGE.md`)                                      |
+| Public bucket or object URL leak                    | Customer photo exposure             | Encrypt before upload (`STORAGE.md`)                                      |
 | Inline editor complexity                           | Schedule slip                       | Structured fields first; rich text stays in admin panel                   |
 | Vercel or VPS undecided                            | Rework in uploads, jobs, DB pooling | Constraints recorded in `OPERATIONS.md`; decide before CP-1.1 if possible |
 | Thin, duplicated location pages                    | Poor search ranking                 | Unique content gate and similarity check (CP-5.2)                         |

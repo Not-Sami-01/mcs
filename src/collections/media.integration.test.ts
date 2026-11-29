@@ -18,17 +18,17 @@ try {
 /**
  * Runs only where real credentials and a database exist: locally with `.env` +
  * `.env.local` (docs/STORAGE.md §7). CI passes placeholders, so the suite is
- * skipped there. Upload/read/delete against Filebase is explicitly allowed as
- * an integration test with dev credentials (docs/QUALITY.md §4).
+ * skipped there. Upload/read/delete against Supabase Storage is explicitly
+ * allowed as an integration test with dev credentials (docs/QUALITY.md §4).
  */
 const PLACEHOLDER = 'ci-placeholder';
 const enabled = Boolean(
   process.env.DATABASE_URL &&
   process.env.PAYLOAD_SECRET &&
-  process.env.FILEBASE_ACCESS_KEY_ID &&
-  process.env.FILEBASE_SECRET_ACCESS_KEY &&
-  process.env.FILEBASE_ACCESS_KEY_ID !== PLACEHOLDER &&
-  process.env.FILEBASE_SECRET_ACCESS_KEY !== PLACEHOLDER,
+  process.env.SUPABASE_STORAGE_ACCESS_KEY_ID &&
+  process.env.SUPABASE_STORAGE_SECRET_ACCESS_KEY &&
+  process.env.SUPABASE_STORAGE_ACCESS_KEY_ID !== PLACEHOLDER &&
+  process.env.SUPABASE_STORAGE_SECRET_ACCESS_KEY !== PLACEHOLDER,
 );
 
 // payload.config.ts throws when required variables are missing, so only load it when usable.
@@ -36,10 +36,10 @@ const config = enabled ? (await import('../payload.config')).default : null;
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-describe.skipIf(!enabled)('media ↔ Filebase round trip (docs/STORAGE.md §7)', () => {
+describe.skipIf(!enabled)('media ↔ Supabase Storage round trip (docs/STORAGE.md §7)', () => {
   let payload: Payload;
   let s3: S3Client;
-  const bucket = process.env.FILEBASE_BUCKET ?? '';
+  const bucket = process.env.SUPABASE_STORAGE_BUCKET ?? '';
   let documentId: number | string | null = null;
   let storedFilename: string | null = null;
   let storedKey: string | null = null;
@@ -59,12 +59,12 @@ describe.skipIf(!enabled)('media ↔ Filebase round trip (docs/STORAGE.md §7)',
   beforeAll(async () => {
     if (!config) throw new Error('integration test enabled but config failed to load');
 
-    const endpoint = process.env.FILEBASE_ENDPOINT;
-    const region = process.env.FILEBASE_REGION;
-    const accessKeyId = process.env.FILEBASE_ACCESS_KEY_ID;
-    const secretAccessKey = process.env.FILEBASE_SECRET_ACCESS_KEY;
+    const endpoint = process.env.SUPABASE_STORAGE_ENDPOINT;
+    const region = process.env.SUPABASE_STORAGE_REGION;
+    const accessKeyId = process.env.SUPABASE_STORAGE_ACCESS_KEY_ID;
+    const secretAccessKey = process.env.SUPABASE_STORAGE_SECRET_ACCESS_KEY;
     if (!endpoint || !region || !accessKeyId || !secretAccessKey) {
-      throw new Error('Filebase environment variables are incomplete. See .env.example.');
+      throw new Error('Supabase Storage environment variables are incomplete. See .env.example.');
     }
 
     payload = await getPayload({ config });
@@ -72,7 +72,7 @@ describe.skipIf(!enabled)('media ↔ Filebase round trip (docs/STORAGE.md §7)',
       endpoint,
       region,
       forcePathStyle: true,
-      maxAttempts: 5, // the Filebase endpoint times out intermittently from this network
+      maxAttempts: 5,
       credentials: { accessKeyId, secretAccessKey },
     });
   }, 120_000);

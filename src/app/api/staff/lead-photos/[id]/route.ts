@@ -1,7 +1,7 @@
 import { hashIp, writeAuditLog } from '@/audit/log';
 import { decryptPhoto, loadEncryptionKey } from '@/photos/crypto';
 import { deletePhotoDocuments } from '@/photos/retention';
-import { filebasePhotoStore } from '@/photos/storage';
+import { supabasePhotoStore } from '@/photos/storage';
 import { jsonResponse, staffAccess } from '@/staff/access';
 
 /**
@@ -39,7 +39,7 @@ export async function GET(request: Request, context: Context): Promise<Response>
     .catch(() => null);
   if (!photo) return jsonResponse({ ok: false, error: 'Photo not found.' }, 404);
 
-  const store = filebasePhotoStore();
+  const store = supabasePhotoStore();
   if (!store) {
     return jsonResponse({ ok: false, error: 'Photo storage is not configured.' }, 503);
   }

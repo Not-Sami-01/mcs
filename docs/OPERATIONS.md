@@ -33,7 +33,7 @@ Copy `.env.example` to `.env`. Never commit `.env`. The app validates required v
 
 ### Storage (see `docs/STORAGE.md`)
 
-`FILEBASE_ENDPOINT`, `FILEBASE_REGION`, `FILEBASE_ACCESS_KEY_ID`, `FILEBASE_SECRET_ACCESS_KEY`, `FILEBASE_BUCKET`, `FILEBASE_PUBLIC_BASE_URL`, `UPLOAD_ENCRYPTION_KEY`, `UPLOAD_ENCRYPTION_KEY_ID` — one line each in `.env.example` with plain-language comments explaining what they do.
+`SUPABASE_STORAGE_ENDPOINT`, `SUPABASE_STORAGE_REGION`, `SUPABASE_STORAGE_ACCESS_KEY_ID`, `SUPABASE_STORAGE_SECRET_ACCESS_KEY`, `SUPABASE_STORAGE_BUCKET`, `SUPABASE_STORAGE_PUBLIC_BASE_URL`, `UPLOAD_ENCRYPTION_KEY`, `UPLOAD_ENCRYPTION_KEY_ID` — one line each in `.env.example` with plain-language comments explaining what they do.
 
 ### Security
 
@@ -78,7 +78,7 @@ CP-6.4: gtag.js and the chat script load lazily (analytics on `lazyOnload`, chat
 ### Common to both hosts
 
 - Build from a clean install with the frozen lockfile. Run migrations (`payload migrate`) as a deploy step **before** serving new code. Never rely on schema push outside development.
-- No writes to the local filesystem at runtime (uploads go to Filebase).
+- No writes to the local filesystem at runtime (uploads go to Supabase Storage).
 - Health check: `GET /api/health`.
 - After deploy: smoke test home, a service page, `/admin` login, a form submission on staging, and the edit route as staff.
 - **Scheduled publishing and retention** need a cron that calls `GET /api/cron/jobs` with `Authorization: Bearer $CRON_SECRET`. Every call runs up to 100 queued Payload jobs, including scheduled publish and unpublish, then the customer photo retention pass: unclaimed photo uploads older than an hour and leads past `retainUntil` (with their photos) are deleted, capped per run. Run it every minute on staging and production; a missing or wrong `CRON_SECRET` makes the endpoint answer `503`/`401` without running anything.
@@ -129,7 +129,7 @@ Recovery objectives (proposed, confirm with management): lose at most 24 hours o
 | Core Web Vitals                      | Search Console, Lighthouse CI        | Monthly review             |
 | Failed logins, 5xx rate, form spikes | Logs and Cloudflare analytics        | Named person               |
 | Certificate and domain expiry        | Registrar and monitor                | Owner                      |
-| Filebase usage and bandwidth         | Filebase dashboard                   | Owner                      |
+| Storage usage and bandwidth          | Supabase dashboard                   | Owner                      |
 | Email delivery failures and bounces  | Provider dashboard                   | Owner                      |
 
 Alerts go to a human who can act. Test an alert once before launch.
@@ -144,7 +144,7 @@ Alerts go to a human who can act. Test an alert once before launch.
 4. Restore test of the latest backup (rotate through quarterly full test).
 5. Review Search Console (errors, 404s, coverage) and add redirects.
 6. Check uptime and error reports; clear alert noise.
-7. Check Filebase and hosting usage against budget.
+7. Check Supabase Storage and hosting usage against budget.
 8. Record the date and findings in `docs/PROGRESS.md`.
 
 ---
@@ -157,7 +157,7 @@ MCS owns these accounts, with two-factor on each. The developer gets delegated a
 - [ ] Cloudflare
 - [ ] Hosting (Vercel or VPS provider)
 - [ ] PostgreSQL provider
-- [ ] Filebase
+- [ ] Supabase
 - [ ] Git repository (GitHub or similar)
 - [ ] Email sending provider and DNS records (SPF, DKIM, DMARC)
 - [ ] Google Analytics, Search Console, Google Business Profile

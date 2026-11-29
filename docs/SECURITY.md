@@ -13,7 +13,7 @@
 | Customer photos | Sensitive, possibly showing homes and people |
 | Prices and product data | Wrong prices cause real money loss |
 | Site content | Defacement or malicious links hurt trust and SEO |
-| Secrets (database URL, Filebase keys, encryption key, email key) | Full compromise |
+| Secrets (database URL, Supabase Storage keys, encryption key, email key) | Full compromise |
 | Domain, DNS, hosting, repository | Takeover |
 
 | Actor | Typical attack |
@@ -23,7 +23,7 @@
 | Malicious or careless staff | Bad content, data export |
 | Compromised dependency | Supply chain attack |
 | Infrastructure provider outage | Downtime |
-| Anyone who learns a Filebase CID | Fetches the object (hence encryption) |
+| Anyone who gets a public bucket or object URL | Fetches the object (hence encryption) |
 
 ---
 
@@ -147,7 +147,7 @@ Set in `next.config` and verify at the edge:
 
 ### C12. Infrastructure
 - Cloudflare in front: WAF, bot protection, rate rules, DNS. Origin accepts traffic from Cloudflare only where possible.
-- 2FA on every account MCS owns: registrar, Cloudflare, hosting, database, Filebase, email, GitHub.
+- 2FA on every account MCS owns: registrar, Cloudflare, hosting, database, Supabase, email, GitHub.
 - CI secrets stored in the CI secret store; least privilege tokens.
 
 ### C13. Privacy and data lifecycle

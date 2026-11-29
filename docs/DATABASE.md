@@ -121,7 +121,7 @@ Deletion: `Leads.beforeDelete` removes the lead's photos (bucket object first, t
 
 ### `media`
 
-Payload upload collection on the Filebase **public** bucket: `alt` (required, `altText`), `caption`, sizes, `focalPoint`. Images only plus PDF for safety documents. Allowed types and size caps in `docs/STORAGE.md`.
+Payload upload collection on the Supabase Storage bucket (private by default): `alt` (required, `altText`), `caption`, sizes, `focalPoint`. Images only plus PDF for safety documents. Allowed types and size caps in `docs/STORAGE.md`.
 
 ### `redirects` (implemented CP-7.2)
 

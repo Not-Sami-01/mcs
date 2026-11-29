@@ -7,7 +7,7 @@ import { checkRateLimit } from '../leads/rate-limit';
 import { requestIp, verifyTurnstile } from '../leads/turnstile';
 import { encryptPhoto, loadEncryptionKey, type PhotoKey } from './crypto';
 import { preparePhoto } from './image';
-import { filebasePhotoStore, newPhotoKey, type PhotoStore } from './storage';
+import { supabasePhotoStore, newPhotoKey, type PhotoStore } from './storage';
 import { signPhotoToken } from './token';
 
 /**
@@ -58,7 +58,7 @@ export async function uploadLeadPhotos({
   turnstileToken?: string;
   /** Signing key for the upload token; defaults to `PAYLOAD_SECRET`. */
   secret?: string;
-  /** Injected in tests; defaults to Filebase. */
+  /** Injected in tests; defaults to Supabase Storage. */
   store?: PhotoStore | null;
   key?: PhotoKey | null;
   verify?: typeof verifyTurnstile;
@@ -139,7 +139,7 @@ export async function uploadLeadPhotos({
     photoKey = null;
   }
 
-  const photoStore = store === undefined ? filebasePhotoStore() : store;
+  const photoStore = store === undefined ? supabasePhotoStore() : store;
 
   if (!photoKey || !photoStore) {
     return {

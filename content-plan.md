@@ -215,7 +215,7 @@ Placeholders use the MCS green (`0f3d2e`) with light text so the layout reads as
 2. Truncate content tables only: `pages`, `services`, `locations`, `products`, `price_history`, `categories`, `posts`, `media`, their version/block/relation tables, and the two globals. **Users and audit logs are left alone.**
 3. Update `site-settings` with clearly marked placeholder contact facts and the `navigation` global with the menu and footer above.
 4. Create services first, then locations, then products, then pages, then Pest Library posts — because each step links to the previous one.
-5. Upload a small set of branded `placehold.co` images; if Filebase cannot be reached, log a warning and continue without images.
+5. Upload a small set of branded `placehold.co` images; if Supabase Storage cannot be reached, log a warning and continue without images.
 6. Publish the content so the site is browsable immediately. Legal pages publish through a seed-only Super Admin identity so the legal gate stays enforced in the admin.
 7. Be idempotent by deleting and recreating its own content on each run.
 
