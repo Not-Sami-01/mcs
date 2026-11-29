@@ -1,6 +1,6 @@
 # STORAGE — Filebase
 
-> **Status:** `media` pipeline implemented (CP-1.1, 2026-11-19): S3 adapter → single public bucket `vaultifier`, prefix `media/`, WebP/AVIF variants, required alt, size caps, integration round trip passing. **Delivery path decided** (CP-1.1 spike, 2026-11-19, §4 / ADR-015): direct Filebase URLs once the bucket is public, Payload's media route until then. **Customer photo pipeline (section 5) implemented (CP-6.3, 2026-11-29).** Update when buckets, env vars or the upload pipeline change.
+> **Status:** `media` pipeline implemented (CP-1.1, 2026-11-19): S3 adapter → single bucket `vaultifier`, prefix `media/`, WebP/AVIF variants, required alt, size caps, integration round trip passing. **Delivery path** (CP-1.1 spike, 2026-11-19; deferred 2026-11-29, §4 / ADR-015): Payload's media route now, because public buckets need a paid Filebase plan; direct Filebase or Cloudflare later. **Customer photo pipeline (section 5) implemented (CP-6.3, 2026-11-29).** Update when buckets, env vars or the upload pipeline change.
 > Facts about Filebase below were checked against its documentation on 2026-11-17 and re-checked 2026-11-19 (endpoint/region). Re-check plan limits in the Filebase console when buckets change.
 
 ---
@@ -32,14 +32,14 @@ Consequences for this project:
 | ACLs | Object-level ACLs are **not supported**. Do not set `acl` in the adapter |
 | Pre-signed URLs | Supported for upload and download (default 1 hour) |
 | CORS | Supported per bucket (`PutBucketCors`). Needed only if the browser talks to a bucket directly |
-| Bucket access | One bucket is used (below). The human makes it public (confirmed 2026-11-19, Q13); buckets are private by default on Filebase |
+| Bucket access | One bucket is used (below). It is still **private**: public buckets need a paid Filebase plan (found 2026-11-29), so media serves through Payload until Cloudflare or a paid plan lands |
 | Large files | Use multipart above 5 GB. Not relevant here |
 
 ---
 
 ## 3. Buckets
 
-**Decision (2026-11-19, human): one bucket, `vaultifier`, made public.** The earlier two-bucket plan (public media / private uploads, which needed a paid plan) is dropped; a split can return later without code changes because the bucket name is env config.
+**Decision (2026-11-19, human): one bucket, `vaultifier`.** It was expected to be public, but Filebase requires a paid plan for public buckets (confirmed 2026-11-29), so it stays private and the app serves media for now. The earlier two-bucket split (which also needed a paid plan) remains dropped; a split can return later without code changes because the bucket name is env config. Cloudflare in front is planned for later (human, 2026-11-29).
 
 | Prefix in `vaultifier` | Contents | Access | Encryption |
 |---|---|---|---|
@@ -69,21 +69,21 @@ Never put names, phone numbers or other personal data in keys.
 
 ### Delivery path (spike run 2026-11-19; decided — ADR-015)
 
-**Chosen: Filebase direct at launch (`https://<bucket>.s3.filebase.io/<object-key>`), Payload's media route (`/api/media/file/…`) until the bucket is public. No Next image optimizer in the hot path, no Cloudflare at launch.**
+**Chosen: Payload's media route (`/api/media/file/…`) at launch. Direct Filebase (`https://<bucket>.s3.filebase.io/<object-key>`) waits for a paid public bucket or Cloudflare; Cloudflare is planned for later (human, 2026-11-29). No Next image optimizer in the hot path.**
 
 Every candidate was probed live on 2026-11-19 against the real bucket and a production build:
 
 | Path | What the probe showed | Verdict |
 |---|---|---|
-| **Filebase direct** `https://vaultifier.s3.filebase.io/media/…` | This is the URL form Filebase documents for public buckets; served from their edge CDN, no egress fees, honours the `Cache-Control` set at upload. Signed GET = 200 (12 953 bytes); anonymous GET = **403** — the bucket is still private (Q13 flip pending) | **Launch path.** Blocked only on the human making the bucket public; the switch is env-only |
-| **Payload media route** `/api/media/file/…?prefix=media` | 200 + ETag + correct content-type, with and without `?prefix=`. **No `Cache-Control` header**, and every hit streams through our serverless function | **Interim path.** Works with a private bucket; this is what the CP-1.1 test page uses |
+| **Filebase direct** `https://vaultifier.s3.filebase.io/media/…` | This is the URL form Filebase documents for public buckets; served from their edge CDN, no egress fees, honours the `Cache-Control` set at upload. Signed GET = 200 (12 953 bytes); anonymous GET = **403** — the bucket is private and making it public needs a paid Filebase plan (2026-11-29) | **Deferred.** Blocked on the paid plan or Cloudflare; the switch stays env-only |
+| **Payload media route** `/api/media/file/…?prefix=media` | 200 + ETag + correct content-type. It does an S3 HEAD then GET per cache miss. Since 2026-11-30 the response carries `Cache-Control: public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800`, so repeat views and a CDN avoid the function | **Current path.** Works with the private bucket; this is what the CP-1.1 test page and the live site use |
 | **Next image optimizer** `/_next/image` | 200 on query-less URLs (resized 828×466, 923 bytes, `Cache-Control: public, max-age=0, must-revalidate`), but **400 `"url" parameter is not allowed`** for `?prefix=media`: Next 16's default `images.localPatterns` is `{pathname: '**', search: ''}` and `search` matches as an exact string (gotcha 23) | **Not used.** Upload already generates thumb/card/hero variants in WebP + AVIF, and Vercel image optimization is metered (ADR-012). Revisit only if on-demand widths become necessary |
-| **Cloudflare in front** | Not testable yet — no domain exists (Q9). Filebase already caches public buckets at the edge | **Deferred** until the domain exists |
+| **Cloudflare in front** | Not testable yet — no domain exists (Q9). Filebase already caches public buckets at the edge | **Planned later** (human, 2026-11-29) once the domain exists; can also front the Payload media route |
 | **IPFS gateway URLs** | No CID in object headers (checked a signed GET); `vaultifier.ipfs.filebase.io` and `ipfs.filebase.io` do not resolve | **Rejected** |
 
-**The flip (one env var, no re-upload):** after the human makes the bucket public, verify with an anonymous `curl` of the public URL, then set `FILEBASE_PUBLIC_BASE_URL=https://vaultifier.s3.filebase.io`. `src/payload.config.ts` passes a per-collection `generateFileURL` to the storage plugin only when that var is set, so every `url` and size URL is rewritten to the direct form on read. Empty value = Payload route, nothing else changes.
+**The flip (one env var, no re-upload):** once the bucket is public (paid Filebase plan) or Cloudflare fronts it, verify with an anonymous `curl` of the public URL, then set `FILEBASE_PUBLIC_BASE_URL=https://vaultifier.s3.filebase.io` (or the Cloudflare host). `src/payload.config.ts` passes a per-collection `generateFileURL` to the storage plugin only when that var is set, so every `url` and size URL is rewritten to the direct form on read. Empty value = Payload route, nothing else changes.
 
-Whatever path serves the bytes: versioned keys should carry a long `Cache-Control` at upload time (Filebase honours it), and if `next/image` is ever pointed at Payload media URLs, set `images.localPatterns` narrowly (exact pathname **and** exact `search`, gotcha 23) or `remotePatterns` for the Filebase host.
+Whatever path serves the bytes: versioned keys should carry a long `Cache-Control` at upload time (Filebase honours it), and if `next/image` is ever pointed at Payload media URLs, set `images.localPatterns` narrowly (exact pathname **and** exact `search`, gotcha 23) or `remotePatterns` for the Filebase host. The Payload route now sets that header through `media.upload.modifyResponseHeaders` (CP-8.2); it does not remove the two S3 round trips on a cache miss, which is why LCP still depends on the public bucket/Cloudflare.
 
 ---
 
@@ -136,7 +136,7 @@ Use different keys per environment. Rotate on suspected exposure. Values never a
 - Staff viewer: `GET /api/staff/lead-photos/[id]` returns `401`/`403` without the right session, role and second factor; only a Super Admin gets `DELETE`. It uses the same `staffAccess` guard as the staff CSV routes (`src/staff/access.ts`), and the collection's HTTP operations are closed in the access matrix.
 - Media without alt text cannot be saved.
 - ✅ **Delivery-path spike (CP-1.1, 2026-11-19):** all five candidate paths probed with real requests (signed GET 200 12 953 B, anonymous 403/000 while the bucket is private, Payload media route 200 but no `Cache-Control`, Next optimizer 400 on `?prefix=media`, IPFS gateway unreachable) — decision recorded in ADR-015 §4 above.
-- ✅ **Direct-URL flip:** `src/cms/media-urls.ts` `publicFileUrl` + 3 unit tests; `payload.config.ts` wires `generateFileURL` only when `FILEBASE_PUBLIC_BASE_URL` is set (currently empty — bucket still private; anonymous `curl` returns 000/403).
+- ✅ **Direct-URL flip:** `src/cms/media-urls.ts` `publicFileUrl` + 3 unit tests; `payload.config.ts` wires `generateFileURL` only when `FILEBASE_PUBLIC_BASE_URL` is set (currently empty — bucket still private; public buckets need a paid Filebase plan; anonymous `curl` returns 403). Revisit when Cloudflare or the paid plan lands.
 - ✅ **Test page (exit criterion):** `/media-test` (`src/app/(frontend)/media-test/page.tsx`, static, `noindex`) renders real uploads with alt + 3-variant WebP srcset and a delivery-path indicator; empty-library notice when no docs. E2E `tests/e2e/media-test.spec.ts` asserts `naturalWidth > 0` — **3/3 pass** with the staging build; production smoke: page 200 and image `src` present.
 
 ---

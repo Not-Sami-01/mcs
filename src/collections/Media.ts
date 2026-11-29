@@ -27,6 +27,16 @@ export const Media: CollectionConfig = {
   upload: {
     adminThumbnail: 'thumb',
     displayPreview: true,
+    // Public images get a unique Payload filename for each upload, so let
+    // browsers and the CDN keep them instead of refetching Filebase on every
+    // view (docs/QUALITY.md performance budgets).
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set(
+        'Cache-Control',
+        'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800',
+      );
+      return headers;
+    },
     mimeTypes: [...MEDIA_LIMITS.mediaMimeTypes],
     imageSizes: [
       {

@@ -79,7 +79,7 @@ export function LocationView({
           <nav aria-label={messages.locationsPage.breadcrumb} className="mb-3 text-sm">
             <Link
               href={`/locations/${city.slug}`}
-              className="text-brand-primary underline-offset-4 hover:underline"
+              className="text-brand-primary underline underline-offset-4 hover:text-brand-deep"
             >
               {city.name}
             </Link>

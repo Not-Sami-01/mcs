@@ -297,17 +297,17 @@
 
 ### CP-8.1 — Tests and accessibility
 
-- [ ] Unit, integration and e2e coverage per `docs/QUALITY.md`; axe on every template; manual keyboard and screen reader pass
-- **Commit:** `checkpoint(CP-8.1): test suite and accessibility audit`
+- [~] Unit, integration and e2e coverage per `docs/QUALITY.md`; axe on every template; manual keyboard and screen reader pass (2026-11-29; **409/409 Vitest across 66 suites** and **11/11 Playwright**; the axe spec now resolves one published page per template from the sitemap and checks home, every index, service, product, city, area, Pest Library article, form, legal page and the 404 at **360 px and 1280 px** with no violations. It found and fixed one colour-only breadcrumb link on area pages. **Pending:** the manual keyboard and screen-reader pass on home, a service page, the forms and the content box; the admin/edit-route axe check is not automated)
+- **Commit:** `checkpoint(CP-8.1): test suite and accessibility audit` (automated coverage is uncommitted; checkpoint stays open until the manual pass)
 
 ### CP-8.2 — Performance
 
-- [ ] Lighthouse mobile 90 or higher on home, service, product, location, post; Core Web Vitals pass; tested on throttled slow 4G and a mid-range Android phone
-- **Commit:** `checkpoint(CP-8.2): performance pass`
+- [~] Lighthouse mobile 90 or higher on home, service, product, location, post; Core Web Vitals pass; tested on throttled slow 4G and a mid-range Android phone (2026-11-30; Lighthouse 12.8.2 mobile, simulated slow 4G: **home 95, service 95, product 92, location 94, post 94**; CLS **0** everywhere, TBT 150–250 ms, first-load JS 165–169 KB (under the 170 KB budget), accessibility 100. **LCP 2.0–2.9 s** — above the 2.5 s target on service/product/post because the Payload media route fetches each image from Filebase (two S3 round trips: HEAD then GET). Public media now sends `Cache-Control` so browsers/CDNs can keep it; a paid public bucket or Cloudflare is needed for a stable cold-load LCP under 2.5 s. No physical mid-range Android or field Core Web Vitals data)
+- **Commit:** `checkpoint(CP-8.2): performance pass` (score target met; stays open on LCP/media delivery and the real-device check)
 
 ### CP-8.3 — Security pass
 
-- [ ] Walk `docs/SECURITY.md` launch gates; dependency audit; vulnerability scan; fix every high and medium finding
+- [~] Walk `docs/SECURITY.md` launch gates; dependency audit; vulnerability scan; fix every high and medium finding (2026-11-30; `pnpm audit` reports **no known vulnerabilities** for production and all dependencies; git history contains only `.env.example` (names, no values) and no private keys; a grep review found every non-test `overrideAccess: true` confined to server hooks/routes whose callers already enforce session/role/secret, with comments on the write-only collections. **Open:** no independent vulnerability scanner is installed and `osv-scanner` is not an npm package, so a separate lockfile/image scan was not run; CSP is still `Content-Security-Policy-Report-Only`; the deploy-dependent gates (HTTPS scanner, Cloudflare WAF/bot rules, monitoring, account 2FA) remain)
 - **Commit:** `checkpoint(CP-8.3): security hardening and scan fixes`
 
 ### CP-8.4 — Backups and monitoring
