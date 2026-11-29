@@ -9,15 +9,15 @@
 
 Every public page has, and cannot be published without:
 
-| Item | Rule |
-|---|---|
-| Title | Unique, within `metaTitle` (60 characters), main keyword first, brand last |
-| Description | Unique, within `metaDescription` (160 characters), value plus action |
-| Canonical | Absolute URL, one per page, no trailing slash, no tracking parameters |
-| Open Graph and Twitter | Title, description, image (1200 × 630), site name |
-| `robots` | Index and follow in production; `noindex` where chosen or in non-production |
-| `lang` | From locale (`en` now) |
-| Breadcrumbs | On service, product, location, post pages |
+| Item                   | Rule                                                                        |
+| ---------------------- | --------------------------------------------------------------------------- |
+| Title                  | Unique, within `metaTitle` (60 characters), main keyword first, brand last  |
+| Description            | Unique, within `metaDescription` (160 characters), value plus action        |
+| Canonical              | Absolute URL, one per page, no trailing slash, no tracking parameters       |
+| Open Graph and Twitter | Title, description, image (1200 × 630), site name                           |
+| `robots`               | Index and follow in production; `noindex` where chosen or in non-production |
+| `lang`                 | From locale (`en` now)                                                      |
+| Breadcrumbs            | On service, product, location, post pages                                   |
 
 Generated with the framework's metadata API from the document's `seo` group, with sensible fallbacks (page title, excerpt). The Payload SEO plugin can provide the admin fields and previews; check that it supports the limits in `limits.ts`.
 
@@ -48,15 +48,15 @@ A common launch accident is shipping the staging noindex to production, or leavi
 
 Built from structured fields. Serialise safely (escape `<`). Validate with Google's Rich Results Test and the Schema.org validator.
 
-| Page | Types |
-|---|---|
+| Page      | Types                                                                                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Site-wide | `Organization` and `LocalBusiness` (use the most specific valid type that fits; verify in the validator) with name, URL, logo, phone, address, opening hours, `areaServed`, `sameAs` from settings. Only include facts present in settings |
-| Service | `Service` with provider and `areaServed`; `BreadcrumbList` |
-| Product | `Product` with `Offer` (`priceCurrency: PKR`, price, availability from stock status). Include discount price only while the discount is active |
-| Location | `LocalBusiness` or `Service` with `areaServed` for that place; `BreadcrumbList` |
-| Post | `Article` with author, dates, image |
-| FAQ | `FAQPage` is optional. Google limits FAQ rich results to a narrow set of sites, so do not count on a visual benefit |
-| Reviews | Only mark up real, verified, visible reviews. Do not self-serve review markup that Google disallows for the business's own site; check current Google guidelines before adding `AggregateRating` |
+| Service   | `Service` with provider and `areaServed`; `BreadcrumbList`                                                                                                                                                                                 |
+| Product   | `Product` with `Offer` (`priceCurrency: PKR`, price, availability from stock status). Include discount price only while the discount is active                                                                                             |
+| Location  | `LocalBusiness` or `Service` with `areaServed` for that place; `BreadcrumbList`                                                                                                                                                            |
+| Post      | `Article` with author, dates, image                                                                                                                                                                                                        |
+| FAQ       | `FAQPage` is optional. Google limits FAQ rich results to a narrow set of sites, so do not count on a visual benefit                                                                                                                        |
+| Reviews   | Only mark up real, verified, visible reviews. Do not self-serve review markup that Google disallows for the business's own site; check current Google guidelines before adding `AggregateRating`                                           |
 
 Never mark up content that is not visible on the page.
 
@@ -107,16 +107,16 @@ Keep redirects permanently (at least 12 months, ideally longer).
 
 ### Events (all required)
 
-| Event | When | Parameters |
-|---|---|---|
-| `call_click` | Any `tel:` link clicked | `page_path`, `location` (header, hero, sticky bar, footer) |
-| `whatsapp_click` | Any WhatsApp link clicked | `page_path`, `location`, `product` (if any) |
-| `form_submit` | Successful lead creation | `form_type` (`contact`, `quote`, `inspection`), `page_path` |
-| `add_to_quote` | Product added to quote basket | `product`, `pack` |
-| `chat_open` | Live chat opened | `provider` |
-| `generate_lead` | Alias of `form_submit` for GA4 key event | |
+| Event            | When                                     | Parameters                                                  |
+| ---------------- | ---------------------------------------- | ----------------------------------------------------------- |
+| `call_click`     | Any `tel:` link clicked                  | `page_path`, `location` (header, hero, sticky bar, footer)  |
+| `whatsapp_click` | Any WhatsApp link clicked                | `page_path`, `location`, `product` (if any)                 |
+| `form_submit`    | Successful lead creation                 | `form_type` (`contact`, `quote`, `inspection`), `page_path` |
+| `add_to_quote`   | Product added to quote basket            | `product`, `pack`                                           |
+| `chat_open`      | Live chat opened                         | `provider`                                                  |
+| `generate_lead`  | Alias of `form_submit` for GA4 key event |                                                             |
 
-Implementation: one delegated click listener reading `data-track` attributes, plus explicit calls in form success handlers. Mark `form_submit`, `call_click`, `whatsapp_click` as key events in GA4.
+Implementation (CP-6.4, 2026-11-29): `src/components/analytics/Analytics.tsx` loads gtag.js with `lazyOnload` only when `NEXT_PUBLIC_GA4_ID` is set and installs one delegated click listener. It recognises `tel:` and `wa.me`/`api.whatsapp.com` links and reads `data-track-location` (header, footer, sticky_bar, floating, product, contact_block, block) and `data-track-product`. `form_submit`/`generate_lead` fire in the lead form's success handler, `add_to_quote` in Add to Quote and `chat_open` when the provider widget opens; `src/lib/analytics.ts` sends through `gtag` or queues on `dataLayer`. Mark `form_submit`, `call_click`, `whatsapp_click` as key events in GA4.
 
 Privacy: no names, phones, emails or free text in event parameters. The Privacy Policy describes analytics use. Lead records store UTM values and the source path for attribution inside the inbox.
 

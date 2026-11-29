@@ -39,6 +39,10 @@ export type SiteChrome = {
   whatsapp: { href: string } | null;
   /** Digits-only international WhatsApp number, for per-product messages. */
   whatsappNumber: string | null;
+  /** Support chat hours as staff typed them (CP-6.4); may be free text. */
+  chatHours: string | null;
+  /** IANA timezone for chat opening hours. */
+  timezone: string;
 };
 
 type RawLink = {
@@ -153,5 +157,7 @@ export async function loadSiteChrome(): Promise<SiteChrome> {
       return href ? { href } : null;
     })(),
     whatsappNumber,
+    chatHours: settings.chat?.hours?.trim() || null,
+    timezone: settings.timezone?.trim() || 'Asia/Karachi',
   };
 }

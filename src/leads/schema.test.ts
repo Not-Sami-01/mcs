@@ -133,6 +133,22 @@ describe('leadInputSchema', () => {
     if (result.success) expect(result.data.website).toBe('https://spam.example');
   });
 
+  it('accepts quote basket items and coerces the product id', () => {
+    const result = leadInputSchema.safeParse({
+      ...base,
+      type: 'quote',
+      city: 'Lahore',
+      propertyType: 'house',
+      message: 'Quote please',
+      items: [{ product: '7', packLabel: '250 g', quantity: '2' }],
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.items).toEqual([{ product: 7, packLabel: '250 g', quantity: 2 }]);
+    }
+  });
+
   it('bounds the quote basket at the documented count', () => {
     const result = leadInputSchema.safeParse({
       ...base,

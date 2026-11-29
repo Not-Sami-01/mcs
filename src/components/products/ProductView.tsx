@@ -52,14 +52,16 @@ export function ProductView({ product, chrome }: { product: Product; chrome: Sit
     return {
       key,
       label: pack.label,
+      productId: product.id,
+      productTitle: product.title,
       stockStatus: (pack.stockStatus ?? 'out') as StockStatus,
       rate: price.rate,
       finalRate: price.finalRate,
       discountAmount: price.discountAmount,
       discountActive: price.discountActive,
       orderHref: whatsappHref(chrome.whatsappNumber, message),
-      quoteHref: `/get-a-quote?product=${encodeURIComponent(product.slug)}${
-        pack.sku?.trim() ? `&pack=${encodeURIComponent(pack.sku.trim())}` : ''
+      quoteHref: `/get-a-quote?product=${product.id}&title=${encodeURIComponent(product.title)}${
+        pack.label ? `&pack=${encodeURIComponent(pack.label)}` : ''
       }`,
     };
   });

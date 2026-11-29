@@ -34,7 +34,11 @@ export function Footer({ chrome }: { chrome: SiteChrome }) {
               <address className="mt-6 space-y-2 text-sm not-italic text-brand-primary-contrast/70">
                 {chrome.phone ? (
                   <p>
-                    <a href={chrome.phone.href} className="hover:text-brand-accent">
+                    <a
+                      href={chrome.phone.href}
+                      data-track-location="footer"
+                      className="hover:text-brand-accent"
+                    >
                       {chrome.phone.display}
                     </a>
                   </p>

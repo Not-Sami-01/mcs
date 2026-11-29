@@ -32,6 +32,8 @@ const chrome = {
   email: null,
   address: null,
   hours: null,
+  chatHours: null,
+  timezone: 'Asia/Karachi',
 } satisfies SiteChrome;
 
 const blocks = [

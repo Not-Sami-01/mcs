@@ -7,11 +7,11 @@
 
 ## 1. Audiences
 
-| Audience | Auth | Examples |
-|---|---|---|
-| Public | None | Forms, health |
-| Staff | Payload session + role; enrolled accounts must also have the verified two-factor cookie | Lead export, photo viewer, CSV import |
-| Internal | Server only | Local API calls inside server components and actions |
+| Audience | Auth                                                                                    | Examples                                             |
+| -------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Public   | None                                                                                    | Forms, health                                        |
+| Staff    | Payload session + role; enrolled accounts must also have the verified two-factor cookie | Lead export, photo viewer, CSV import                |
+| Internal | Server only                                                                             | Local API calls inside server components and actions |
 
 Rules for every custom route:
 
@@ -26,16 +26,16 @@ Rules for every custom route:
 
 ## 2. Payload built-ins (staff and public reads)
 
-| Route | Methods | Access |
-|---|---|---|
-| `/api/users/login`, `/api/users/logout`, `/api/users/me`, `/api/users/forgot-password`, `/api/users/reset-password` | POST/GET | Login flow. Invite uses the reset-password mechanism (ADR-016). `/api/users/first-register` and anonymous `POST /api/users` return **403** (CP-2.1, verified) |
-| `/api/users/totp/setup`, `/totp/verify`, `/totp/validate`, `/totp/status` | POST/GET | Two-factor flow (CP-2.2, plugin). `setup`, `verify` and `status` are reachable with a first-factor session so enrolment can happen; `validate` accepts a recovery code once. A session without the verified cookie is refused on every other data-API operation **when the account has enrolled** (two-factor is optional since 2026-11-24) |
-| `/api/users/totp/reenroll` | POST | Super Admin only; a Super Admin who has enrolled must also present the verified second factor. Body `{ email }`. Clears the target's enrolment; they can re-enrol at `/admin/setup-totp`. Returns `{ ok: true }` |
-| `/api/pages`, `/api/services`, `/api/locations`, `/api/products`, `/api/posts`, `/api/categories`, `/api/reviews` | GET | Public: **published only**. Writes need a role (matrix in `docs/DATABASE.md`) |
-| `/api/media`, `/api/media/file/...` | GET/POST | Public read of public media. Upload needs a role |
-| `/api/leads`, `/api/lead-photos`, `/api/price-history`, `/api/redirects` | any | Staff only, per matrix. Deny public |
-| `/api/audit-logs` | GET | Super Admin read only (CP-2.3). No HTTP create, update or delete exists; entries come from server hooks |
-| `/api/graphql` | POST | Disabled unless needed. If enabled, same access rules and a depth limit |
+| Route                                                                                                               | Methods  | Access                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/users/login`, `/api/users/logout`, `/api/users/me`, `/api/users/forgot-password`, `/api/users/reset-password` | POST/GET | Login flow. Invite uses the reset-password mechanism (ADR-016). `/api/users/first-register` and anonymous `POST /api/users` return **403** (CP-2.1, verified)                                                                                                                                                                               |
+| `/api/users/totp/setup`, `/totp/verify`, `/totp/validate`, `/totp/status`                                           | POST/GET | Two-factor flow (CP-2.2, plugin). `setup`, `verify` and `status` are reachable with a first-factor session so enrolment can happen; `validate` accepts a recovery code once. A session without the verified cookie is refused on every other data-API operation **when the account has enrolled** (two-factor is optional since 2026-11-24) |
+| `/api/users/totp/reenroll`                                                                                          | POST     | Super Admin only; a Super Admin who has enrolled must also present the verified second factor. Body `{ email }`. Clears the target's enrolment; they can re-enrol at `/admin/setup-totp`. Returns `{ ok: true }`                                                                                                                            |
+| `/api/pages`, `/api/services`, `/api/locations`, `/api/products`, `/api/posts`, `/api/categories`, `/api/reviews`   | GET      | Public: **published only**. Writes need a role (matrix in `docs/DATABASE.md`)                                                                                                                                                                                                                                                               |
+| `/api/media`, `/api/media/file/...`                                                                                 | GET/POST | Public read of public media. Upload needs a role                                                                                                                                                                                                                                                                                            |
+| `/api/leads`, `/api/lead-photos`, `/api/price-history`, `/api/redirects`                                            | any      | Staff only, per matrix. Deny public                                                                                                                                                                                                                                                                                                         |
+| `/api/audit-logs`                                                                                                   | GET      | Super Admin read only (CP-2.3). No HTTP create, update or delete exists; entries come from server hooks                                                                                                                                                                                                                                     |
+| `/api/graphql`                                                                                                      | POST     | Disabled unless needed. If enabled, same access rules and a depth limit                                                                                                                                                                                                                                                                     |
 
 Decide in CP-0.3 whether to keep GraphQL at all. Default: off.
 
@@ -43,11 +43,11 @@ Decide in CP-0.3 whether to keep GraphQL at all. Default: off.
 
 ## 3. Public routes
 
-| Route | Method | Purpose | Notes |
-|---|---|---|---|
-| `/api/health` | GET | Liveness and database ping | Returns `{ "ok": true }` with 200 when PostgreSQL responds to `select 1`; otherwise `{ "ok": false }` with 503. `Cache-Control: no-store`. No versions, errors or env |
-| `/api/public/leads` | POST | Create a lead (`contact`, `quote`, `inspection`) | **Implemented (CP-6.2).** Zod, Turnstile token, honeypot, rate limit, payload cap. Accepts JSON or a normal form post |
-| `/api/public/leads/photos` | POST | Upload up to 3 photos for a pending lead | **Implemented (CP-6.3).** Multipart, Turnstile, rate limited, encrypted before storage. Returns a short-lived `photoToken` |
+| Route                      | Method | Purpose                                          | Notes                                                                                                                                                                 |
+| -------------------------- | ------ | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/health`              | GET    | Liveness and database ping                       | Returns `{ "ok": true }` with 200 when PostgreSQL responds to `select 1`; otherwise `{ "ok": false }` with 503. `Cache-Control: no-store`. No versions, errors or env |
+| `/api/public/leads`        | POST   | Create a lead (`contact`, `quote`, `inspection`) | **Implemented (CP-6.2).** Zod, Turnstile token, honeypot, rate limit, payload cap. Accepts JSON or a normal form post                                                 |
+| `/api/public/leads/photos` | POST   | Upload up to 3 photos for a pending lead         | **Implemented (CP-6.3).** Multipart, Turnstile, rate limited, encrypted before storage. Returns a short-lived `photoToken`                                            |
 
 ### `POST /api/public/leads`
 
@@ -65,7 +65,7 @@ Request (JSON):
   "pestType": "string",
   "preferredTime": "string",
   "message": "string, max 1000",
-  "items": [{ "product": "id", "pack": "sku", "quantity": 1 }],
+  "items": [{ "product": 12, "packLabel": "250 g", "quantity": 1 }],
   "photoToken": "optional, from the photo upload step (CP-6.3)",
   "consent": true,
   "sourcePath": "/services/termite",
@@ -78,7 +78,7 @@ Request (JSON):
 - `website` is the honeypot. Non-empty means a bot: respond as if accepted, store nothing.
 - Response `201`: `{ "ok": true }`. Never echo the lead.
 - Side effects: row in `leads` (retention and consent stamped, phone normalised to `+92…`, salted IP hash), email alert to configured recipients. Email failure does not fail the request; the error is recorded on the lead and shown in the inbox (`alertError`).
-- Validation (`src/leads/schema.ts`) trims, caps and rejects unknown fields. Consent must be `true`. Contact requires a message; quote requires city, property type and message; inspection requires city and area. The name is 2–80 characters and the message 1,000.
+- Validation (`src/leads/schema.ts`) trims, caps and rejects unknown fields. Consent must be `true`. Contact requires a message; quote requires city, property type and message; inspection requires city and area. The name is 2–80 characters and the message 1,000. `items` is optional, at most 20 rows, each `{ product: <product id>, packLabel, quantity 1–999 }`; the Get a Quote form fills it from the browser quote basket (CP-6.4).
 - Spam order: validation, honeypot (silent success), Turnstile, rate limit (`5` per `15` minutes per salted IP in `rate_limits`), then the write with `overrideAccess`.
 - Turnstile is verified server-side. Without `TURNSTILE_SECRET_KEY` the check is skipped in development/staging and fails closed in production; a missing or failed token is `403 SPAM`.
 - A browser without JavaScript posts the same form fields (`application/x-www-form-urlencoded`) and receives a small plain HTML confirmation or error page instead of JSON. A JSON caller is identified by `Content-Type: application/json` or `Accept: application/json`.
@@ -89,14 +89,14 @@ Request (JSON):
 
 ## 4. Staff routes
 
-| Route | Method | Roles | Purpose |
-|---|---|---|---|
-| `/api/staff/leads/export` | GET | Super Admin, Sales and Support | **Implemented (CP-6.1).** CSV of filtered leads (`?leadStatus=`, `?assignedTo=`). Audited. Formula-injection safe (prefix cells starting with `= + - @`) |
-| `/api/staff/lead-photos/[id]` | GET | Super Admin, Sales and Support | Fetch, decrypt, stream |
-| `/api/staff/lead-photos/[id]` | DELETE | Super Admin | Remove the bucket object and the row; audited (`delete`) |
-| `/api/staff/products/export` | GET | Super Admin, Product Manager | CSV export |
-| `/api/staff/products/import` | POST | Super Admin, Product Manager | `?mode=dry-run` returns row-level results; `?mode=commit` applies. Size and row caps. Writes `price-history` |
-| `/api/staff/redirects/import` | POST | Super Admin | CSV of `from,to,type` with validation and loop detection |
+| Route                         | Method | Roles                          | Purpose                                                                                                                                                  |
+| ----------------------------- | ------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/staff/leads/export`     | GET    | Super Admin, Sales and Support | **Implemented (CP-6.1).** CSV of filtered leads (`?leadStatus=`, `?assignedTo=`). Audited. Formula-injection safe (prefix cells starting with `= + - @`) |
+| `/api/staff/lead-photos/[id]` | GET    | Super Admin, Sales and Support | Fetch, decrypt, stream                                                                                                                                   |
+| `/api/staff/lead-photos/[id]` | DELETE | Super Admin                    | Remove the bucket object and the row; audited (`delete`)                                                                                                 |
+| `/api/staff/products/export`  | GET    | Super Admin, Product Manager   | CSV export                                                                                                                                               |
+| `/api/staff/products/import`  | POST   | Super Admin, Product Manager   | `?mode=dry-run` returns row-level results; `?mode=commit` applies. Size and row caps. Writes `price-history`                                             |
+| `/api/staff/redirects/import` | POST   | Super Admin                    | CSV of `from,to,type` with validation and loop detection                                                                                                 |
 
 Lead CSV (CP-6.1, `src/csv/leads.ts`): one row per lead, newest first, with the quote basket flattened into a readable `quote_items` cell. Enrolled accounts must have completed 2FA and browser requests must be same-origin. `Cache-Control: private, no-store`; the response is a `text/csv` attachment named `leads-<date>.csv`. The export writes an `export` audit entry containing only the count, never names or phone numbers.
 
@@ -131,15 +131,15 @@ Full rules: `docs/STORAGE.md`.
 
 Defined in `src/app/(edit)/actions/`. They are not HTTP APIs, but their inputs are validated like routes. **CP-4.1–4.3 implement every row below.** Every action re-checks session, role and two-factor state, then runs the Payload Local API with the staff `user` and `overrideAccess: false`. `saveDraft` and `saveGlobal` validate recursively against `src/edit/registry.ts` (text caps, row bounds, select options, link schemes, number ranges). `saveDraft` carries `expectedUpdatedAt` and reports a conflict with the saved values.
 
-| Action | Input (summary) | Result |
-|---|---|---|
-| `saveDraft` (implemented) | `{ pageId, blockId?, blockIndex, values: Record<string, unknown>, expectedUpdatedAt? }` (nested repeaters/groups) | `{ ok, updatedAt }` or `{ ok: false, code: 'AUTH'\|'TWO_FACTOR'\|'INVALID'\|'NOT_FOUND'\|'FORBIDDEN'\|'CONFLICT', message, fields?, serverUpdatedAt?, serverValues? }` |
-| `block` (implemented) | `{ op: 'add', pageId, blockType, index }` or `{ op: 'duplicate'\|'remove'\|'toggleHidden', pageId, blockId }` or `{ op: 'move', pageId, blockId, direction: 'up'\|'down' }` | `{ ok }` or `{ ok: false, code, message }` |
-| `saveGlobal` (implemented) | `{ region: 'navigation'\|'contact', values }` | `{ ok }` or `{ ok: false, code, message, fields? }` |
-| `publish` (implemented) | `{ pageId }` | `{ ok, updatedAt }` or `{ ok: false, code: 'GATES', message, problems: [{ field, message }] }`; legal pages and roles may also return `FORBIDDEN` |
-| `discardDraft` (implemented) | `{ pageId }` | `{ ok, updatedAt }`; restores the draft from the published content |
-| `schedulePublish` (implemented) | `{ pageId, publishAt, unpublishAt? }` (ISO 8601, publishAt in the future) | `{ ok, updatedAt }`; queues Payload `schedulePublish` jobs (publish and optional unpublish) after replacing pending jobs for the page |
-| `listVersions`, `restoreVersion` (implemented) | `{ pageId }`; `{ pageId, versionId }` | `{ ok, versions: [{ id, updatedAt, status }] }`; restore writes the old version back as a draft |
+| Action                                         | Input (summary)                                                                                                                                                             | Result                                                                                                                                                                 |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `saveDraft` (implemented)                      | `{ pageId, blockId?, blockIndex, values: Record<string, unknown>, expectedUpdatedAt? }` (nested repeaters/groups)                                                           | `{ ok, updatedAt }` or `{ ok: false, code: 'AUTH'\|'TWO_FACTOR'\|'INVALID'\|'NOT_FOUND'\|'FORBIDDEN'\|'CONFLICT', message, fields?, serverUpdatedAt?, serverValues? }` |
+| `block` (implemented)                          | `{ op: 'add', pageId, blockType, index }` or `{ op: 'duplicate'\|'remove'\|'toggleHidden', pageId, blockId }` or `{ op: 'move', pageId, blockId, direction: 'up'\|'down' }` | `{ ok }` or `{ ok: false, code, message }`                                                                                                                             |
+| `saveGlobal` (implemented)                     | `{ region: 'navigation'\|'contact', values }`                                                                                                                               | `{ ok }` or `{ ok: false, code, message, fields? }`                                                                                                                    |
+| `publish` (implemented)                        | `{ pageId }`                                                                                                                                                                | `{ ok, updatedAt }` or `{ ok: false, code: 'GATES', message, problems: [{ field, message }] }`; legal pages and roles may also return `FORBIDDEN`                      |
+| `discardDraft` (implemented)                   | `{ pageId }`                                                                                                                                                                | `{ ok, updatedAt }`; restores the draft from the published content                                                                                                     |
+| `schedulePublish` (implemented)                | `{ pageId, publishAt, unpublishAt? }` (ISO 8601, publishAt in the future)                                                                                                   | `{ ok, updatedAt }`; queues Payload `schedulePublish` jobs (publish and optional unpublish) after replacing pending jobs for the page                                  |
+| `listVersions`, `restoreVersion` (implemented) | `{ pageId }`; `{ pageId, versionId }`                                                                                                                                       | `{ ok, versions: [{ id, updatedAt, status }] }`; restore writes the old version back as a draft                                                                        |
 
 Conflict result: `{ ok: false, code: 'CONFLICT', message, serverUpdatedAt, serverValues }`. `serverValues` holds the edited fields as currently saved, so the content box can show **See differences** without another request.
 
@@ -151,27 +151,27 @@ Conflict result: `{ ok: false, code: 'CONFLICT', message, serverUpdatedAt, serve
 
 ## 7. Framework routes
 
-| Route | Purpose |
-|---|---|
-| `/sitemap.xml` | Published URLs only, with `lastmod`. Generated by `src/app/sitemap.ts` |
-| `/robots.txt` | Production: allow, with sitemap link, disallow `/admin`, `/api`, `/edit`. Non-production: disallow all |
-| `/admin/*` | Payload admin. `noindex` |
-| `/edit/*` | Edit mode. Dynamic, `noindex`, `no-store` |
+| Route          | Purpose                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------ |
+| `/sitemap.xml` | Published URLs only, with `lastmod`. Generated by `src/app/sitemap.ts`                                 |
+| `/robots.txt`  | Production: allow, with sitemap link, disallow `/admin`, `/api`, `/edit`. Non-production: disallow all |
+| `/admin/*`     | Payload admin. `noindex`                                                                               |
+| `/edit/*`      | Edit mode. Dynamic, `noindex`, `no-store`                                                              |
 
 ---
 
 ## 8. Status codes and conventions
 
-| Code | Use |
-|---|---|
-| 200 / 201 | OK / created |
-| 400 | Validation failure |
-| 401 | Not signed in |
-| 403 | Signed in but not allowed, or spam |
-| 404 | Not found (also used to avoid revealing private resources) |
-| 409 | Edit conflict |
-| 413 | Payload too large |
-| 429 | Rate limited |
-| 500 | Unexpected. Generic message only |
+| Code      | Use                                                        |
+| --------- | ---------------------------------------------------------- |
+| 200 / 201 | OK / created                                               |
+| 400       | Validation failure                                         |
+| 401       | Not signed in                                              |
+| 403       | Signed in but not allowed, or spam                         |
+| 404       | Not found (also used to avoid revealing private resources) |
+| 409       | Edit conflict                                              |
+| 413       | Payload too large                                          |
+| 429       | Rate limited                                               |
+| 500       | Unexpected. Generic message only                           |
 
 All dates are ISO 8601 UTC in responses. Money fields are integer rupees.

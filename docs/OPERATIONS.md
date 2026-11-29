@@ -6,11 +6,11 @@
 
 ## 1. Environments
 
-| Environment | URL | Database | Buckets | Indexing | Purpose |
-|---|---|---|---|---|---|
-| `development` | `http://localhost:3000` | podman PostgreSQL (`mcs-db` on 5432; `docker-compose.yml` is the canonical config) | dev buckets | noindex | Local work. Sample seed allowed |
-| `staging` | `TODO(client)` staging domain | Separate database | `-staging` buckets | **noindex** | UAT, redirect tests. Sample or copied non-personal content only |
-| `production` | `TODO(client)` main domain | Production database | production buckets | **indexable** | Live |
+| Environment   | URL                           | Database                                                                           | Buckets            | Indexing      | Purpose                                                         |
+| ------------- | ----------------------------- | ---------------------------------------------------------------------------------- | ------------------ | ------------- | --------------------------------------------------------------- |
+| `development` | `http://localhost:3000`       | podman PostgreSQL (`mcs-db` on 5432; `docker-compose.yml` is the canonical config) | dev buckets        | noindex       | Local work. Sample seed allowed                                 |
+| `staging`     | `TODO(client)` staging domain | Separate database                                                                  | `-staging` buckets | **noindex**   | UAT, redirect tests. Sample or copied non-personal content only |
+| `production`  | `TODO(client)` main domain    | Production database                                                                | production buckets | **indexable** | Live                                                            |
 
 `SITE_ENV` (`development`, `staging`, `production`) drives noindex, robots, seed permission and emails (non-production never emails real customers). Missing or invalid values fail closed to `development` indexing behaviour. Since Next.js emits metadata and `robots.txt` from the build, set `SITE_ENV` correctly during the build as well as at runtime; build production with `SITE_ENV=production`, and staging with `SITE_ENV=staging`. Secrets differ per environment. Production data (leads, photos) never goes to development or staging.
 
@@ -21,40 +21,52 @@
 Copy `.env.example` to `.env`. Never commit `.env`. The app validates required variables at startup and fails with a message that does not print values. The scaffold's `.env.example` intentionally contains names only; set local `DATABASE_URL` and `PAYLOAD_SECRET` values in ignored `.env` before starting the app. Docker Compose currently configures PostgreSQL as `postgres:16-alpine` with local-only development credentials; do not reuse those credentials outside development.
 
 ### Core
-| Name | Purpose |
-|---|---|
-| `SITE_ENV` | `development`, `staging` or `production` |
-| `NEXT_PUBLIC_SITE_URL` | Public base URL (canonical, sitemap, emails) |
-| `DATABASE_URL` | PostgreSQL connection string (pooled on Vercel) |
-| `PAYLOAD_SECRET` | Payload signing secret (long random value) |
-| `CRON_SECRET` | Protects the jobs endpoint if used with cron |
-| `SEED_ADMIN_EMAIL` | First Super Admin address for `pnpm seed:admin` (optional; asks on a TTY) |
+
+| Name                   | Purpose                                                                   |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `SITE_ENV`             | `development`, `staging` or `production`                                  |
+| `NEXT_PUBLIC_SITE_URL` | Public base URL (canonical, sitemap, emails)                              |
+| `DATABASE_URL`         | PostgreSQL connection string (pooled on Vercel)                           |
+| `PAYLOAD_SECRET`       | Payload signing secret (long random value)                                |
+| `CRON_SECRET`          | Protects the jobs endpoint if used with cron                              |
+| `SEED_ADMIN_EMAIL`     | First Super Admin address for `pnpm seed:admin` (optional; asks on a TTY) |
 
 ### Storage (see `docs/STORAGE.md`)
+
 `FILEBASE_ENDPOINT`, `FILEBASE_REGION`, `FILEBASE_ACCESS_KEY_ID`, `FILEBASE_SECRET_ACCESS_KEY`, `FILEBASE_BUCKET`, `FILEBASE_PUBLIC_BASE_URL`, `UPLOAD_ENCRYPTION_KEY`, `UPLOAD_ENCRYPTION_KEY_ID` — one line each in `.env.example` with plain-language comments explaining what they do.
 
 ### Security
-| Name | Purpose |
-|---|---|
-| `TOTP_ENCRYPTION_KEY` | Encrypts staff two-factor secrets at rest. Exactly 64 hex characters; changing it invalidates every enrolment (re-enrol staff first) |
-| `IP_HASH_SALT` | Salt for hashing IPs (abuse checks) |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key (public) |
-| `TURNSTILE_SECRET_KEY` | Turnstile secret (server) |
+
+| Name                             | Purpose                                                                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `TOTP_ENCRYPTION_KEY`            | Encrypts staff two-factor secrets at rest. Exactly 64 hex characters; changing it invalidates every enrolment (re-enrol staff first) |
+| `IP_HASH_SALT`                   | Salt for hashing IPs (abuse checks)                                                                                                  |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key (public)                                                                                                          |
+| `TURNSTILE_SECRET_KEY`           | Turnstile secret (server)                                                                                                            |
 
 ### Email
-| Name | Purpose |
-|---|---|
-| `EMAIL_PROVIDER` | `resend`, `postmark` or `ses` |
-| `EMAIL_API_KEY` | Provider credential (SES uses its own credential set) |
-| `EMAIL_FROM` | Sender address on the authenticated MCS domain |
+
+| Name             | Purpose                                                   |
+| ---------------- | --------------------------------------------------------- |
+| `EMAIL_PROVIDER` | `resend`, `postmark` or `ses`                             |
+| `EMAIL_API_KEY`  | Provider credential (SES uses its own credential set)     |
+| `EMAIL_FROM`     | Sender address on the authenticated MCS domain            |
 | `LEADS_ALERT_TO` | Fallback recipients (settings global holds the live list) |
 
 Lead alerts (CP-6.1) use Payload's email adapter. With no adapter configured the message is written to the console, so a real `EMAIL_PROVIDER`/`EMAIL_API_KEY`/`EMAIL_FROM` set is required before launch or nobody is emailed. Recipients come from Site Settings → Lead alert recipients; `LEADS_ALERT_TO` is read only when that list is empty. A failed send never loses the lead — the inbox shows it under `alertError`.
 
 ### Analytics and chat
-`NEXT_PUBLIC_GA4_ID`, `NEXT_PUBLIC_CHAT_PROVIDER`, `NEXT_PUBLIC_CHAT_ID`
+
+| Name                        | Purpose                                                                               |
+| --------------------------- | ------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_GA4_ID`        | GA4 measurement ID (`G-…`, public). Empty = no analytics script and no click tracking |
+| `NEXT_PUBLIC_CHAT_PROVIDER` | `tawk` or `crisp`. Empty = no chat launcher (the WhatsApp buttons remain)             |
+| `NEXT_PUBLIC_CHAT_ID`       | The provider's public site/widget id for the property above                           |
+
+CP-6.4: gtag.js and the chat script load lazily (analytics on `lazyOnload`, chat only on the first click). Chat hours are the free-text `Site Settings → Live chat → Support chat hours` field; only an explicit `09:00–18:00`-style range is interpreted (in the saved timezone), anything else leaves chat open. Outside hours, when the provider reports offline, or when its script fails within 8 seconds, the launcher opens WhatsApp instead. Chatwoot needs a base URL before it can be enabled, so it currently falls back to WhatsApp.
 
 ### Monitoring (optional)
+
 `SENTRY_DSN` (or the chosen provider's equivalent)
 
 **Not env vars:** phone numbers, WhatsApp number, address and hours. They live in the `site-settings` global so staff can edit them.
@@ -64,6 +76,7 @@ Lead alerts (CP-6.1) use Payload's email adapter. With no adapter configured the
 ## 3. Deploy
 
 ### Common to both hosts
+
 - Build from a clean install with the frozen lockfile. Run migrations (`payload migrate`) as a deploy step **before** serving new code. Never rely on schema push outside development.
 - No writes to the local filesystem at runtime (uploads go to Filebase).
 - Health check: `GET /api/health`.
@@ -71,12 +84,14 @@ Lead alerts (CP-6.1) use Payload's email adapter. With no adapter configured the
 - **Scheduled publishing and retention** need a cron that calls `GET /api/cron/jobs` with `Authorization: Bearer $CRON_SECRET`. Every call runs up to 100 queued Payload jobs, including scheduled publish and unpublish, then the customer photo retention pass: unclaimed photo uploads older than an hour and leads past `retainUntil` (with their photos) are deleted, capped per run. Run it every minute on staging and production; a missing or wrong `CRON_SECRET` makes the endpoint answer `503`/`401` without running anything.
 
 ### Vercel
+
 - Use a pooled PostgreSQL URL (serverless connection limits).
 - Request bodies are limited (about 4.5 MB): resize photos in the browser, keep imports small or direct-upload.
 - Scheduled publish and cleanup jobs need Vercel Cron calling the jobs endpoint with `CRON_SECRET`.
 - Image optimization usage is metered; watch it or use the Cloudflare caching plan (`docs/STORAGE.md`).
 
 ### VPS
+
 - Run behind a reverse proxy (Caddy or nginx) with automatic TLS, Cloudflare in front.
 - Process manager (systemd, PM2, or Docker) with restart on failure.
 - Add the same minute-ly cron entry (systemd timer or crontab) for `GET /api/cron/jobs` with `Authorization: Bearer $CRON_SECRET`; do not rely on in-process `autoRun`. It also runs the lead/photo retention pass, so without it expired customer photos stay in the bucket.
@@ -87,35 +102,35 @@ Lead alerts (CP-6.1) use Payload's email adapter. With no adapter configured the
 
 ## 4. Backups and recovery
 
-| What | How | Frequency | Retention | Test |
-|---|---|---|---|---|
-| PostgreSQL | Provider automated backups or `pg_dump` to a separate encrypted location | **Daily**, plus before every migration | At least 14 daily, 8 weekly (proposed) | **Restore into a scratch database monthly**, verify counts and a few documents |
-| Public media bucket | Periodic sync to a second provider or archive | Weekly | Latest plus one prior | Spot restore of a few files |
-| Private uploads | Follow retention (Q12). Do not copy to weaker places | n/a | Per policy | Decrypt test with the active key |
-| Secrets | Stored in the hosting secret store and a password manager owned by MCS | On change | n/a | Recovery steps written down |
-| Code | Git remote owned by MCS | Continuous | n/a | Fresh clone builds |
+| What                | How                                                                      | Frequency                              | Retention                              | Test                                                                           |
+| ------------------- | ------------------------------------------------------------------------ | -------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------ |
+| PostgreSQL          | Provider automated backups or `pg_dump` to a separate encrypted location | **Daily**, plus before every migration | At least 14 daily, 8 weekly (proposed) | **Restore into a scratch database monthly**, verify counts and a few documents |
+| Public media bucket | Periodic sync to a second provider or archive                            | Weekly                                 | Latest plus one prior                  | Spot restore of a few files                                                    |
+| Private uploads     | Follow retention (Q12). Do not copy to weaker places                     | n/a                                    | Per policy                             | Decrypt test with the active key                                               |
+| Secrets             | Stored in the hosting secret store and a password manager owned by MCS   | On change                              | n/a                                    | Recovery steps written down                                                    |
+| Code                | Git remote owned by MCS                                                  | Continuous                             | n/a                                    | Fresh clone builds                                                             |
 
 Recovery objectives (proposed, confirm with management): lose at most 24 hours of data; restore service within 4 hours.
 
 **A backup is not real until a restore has been done and recorded here.**
 
-| Date | Restore test | Result | By |
-|---|---|---|---|
-| — | Not yet run | | |
+| Date | Restore test | Result | By  |
+| ---- | ------------ | ------ | --- |
+| —    | Not yet run  |        |     |
 
 ---
 
 ## 5. Monitoring and alerts
 
-| Signal | Tool (choose) | Alert to |
-|---|---|---|
-| Uptime of `/` and `/api/health` | Better Stack, UptimeRobot or similar | Named person, SMS or email |
-| Server and client errors | Sentry or similar | Developer on call |
-| Core Web Vitals | Search Console, Lighthouse CI | Monthly review |
-| Failed logins, 5xx rate, form spikes | Logs and Cloudflare analytics | Named person |
-| Certificate and domain expiry | Registrar and monitor | Owner |
-| Filebase usage and bandwidth | Filebase dashboard | Owner |
-| Email delivery failures and bounces | Provider dashboard | Owner |
+| Signal                               | Tool (choose)                        | Alert to                   |
+| ------------------------------------ | ------------------------------------ | -------------------------- |
+| Uptime of `/` and `/api/health`      | Better Stack, UptimeRobot or similar | Named person, SMS or email |
+| Server and client errors             | Sentry or similar                    | Developer on call          |
+| Core Web Vitals                      | Search Console, Lighthouse CI        | Monthly review             |
+| Failed logins, 5xx rate, form spikes | Logs and Cloudflare analytics        | Named person               |
+| Certificate and domain expiry        | Registrar and monitor                | Owner                      |
+| Filebase usage and bandwidth         | Filebase dashboard                   | Owner                      |
+| Email delivery failures and bounces  | Provider dashboard                   | Owner                      |
 
 Alerts go to a human who can act. Test an alert once before launch.
 
@@ -157,13 +172,13 @@ Record who the owner is and where recovery codes are kept (never in the repo).
 
 ## 8. Runbook: common tasks
 
-| Task | Steps |
-|---|---|
-| Invite a staff member | Super Admin → Users → create with role (the typed password is discarded) → they receive a 24-hour one-time set-password link → they set a password. TOTP setup at `/admin/setup-totp` is offered but **optional** (2026-11-24); if they enrol, they must keep the 10 recovery codes and will need a code at every login. Without an email provider, development logs the link (`EMAIL_PROVIDER=console`) |
-| Create the first Super Admin | `SEED_ADMIN_EMAIL=<address> pnpm seed:admin` with env loaded (gotcha 17) → follow the printed invite link. Refuses if a Super Admin already exists |
-| Remove a staff member | Disable user, revoke sessions, review audit log, rotate shared secrets if they had access |
-| Reset someone's two-factor | As a Super Admin (with your own second factor verified if you have enrolled), `POST /api/users/totp/reenroll` with the target email (UI form pending, CP-2.3); the user can re-enrol at `/admin/setup-totp`. Never change `TOTP_ENCRYPTION_KEY` to "reset" an account — it invalidates everyone |
-| Rotate a secret | Create the new value, deploy, verify, revoke the old one, record the date |
-| Roll back a bad deploy | Redeploy the previous build; if a migration ran, follow its rollback note in `docs/DATABASE.md` section 5 |
-| Restore a bad content change | Page version history (restore) or trash (restore) |
-| Take the site down briefly | Maintenance page at Cloudflare level, not by deleting content |
+| Task                         | Steps                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Invite a staff member        | Super Admin → Users → create with role (the typed password is discarded) → they receive a 24-hour one-time set-password link → they set a password. TOTP setup at `/admin/setup-totp` is offered but **optional** (2026-11-24); if they enrol, they must keep the 10 recovery codes and will need a code at every login. Without an email provider, development logs the link (`EMAIL_PROVIDER=console`) |
+| Create the first Super Admin | `SEED_ADMIN_EMAIL=<address> pnpm seed:admin` with env loaded (gotcha 17) → follow the printed invite link. Refuses if a Super Admin already exists                                                                                                                                                                                                                                                       |
+| Remove a staff member        | Disable user, revoke sessions, review audit log, rotate shared secrets if they had access                                                                                                                                                                                                                                                                                                                |
+| Reset someone's two-factor   | As a Super Admin (with your own second factor verified if you have enrolled), `POST /api/users/totp/reenroll` with the target email (UI form pending, CP-2.3); the user can re-enrol at `/admin/setup-totp`. Never change `TOTP_ENCRYPTION_KEY` to "reset" an account — it invalidates everyone                                                                                                          |
+| Rotate a secret              | Create the new value, deploy, verify, revoke the old one, record the date                                                                                                                                                                                                                                                                                                                                |
+| Roll back a bad deploy       | Redeploy the previous build; if a migration ran, follow its rollback note in `docs/DATABASE.md` section 5                                                                                                                                                                                                                                                                                                |
+| Restore a bad content change | Page version history (restore) or trash (restore)                                                                                                                                                                                                                                                                                                                                                        |
+| Take the site down briefly   | Maintenance page at Cloudflare level, not by deleting content                                                                                                                                                                                                                                                                                                                                            |

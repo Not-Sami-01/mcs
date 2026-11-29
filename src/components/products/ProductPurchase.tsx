@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 
 import { messages } from '@/messages';
 
+import { AddToQuoteButton } from '../quote/AddToQuoteButton';
 import { WhatsAppIcon } from '../layout/icons';
 
 export type StockStatus = 'in_stock' | 'low' | 'out' | 'preorder';
@@ -12,6 +12,9 @@ export type StockStatus = 'in_stock' | 'low' | 'out' | 'preorder';
 export type PackOption = {
   key: string;
   label: string;
+  /** Product row id and display title, carried into the quote basket. */
+  productId: number;
+  productTitle: string;
   stockStatus: StockStatus;
   rate: number;
   finalRate: number;
@@ -122,18 +125,26 @@ export function ProductPurchase({
           <a
             href={selected.orderHref}
             rel="noopener noreferrer"
+            data-track-location="product"
+            data-track-product={selected.productTitle}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-input bg-whatsapp px-5 text-sm font-medium text-ink hover:bg-brand-primary hover:text-brand-primary-contrast"
           >
             <WhatsAppIcon />
             {messages.productsPage.orderOnWhatsApp}
           </a>
         ) : null}
-        <Link
+        <AddToQuoteButton
+          item={{
+            id: selected.productId,
+            title: selected.productTitle,
+            packLabel: selected.label,
+            quantity: 1,
+          }}
           href={selected.quoteHref}
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-input border border-line px-5 text-sm font-medium text-ink hover:border-brand-primary hover:text-brand-primary"
         >
           {messages.productsPage.addToQuote}
-        </Link>
+        </AddToQuoteButton>
       </div>
     </div>
   );

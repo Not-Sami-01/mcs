@@ -20,7 +20,11 @@ export function ContactDetails({
     chrome.phone && {
       label: messages.blocks.contactPhone,
       value: (
-        <a href={chrome.phone.href} className="text-brand-primary hover:underline">
+        <a
+          href={chrome.phone.href}
+          data-track-location="contact_block"
+          className="text-brand-primary hover:underline"
+        >
           {chrome.phone.display}
         </a>
       ),

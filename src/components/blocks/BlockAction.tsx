@@ -86,6 +86,7 @@ export function BlockAction({
     return (
       <a
         href={action.href}
+        data-track-location="block"
         className={className}
         {...(action.href.startsWith('http') ? { rel: 'noopener noreferrer' } : {})}
       >

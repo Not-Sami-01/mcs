@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+import { Analytics } from '@/components/analytics/Analytics';
+import { ChatWidget } from '@/components/chat/ChatWidget';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { MobileStickyBar } from '@/components/layout/MobileStickyBar';
@@ -34,8 +36,23 @@ export default async function FrontendLayout({ children }: { children: React.Rea
         {/* Keeps the last footer links clear of the fixed mobile bar. */}
         <div aria-hidden="true" className="h-16 lg:hidden" />
 
-        <MobileStickyBar phone={chrome.phone} whatsapp={chrome.whatsapp} />
-        <WhatsAppButton whatsapp={chrome.whatsapp} />
+        <MobileStickyBar
+          phone={chrome.phone}
+          whatsapp={chrome.whatsapp}
+          whatsappNumber={chrome.whatsappNumber}
+          companyName={chrome.companyName}
+        />
+        <WhatsAppButton
+          whatsapp={chrome.whatsapp}
+          whatsappNumber={chrome.whatsappNumber}
+          companyName={chrome.companyName}
+        />
+        <ChatWidget
+          whatsappHref={chrome.whatsapp?.href ?? null}
+          chatHours={chrome.chatHours}
+          timezone={chrome.timezone}
+        />
+        <Analytics ga4Id={process.env.NEXT_PUBLIC_GA4_ID?.trim() || null} />
       </body>
     </html>
   );

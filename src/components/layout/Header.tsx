@@ -70,6 +70,7 @@ export function Header({
           {phone ? (
             <a
               href={phone.href}
+              data-track-location="header"
               className="hidden min-h-11 items-center gap-2 rounded-full px-3 text-sm font-medium whitespace-nowrap text-ink transition hover:bg-surface-alt 2xl:inline-flex"
             >
               <PhoneIcon />
@@ -88,6 +89,7 @@ export function Header({
             <a
               href={phone.href}
               aria-label={messages.a11y.call}
+              data-track-location="header"
               className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-input border border-line text-ink sm:hidden"
             >
               <PhoneIcon />

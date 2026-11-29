@@ -5,8 +5,12 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 
 import { COUNT_LIMITS } from '@/cms/limits';
 import { PROPERTY_TYPES, type LeadType } from '@/leads/options';
+import { trackEvent } from '@/lib/analytics';
+import { basketLeadItems } from '@/lib/quote-basket';
 import { messages } from '@/messages';
 import { resizePhoto } from '@/photos/client-resize';
+import { QuoteBasketPanel } from '../quote/QuoteBasketPanel';
+import { useQuoteBasket } from '../quote/useQuoteBasket';
 
 /**
  * The public contact, quote and inspection form (CP-6.2, docs/CONTENT.md §7.5).
@@ -96,6 +100,8 @@ export function LeadForm({
   const [fields, setFields] = useState<FieldErrors>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [photoFiles, setPhotoFiles] = useState<File[]>([]);
+  // Only the quote form shows it, but the hook must always run.
+  const basket = useQuoteBasket();
 
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const maxPhotos = COUNT_LIMITS.leadPhotos.max;
@@ -223,6 +229,9 @@ export function LeadForm({
       consent: data.get('consent') === 'true',
       sourcePath: pagePath || undefined,
       website: data.get('website') || undefined,
+      ...(type === 'quote' && basket.items.length > 0
+        ? { items: basketLeadItems(basket.items) }
+        : {}),
       photoToken,
       turnstileToken,
     };
@@ -239,6 +248,9 @@ export function LeadForm({
       };
 
       if (response.ok && result.ok) {
+        trackEvent('form_submit', { form_type: type, page_path: pagePath });
+        trackEvent('generate_lead', { form_type: type, page_path: pagePath });
+        if (type === 'quote') basket.clear();
         setSent(true);
         return;
       }
@@ -275,6 +287,15 @@ export function LeadForm({
     >
       <input type="hidden" name="type" value={type} />
       <input type="hidden" name="sourcePath" value={pagePath} />
+
+      {type === 'quote' ? (
+        <QuoteBasketPanel
+          items={basket.items}
+          onQuantity={basket.setQuantity}
+          onRemove={basket.remove}
+          onClear={basket.clear}
+        />
+      ) : null}
 
       {/* Honeypot: hidden from people, tempting to bots (docs/API.md §3). */}
       <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">

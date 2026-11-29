@@ -264,11 +264,12 @@
 
 ### CP-6.4 — WhatsApp, quote basket, live chat, tracking
 
-- [ ] Floating WhatsApp and mobile sticky bar with prefilled page or product name
-- [ ] Quote basket (Add to Quote) feeding the quote form
-- [ ] Live chat widget loaded lazily, falls back to WhatsApp when nobody is online or outside hours
-- [ ] Events tracked: call click, WhatsApp click, each form submit, add to quote, chat open
-- **Commit:** `checkpoint(CP-6.4): WhatsApp, quote basket, live chat fallback and tracking`
+- [x] Floating WhatsApp and mobile sticky bar with prefilled page or product name (2026-11-29; both build the `wa.me` message on the client from the page title and URL, so a product page sends the product name; a no-JavaScript visitor still gets the saved generic greeting link)
+- [x] Quote basket (Add to Quote) feeding the quote form (2026-11-29; `Add to Quote` writes product, pack and quantity to `localStorage`, then opens `/get-a-quote`; the form shows the basket with quantity and remove controls and submits it as the lead's `items` (max 20). The link also carries the item in the query string as a no-storage fallback)
+- [x] Live chat widget loaded lazily, falls back to WhatsApp when nobody is online or outside hours (2026-11-29; `NEXT_PUBLIC_CHAT_PROVIDER` / `NEXT_PUBLIC_CHAT_ID` select Tawk.to or Crisp; the script is only fetched on the first click. Site Settings → chat hours are read as an explicit `HH:MM–HH:MM` range in the saved timezone; outside it, when the provider reports offline, or when the script fails within 8 s, the click opens WhatsApp instead. Chatwoot stays on the WhatsApp fallback until a base URL is configured)
+- [x] Events tracked: call click, WhatsApp click, each form submit, add to quote, chat open (2026-11-29; GA4 loads with `lazyOnload` only when `NEXT_PUBLIC_GA4_ID` is set. One delegated listener reads `tel:` and WhatsApp links with their `data-track-location`/`data-track-product`, and explicit calls cover `form_submit`, `generate_lead`, `add_to_quote` and `chat_open`. No personal data is sent)
+
+- **Commit:** `checkpoint(CP-6.4): WhatsApp, quote basket, live chat fallback and tracking` (2026-11-29)
 
 ---
 

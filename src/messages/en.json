@@ -244,8 +244,22 @@
       "other": "Other"
     }
   },
+  "quoteBasket": {
+    "title": "Your quote basket",
+    "empty": "Add products from the Products page to ask for a price.",
+    "quantity": "Qty",
+    "quantityFor": "Quantity for",
+    "remove": "Remove",
+    "clear": "Clear basket"
+  },
+  "chat": {
+    "open": "Live chat",
+    "loading": "Opening chat…",
+    "whatsapp": "Chat on WhatsApp"
+  },
   "whatsapp": {
     "greeting": "Hi MCS, I would like help with pest control.",
+    "page": "Hi MCS, I would like help with: {item}. {url}",
     "order": "Hi MCS, I would like to order: {item}. {url}"
   },
   "a11y": {

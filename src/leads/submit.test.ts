@@ -26,6 +26,36 @@ function fakePayload({ rateCount = 0 } = {}) {
 const okVerify = async () => 'ok' as const;
 
 describe('submitLead', () => {
+  it('passes quote basket items through to the lead', async () => {
+    vi.stubEnv('IP_HASH_SALT', 'test-salt');
+    const payload = fakePayload();
+
+    const result = await submitLead({
+      payload: payload as never,
+      input: {
+        ...input,
+        type: 'quote',
+        city: 'Lahore',
+        propertyType: 'house',
+        message: 'Please quote for two rooms.',
+        items: [{ product: 7, packLabel: '250 g', quantity: 2 }],
+      },
+      headers: new Headers({ 'x-forwarded-for': '203.0.113.5' }),
+      verify: okVerify,
+    });
+
+    expect(result).toEqual({ ok: true });
+    const leadCreate = payload.create.mock.calls.find(
+      ([options]) => options.collection === 'leads',
+    );
+    expect(leadCreate?.[0].data).toEqual(
+      expect.objectContaining({
+        items: [{ product: 7, packLabel: '250 g', quantity: 2 }],
+      }),
+    );
+    vi.unstubAllEnvs();
+  });
+
   it('stores a valid lead with overrideAccess and the IP hash, never the document', async () => {
     vi.stubEnv('IP_HASH_SALT', 'test-salt');
     const payload = fakePayload();
