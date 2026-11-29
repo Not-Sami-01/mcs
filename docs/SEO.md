@@ -1,6 +1,6 @@
 # SEO — Metadata, Sitemap, Schema, Redirects, Analytics
 
-> **Status:** planned (Phase 7). Update with any change to metadata, routes, redirects or tracking.
+> **Status:** Phase 7 in progress — CP-7.1 (metadata, sitemap, robots, JSON-LD) is implemented; CP-7.2 (redirects, indexing gate) and CP-7.3 (analytics setup) remain. Update with any change to metadata, routes, redirects or tracking.
 > No ranking is promised. The goal is a technically clean site with useful, unique local content.
 
 ---
@@ -21,6 +21,8 @@ Every public page has, and cannot be published without:
 
 Generated with the framework's metadata API from the document's `seo` group, with sensible fallbacks (page title, excerpt). The Payload SEO plugin can provide the admin fields and previews; check that it supports the limits in `limits.ts`.
 
+Implementation (CP-7.1, 2026-11-29): `src/cms/seo.ts` formats the title, description, absolute canonical (no trailing slash), Open Graph and Twitter tags; every route calls `buildDocumentMetadata`, and Open Graph images come from the document's populated hero/cover/first product image when one exists. `uniqueSeoHook` in `src/cms/seo-unique.ts` rejects publishing a `pages`, `services`, `products`, `locations` or `posts` document whose effective meta title or description (saved SEO value, otherwise the document title) matches another published document in that collection. The inline publish gate names the field in the content box; the collection hook catches admin publishes too. Index titles come from the message catalogue and are unique by route.
+
 ---
 
 ## 2. Sitemap and robots
@@ -31,6 +33,8 @@ Generated with the framework's metadata API from the document's `seo` group, wit
   - **Staging and development:** `Disallow: /` and every response also sends `X-Robots-Tag: noindex, nofollow`.
 - The switch is `SITE_ENV` (`docs/OPERATIONS.md`).
 - Next.js generates metadata and `robots.txt` from the build environment: set `SITE_ENV` correctly at build time and runtime. Missing or invalid values use non-indexable development behaviour.
+
+Implementation (CP-7.1, 2026-11-29): `src/app/sitemap.ts` builds the list through `src/cms/sitemap.ts` from published documents only — root and `pages` (skipping `pages.noindex`), `/services` and each service, `/products` and each product, `/locations`, cities and their areas, `/pest-library` and each article — with the document's `updatedAt` as `lastmod`. `robots.txt` gains `Sitemap` and `Host` only in production, using `NEXT_PUBLIC_SITE_URL`; non-production keeps `Disallow: /`, and `next.config.mjs` still sends `X-Robots-Tag: noindex, nofollow` on every response.
 
 ### Indexing gate (launch gate)
 
@@ -59,6 +63,8 @@ Built from structured fields. Serialise safely (escape `<`). Validate with Googl
 | Reviews   | Only mark up real, verified, visible reviews. Do not self-serve review markup that Google disallows for the business's own site; check current Google guidelines before adding `AggregateRating`                                           |
 
 Never mark up content that is not visible on the page.
+
+Implementation (CP-7.1, 2026-11-29): `src/components/seo/JsonLd.tsx` renders one script per page with `<`, `>` and `&` escaped. The public layout injects site-wide `Organization` + `LocalBusiness` from settings (name, URL, phone, email, address, hours, social `sameAs`). `ServiceView` adds `Service` (provider, served areas, starting-price offer) plus `BreadcrumbList`; `ProductView` adds `Product` with one PKR `Offer` per pack, priced through `src/lib/pricing.ts`, plus breadcrumbs; `LocationView` adds a `Service` with the city/area as `areaServed` plus breadcrumbs; `PostView` adds `Article` (author is the organisation) plus breadcrumbs. Only saved facts are included, and no review or FAQ markup is emitted.
 
 ---
 

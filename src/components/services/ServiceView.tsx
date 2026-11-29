@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { breadcrumbJsonLd, serviceJsonLd } from '@/cms/seo';
 import type { SiteChrome } from '@/cms/site-chrome';
 import { messages } from '@/messages';
 import type { Location, Product, Service } from '@/payload-types';
@@ -9,6 +10,7 @@ import { Faq } from '../blocks/Faq';
 import { Section, SectionHeading } from '../blocks/Section';
 import { SiteImage } from '../blocks/SiteImage';
 import { BlockRenderer } from '../blocks';
+import { JsonLd } from '../seo/JsonLd';
 
 /**
  * Service detail (docs/CONTENT.md §7.2): one H1, the short description, an
@@ -41,6 +43,19 @@ export function ServiceView({ service, chrome }: { service: Service; chrome: Sit
 
   return (
     <>
+      <JsonLd
+        data={[
+          serviceJsonLd(service, chrome),
+          breadcrumbJsonLd(
+            [
+              { name: messages.nav.home, path: '/' },
+              { name: messages.nav.services, path: '/services' },
+              { name: service.title, path: `/services/${service.slug}` },
+            ],
+            chrome,
+          ),
+        ]}
+      />
       <Section>
         <div className="grid gap-8 md:grid-cols-2 md:items-center">
           <div>

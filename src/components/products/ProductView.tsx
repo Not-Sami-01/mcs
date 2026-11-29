@@ -1,3 +1,4 @@
+import { breadcrumbJsonLd, productJsonLd } from '@/cms/seo';
 import type { SiteChrome } from '@/cms/site-chrome';
 import { isDiscountActive, priceFor } from '@/lib/pricing';
 import { whatsappHref } from '@/lib/links';
@@ -6,6 +7,7 @@ import type { Media, Product } from '@/payload-types';
 
 import { Section, SectionHeading } from '../blocks/Section';
 import { SiteImage } from '../blocks/SiteImage';
+import { JsonLd } from '../seo/JsonLd';
 import { ProductPurchase, type PackOption, type StockStatus } from './ProductPurchase';
 
 /**
@@ -73,6 +75,19 @@ export function ProductView({ product, chrome }: { product: Product; chrome: Sit
 
   return (
     <>
+      <JsonLd
+        data={[
+          productJsonLd(product, chrome, now),
+          breadcrumbJsonLd(
+            [
+              { name: messages.nav.home, path: '/' },
+              { name: messages.nav.products, path: '/products' },
+              { name: product.title, path: `/products/${product.slug}` },
+            ],
+            chrome,
+          ),
+        ]}
+      />
       <Section>
         <div className="grid gap-10 md:grid-cols-2 md:items-start">
           {images.length > 0 ? (

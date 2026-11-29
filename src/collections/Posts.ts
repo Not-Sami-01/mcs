@@ -5,6 +5,7 @@ import { auditDelete, auditPublishFor } from '../audit/hooks';
 import { seoGroup, slugField, textField, textareaField } from '../cms/fields';
 import { TEXT_LIMITS } from '../cms/limits';
 import { revalidatePostsAfterChange, revalidatePostsAfterDelete } from '../cms/revalidate-hooks';
+import { uniqueSeoHook } from '../cms/seo-unique';
 import { validateSlug } from '../cms/slugs';
 
 /**
@@ -120,6 +121,7 @@ export const Posts: CollectionConfig = {
     seoGroup(),
   ],
   hooks: {
+    beforeChange: [uniqueSeoHook({ collection: 'posts', titleField: 'title' })],
     afterChange: [auditPublishFor('posts', 'article'), revalidatePostsAfterChange],
     afterDelete: [auditDelete('posts'), revalidatePostsAfterDelete],
   },

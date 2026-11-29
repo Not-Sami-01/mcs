@@ -9,6 +9,7 @@ import {
   revalidateServicesAfterChange,
   revalidateServicesAfterDelete,
 } from '../cms/revalidate-hooks';
+import { uniqueSeoHook } from '../cms/seo-unique';
 import { validateSlug } from '../cms/slugs';
 
 /**
@@ -151,6 +152,7 @@ export const Services: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeChange: [uniqueSeoHook({ collection: 'services', titleField: 'title' })],
     afterChange: [auditPublishFor('services', 'service'), revalidateServicesAfterChange],
     afterDelete: [auditDelete('services'), revalidateServicesAfterDelete],
   },

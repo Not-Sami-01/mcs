@@ -1,6 +1,7 @@
 import type { Payload } from 'payload';
 
 import { hasRole } from '@/access/roles';
+import { findDuplicateSeoProblems } from '@/cms/seo-unique';
 import type { Page } from '@/payload-types';
 import type { EditSession } from './session';
 
@@ -130,6 +131,20 @@ export async function publishPage({
   }
 
   const problems = collectPublishProblems(page);
+
+  if (page.seo?.metaTitle?.trim() && page.seo?.metaDescription?.trim()) {
+    problems.push(
+      ...(await findDuplicateSeoProblems({
+        payload,
+        collection: 'pages',
+        id: page.id,
+        titleField: 'title',
+        title: page.seo.metaTitle.trim(),
+        description: page.seo.metaDescription.trim(),
+      })),
+    );
+  }
+
   if (problems.length > 0) {
     return {
       ok: false,

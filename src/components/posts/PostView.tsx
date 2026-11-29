@@ -1,6 +1,7 @@
 import { RichText } from '@payloadcms/richtext-lexical/react';
 import Link from 'next/link';
 
+import { articleJsonLd, breadcrumbJsonLd } from '@/cms/seo';
 import type { SiteChrome } from '@/cms/site-chrome';
 import { messages } from '@/messages';
 import type { Location, Post, Service } from '@/payload-types';
@@ -8,6 +9,7 @@ import type { Location, Post, Service } from '@/payload-types';
 import { BlockAction, resolveAction } from '../blocks/BlockAction';
 import { Section, SectionHeading } from '../blocks/Section';
 import { SiteImage } from '../blocks/SiteImage';
+import { JsonLd } from '../seo/JsonLd';
 
 function formatDate(value: string | null | undefined): string | null {
   if (!value) return null;
@@ -38,6 +40,19 @@ export function PostView({ post, chrome }: { post: Post; chrome: SiteChrome }) {
 
   return (
     <>
+      <JsonLd
+        data={[
+          articleJsonLd(post, chrome),
+          breadcrumbJsonLd(
+            [
+              { name: messages.nav.home, path: '/' },
+              { name: messages.postsPage.indexTitle, path: '/pest-library' },
+              { name: post.title, path: `/pest-library/${post.slug}` },
+            ],
+            chrome,
+          ),
+        ]}
+      />
       <Section>
         <article className="max-w-3xl">
           <p className="text-sm font-medium text-ink-muted">{messages.postsPage.indexTitle}</p>

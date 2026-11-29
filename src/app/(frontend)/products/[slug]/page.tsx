@@ -6,6 +6,7 @@ import {
   getCachedPublishedProductSlugs,
   getCachedSiteChrome,
 } from '@/cms/cache';
+import { buildDocumentMetadata, seoImage } from '@/cms/seo';
 import { ProductView } from '@/components/products/ProductView';
 import { messages } from '@/messages';
 
@@ -28,14 +29,17 @@ export async function generateMetadata({
   if (!product) return { title: messages.productsPage.notFoundTitle };
 
   const chrome = await getCachedSiteChrome();
-  const title = product.seo?.metaTitle?.trim() || product.title;
-  const description =
-    product.seo?.metaDescription?.trim() || product.description?.[0]?.body || undefined;
+  const firstImage = product.images?.find((entry) => entry.image)?.image;
 
-  return {
-    title: title === chrome.companyName ? title : `${title} | ${chrome.companyName}`,
-    description,
-  };
+  return buildDocumentMetadata({
+    title: product.title,
+    seoTitle: product.seo?.metaTitle,
+    description: product.seo?.metaDescription,
+    fallbackDescription: product.description?.[0]?.body,
+    path: `/products/${product.slug}`,
+    chrome,
+    image: seoImage(firstImage, chrome.siteUrl),
+  });
 }
 
 /** Product detail route (docs/CONTENT.md §3, §7.3). */

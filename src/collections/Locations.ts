@@ -15,6 +15,7 @@ import {
   SIMILARITY_WARN,
   similarityPercent,
 } from '../cms/similarity';
+import { uniqueSeoHook } from '../cms/seo-unique';
 import { validateSlug } from '../cms/slugs';
 
 /**
@@ -319,7 +320,12 @@ export const Locations: CollectionConfig = {
     seoGroup(),
   ],
   hooks: {
-    beforeChange: [validateHierarchy, checkSimilarity, guardUniqueContentPublish],
+    beforeChange: [
+      validateHierarchy,
+      checkSimilarity,
+      guardUniqueContentPublish,
+      uniqueSeoHook({ collection: 'locations', titleField: 'name' }),
+    ],
     afterChange: [auditPublishFor('locations', 'location'), revalidateLocationsAfterChange],
     afterDelete: [auditDelete('locations'), revalidateLocationsAfterDelete],
   },

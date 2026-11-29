@@ -9,14 +9,33 @@ import { SkipLink } from '@/components/layout/SkipLink';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
 import { getRobotsDirectives } from '@/config/site-env';
 import { getCachedSiteChrome } from '@/cms/cache';
+import { organizationJsonLd } from '@/cms/seo';
+import { JsonLd } from '@/components/seo/JsonLd';
 
 import './globals.css';
 
-export const metadata: Metadata = {
-  title: 'Malaysian Care System',
-  description: 'Pest control services in Lahore, Pakistan.',
-  robots: getRobotsDirectives(),
-};
+/** Site-wide metadata defaults; every public route supplies its own canonical and Open Graph tags. */
+export async function generateMetadata(): Promise<Metadata> {
+  const chrome = await getCachedSiteChrome();
+
+  return {
+    metadataBase: new URL(chrome.siteUrl),
+    title: {
+      default: chrome.companyName,
+      template: `%s`,
+    },
+    applicationName: chrome.companyName,
+    description: 'Pest control services in Lahore, Pakistan.',
+    robots: getRobotsDirectives(),
+    openGraph: {
+      type: 'website',
+      siteName: chrome.companyName,
+      locale: 'en_PK',
+      url: chrome.siteUrl,
+    },
+    twitter: { card: 'summary' },
+  };
+}
 
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
   const chrome = await getCachedSiteChrome();
@@ -24,6 +43,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
   return (
     <html lang="en" dir="ltr">
       <body className="bg-surface font-sans text-ink antialiased">
+        <JsonLd data={organizationJsonLd(chrome)} />
         <SkipLink />
         <Header companyName={chrome.companyName} items={chrome.navItems} phone={chrome.phone} />
 

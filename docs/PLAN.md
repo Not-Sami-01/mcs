@@ -277,8 +277,8 @@
 
 ### CP-7.1 — Metadata, sitemap, schema
 
-- [ ] Unique title and description on every page (publish gate), canonical, Open Graph, sitemap, robots, JSON-LD (`docs/SEO.md`)
-- **Commit:** `checkpoint(CP-7.1): metadata, sitemap and structured data`
+- [x] Unique title and description on every page (publish gate), canonical, Open Graph, sitemap, robots, JSON-LD (`docs/SEO.md`) (2026-11-29; `src/cms/seo.ts` builds title, description, absolute canonical, Open Graph and Twitter tags for every route. A `uniqueSeoHook` rejects publishing a pages, services, products, locations or posts document whose effective meta title or description repeats another published document, and the inline publish gate reports the field. `src/app/sitemap.ts` lists published pages, services, products, cities, areas and posts with `lastmod`; robots advertises it only in production. JSON-LD: site-wide Organization/LocalBusiness, Service, Product with priced offers, city/area Service and Article, each with a BreadcrumbList)
+- **Commit:** `checkpoint(CP-7.1): metadata, sitemap and structured data` (2026-11-29)
 
 ### CP-7.2 — Redirects and indexing gate
 

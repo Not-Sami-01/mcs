@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { getCachedPublishedProducts, getCachedSiteChrome } from '@/cms/cache';
+import { buildDocumentMetadata } from '@/cms/seo';
 import { Section } from '@/components/blocks/Section';
 import { ProductCard } from '@/components/products/ProductCard';
 import { messages } from '@/messages';
@@ -10,10 +11,13 @@ export const revalidate = 300;
 export async function generateMetadata(): Promise<Metadata> {
   const chrome = await getCachedSiteChrome();
 
-  return {
-    title: `${messages.productsPage.indexTitle} | ${chrome.companyName}`,
+  return buildDocumentMetadata({
+    title: messages.productsPage.indexTitle,
+    seoTitle: messages.productsPage.indexTitle,
     description: messages.productsPage.indexIntro,
-  };
+    path: '/products',
+    chrome,
+  });
 }
 
 /** Products index: every published product as a card (CP-5.3). */

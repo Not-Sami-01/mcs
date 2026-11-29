@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { getCachedPublishedCities, getCachedSiteChrome } from '@/cms/cache';
+import { buildDocumentMetadata } from '@/cms/seo';
 import { Section } from '@/components/blocks/Section';
 import { messages } from '@/messages';
 
@@ -11,10 +12,13 @@ export const revalidate = 300;
 export async function generateMetadata(): Promise<Metadata> {
   const chrome = await getCachedSiteChrome();
 
-  return {
-    title: `${messages.locationsPage.indexTitle} | ${chrome.companyName}`,
+  return buildDocumentMetadata({
+    title: messages.locationsPage.indexTitle,
+    seoTitle: messages.locationsPage.indexTitle,
     description: messages.locationsPage.indexIntro,
-  };
+    path: '/locations',
+    chrome,
+  });
 }
 
 /** Locations index: every published city (CP-5.2). */

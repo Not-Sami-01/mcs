@@ -110,6 +110,10 @@ describe.skipIf(!enabled)('publish, discard, conflict and versions (CP-4.3)', ()
       collection: 'pages',
       data: {
         ...base,
+        seo: {
+          metaTitle: `CP-4.3 scheduled ${stamp}`,
+          metaDescription: `CP-4.3 scheduled description ${stamp}`,
+        },
         title: `CP-4.3 scheduled ${stamp}`,
         slug: `cp43-scheduled-${stamp}`,
         _status: 'draft',

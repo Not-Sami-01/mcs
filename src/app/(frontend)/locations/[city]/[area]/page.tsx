@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import { getCachedArea, getCachedPublishedAreaParams, getCachedSiteChrome } from '@/cms/cache';
+import { buildDocumentMetadata } from '@/cms/seo';
 import { LocationView } from '@/components/locations/LocationView';
 import { messages } from '@/messages';
 
@@ -23,12 +24,15 @@ export async function generateMetadata({
   if (!found) return { title: messages.locationsPage.notFoundTitle };
 
   const chrome = await getCachedSiteChrome();
-  const title = found.area.seo?.metaTitle?.trim() || `${found.area.name}, ${found.city.name}`;
 
-  return {
-    title: title === chrome.companyName ? title : `${title} | ${chrome.companyName}`,
-    description: found.area.seo?.metaDescription?.trim() || found.area.intro?.trim() || undefined,
-  };
+  return buildDocumentMetadata({
+    title: `${found.area.name}, ${found.city.name}`,
+    seoTitle: found.area.seo?.metaTitle,
+    description: found.area.seo?.metaDescription,
+    fallbackDescription: found.area.intro,
+    path: `/locations/${found.city.slug}/${found.area.slug}`,
+    chrome,
+  });
 }
 
 /** Area page: `/locations/[city]/[area]` (docs/CONTENT.md §3). */

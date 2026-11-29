@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { getCachedPublishedServices, getCachedSiteChrome } from '@/cms/cache';
+import { buildDocumentMetadata } from '@/cms/seo';
 import { Section } from '@/components/blocks/Section';
 import { ServiceCard } from '@/components/services/ServiceCard';
 import { messages } from '@/messages';
@@ -10,10 +11,13 @@ export const revalidate = 300;
 export async function generateMetadata(): Promise<Metadata> {
   const chrome = await getCachedSiteChrome();
 
-  return {
-    title: `${messages.servicesPage.indexTitle} | ${chrome.companyName}`,
+  return buildDocumentMetadata({
+    title: messages.servicesPage.indexTitle,
+    seoTitle: messages.servicesPage.indexTitle,
     description: messages.servicesPage.indexIntro,
-  };
+    path: '/services',
+    chrome,
+  });
 }
 
 /** Services index: every published service as a card (CP-5.1). */

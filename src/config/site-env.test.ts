@@ -31,4 +31,11 @@ describe('site environment indexing gate', () => {
       disallow: ['/admin', '/api', '/edit'],
     });
   });
+
+  it('advertises the sitemap only in production', () => {
+    expect(getRobotsFile('production', 'https://mcs.test/').sitemap).toBe(
+      'https://mcs.test/sitemap.xml',
+    );
+    expect(getRobotsFile('staging', 'https://mcs.test').sitemap).toBeUndefined();
+  });
 });

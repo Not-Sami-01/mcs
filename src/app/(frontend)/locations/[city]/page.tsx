@@ -7,6 +7,7 @@ import {
   getCachedPublishedCitySlugs,
   getCachedSiteChrome,
 } from '@/cms/cache';
+import { buildDocumentMetadata } from '@/cms/seo';
 import { LocationView } from '@/components/locations/LocationView';
 import { messages } from '@/messages';
 
@@ -29,12 +30,15 @@ export async function generateMetadata({
   if (!city) return { title: messages.locationsPage.notFoundTitle };
 
   const chrome = await getCachedSiteChrome();
-  const title = city.seo?.metaTitle?.trim() || city.name;
 
-  return {
-    title: title === chrome.companyName ? title : `${title} | ${chrome.companyName}`,
-    description: city.seo?.metaDescription?.trim() || city.intro?.trim() || undefined,
-  };
+  return buildDocumentMetadata({
+    title: city.name,
+    seoTitle: city.seo?.metaTitle,
+    description: city.seo?.metaDescription,
+    fallbackDescription: city.intro,
+    path: `/locations/${city.slug}`,
+    chrome,
+  });
 }
 
 /** City page: unique local content plus the published areas inside it. */

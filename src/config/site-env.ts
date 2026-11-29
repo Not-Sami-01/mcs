@@ -19,13 +19,19 @@ export function getRobotsDirectives(environment = getSiteEnvironment()) {
   };
 }
 
-export function getRobotsFile(environment = getSiteEnvironment()) {
+export function getRobotsFile(
+  environment = getSiteEnvironment(),
+  siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'http://localhost:3000',
+) {
   const production = environment === 'production';
+  const origin = siteUrl.replace(/\/+$/, '');
 
   return {
     rules: {
       userAgent: '*',
       ...(production ? { allow: '/', disallow: ['/admin', '/api', '/edit'] } : { disallow: '/' }),
     },
+    // Only production advertises the sitemap; non-production blocks all crawling.
+    ...(production ? { sitemap: `${origin}/sitemap.xml`, host: origin } : {}),
   };
 }

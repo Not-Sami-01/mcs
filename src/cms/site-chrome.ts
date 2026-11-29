@@ -43,6 +43,8 @@ export type SiteChrome = {
   chatHours: string | null;
   /** IANA timezone for chat opening hours. */
   timezone: string;
+  /** Profile URLs, for `sameAs` in the Organization structured data. */
+  socialLinks: string[];
 };
 
 type RawLink = {
@@ -138,6 +140,10 @@ export async function loadSiteChrome(): Promise<SiteChrome> {
   );
 
   const whatsappNumber = (settings.whatsappNumber ?? '').replace(/\D/g, '') || null;
+  const socialLinks = (settings.socialLinks ?? []).flatMap((link) => {
+    const href = safeHref(link.url);
+    return href ? [href] : [];
+  });
 
   return {
     companyName: settings.companyName?.trim() || 'Malaysian Care System',
@@ -159,5 +165,6 @@ export async function loadSiteChrome(): Promise<SiteChrome> {
     whatsappNumber,
     chatHours: settings.chat?.hours?.trim() || null,
     timezone: settings.timezone?.trim() || 'Asia/Karachi',
+    socialLinks,
   };
 }

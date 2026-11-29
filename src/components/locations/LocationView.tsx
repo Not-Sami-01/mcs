@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { breadcrumbJsonLd, locationJsonLd } from '@/cms/seo';
 import type { SiteChrome } from '@/cms/site-chrome';
 import { messages } from '@/messages';
 import type { Location, Service } from '@/payload-types';
@@ -7,6 +8,7 @@ import type { Location, Service } from '@/payload-types';
 import { BlockAction, resolveAction } from '../blocks/BlockAction';
 import { Faq } from '../blocks/Faq';
 import { Section, SectionHeading } from '../blocks/Section';
+import { JsonLd } from '../seo/JsonLd';
 import { ServiceCard } from '../services/ServiceCard';
 
 function areaHref(citySlug: string, area: Location): string {
@@ -58,8 +60,20 @@ export function LocationView({
     typeof entry === 'object' && entry !== null && 'slug' in entry ? [entry as Location] : [],
   );
 
+  const locationPath =
+    location.type === 'area' && city
+      ? `/locations/${city.slug}/${location.slug}`
+      : `/locations/${location.slug}`;
+  const crumbs = [
+    { name: messages.nav.home, path: '/' },
+    { name: messages.nav.locations, path: '/locations' },
+    ...(city ? [{ name: city.name, path: `/locations/${city.slug}` }] : []),
+    { name: location.name, path: locationPath },
+  ];
+
   return (
     <>
+      <JsonLd data={[locationJsonLd(location, chrome, city), breadcrumbJsonLd(crumbs, chrome)]} />
       <Section>
         {city ? (
           <nav aria-label={messages.locationsPage.breadcrumb} className="mb-3 text-sm">

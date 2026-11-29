@@ -10,6 +10,7 @@ import {
   revalidateProductsAfterChange,
   revalidateProductsAfterDelete,
 } from '../cms/revalidate-hooks';
+import { uniqueSeoHook } from '../cms/seo-unique';
 import { validateSlug } from '../cms/slugs';
 import { DISCOUNT_PROBLEMS, discountProblem } from '../lib/pricing';
 
@@ -228,6 +229,7 @@ export const Products: CollectionConfig = {
   ],
   hooks: {
     beforeValidate: [validateDiscount],
+    beforeChange: [uniqueSeoHook({ collection: 'products', titleField: 'title' })],
     afterChange: [
       auditPublishFor('products', 'product'),
       revalidateProductsAfterChange,

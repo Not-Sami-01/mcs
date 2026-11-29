@@ -6,6 +6,7 @@ import {
   getCachedServiceBySlug,
   getCachedSiteChrome,
 } from '@/cms/cache';
+import { buildDocumentMetadata, seoImage } from '@/cms/seo';
 import { ServiceView } from '@/components/services/ServiceView';
 import { messages } from '@/messages';
 
@@ -28,12 +29,16 @@ export async function generateMetadata({
   if (!service) return { title: messages.servicesPage.notFoundTitle };
 
   const chrome = await getCachedSiteChrome();
-  const title = service.seo?.metaTitle?.trim() || service.title;
 
-  return {
-    title: title === chrome.companyName ? title : `${title} | ${chrome.companyName}`,
-    description: service.seo?.metaDescription?.trim() || service.shortDescription || undefined,
-  };
+  return buildDocumentMetadata({
+    title: service.title,
+    seoTitle: service.seo?.metaTitle,
+    description: service.seo?.metaDescription,
+    fallbackDescription: service.shortDescription,
+    path: `/services/${service.slug}`,
+    chrome,
+    image: seoImage(service.heroImage, chrome.siteUrl),
+  });
 }
 
 /** Service detail route (docs/CONTENT.md §3, §7.2). */

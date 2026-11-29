@@ -33,6 +33,7 @@ const chrome = {
   address: null,
   hours: null,
   chatHours: null,
+  socialLinks: [],
   timezone: 'Asia/Karachi',
 } satisfies SiteChrome;
 
