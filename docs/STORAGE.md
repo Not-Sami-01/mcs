@@ -55,12 +55,16 @@ Never put names, phone numbers or other personal data in keys.
 
 ### Migrating existing objects
 
-Uploads live in the old Filebase bucket until they are copied. Before switching an environment:
+Uploads lived in the old Filebase bucket until they were copied.
 
-1. Create the Supabase bucket (`vaultifier`) and the S3 access keys.
-2. Copy the objects, preserving keys, e.g. `aws s3 sync s3://vaultifier s3://vaultifier --endpoint-url https://s3.filebase.io` followed by the same sync to the Supabase endpoint (set `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` per side, or use two profiles). Or use `rclone` with one remote per provider.
-3. Check `media/` and `leads/` object counts match, then switch the env vars and restart.
-4. Keep read access to the old bucket until the new copy is verified; the database stores filenames, not URLs, so no row rewrite is needed.
+**Done 2026-11-30.** The `vaultifier` bucket was created through the S3 compatibility API, then all **132 objects** (1.73 MB, all under `media/`; no `leads/` objects existed) were copied from Filebase preserving keys, `Content-Type`, `Cache-Control` and metadata. A SHA-256 comparison of every object on both sides matched 132/132 with no missing, extra or type-mismatched keys. `leads/` object count was 0 on both sides. The app then passed the media integration suite (5/5) and the `/media-test` E2E against Supabase.
+
+Switching a new environment:
+
+1. Create the Supabase bucket and S3 access keys; set the six `SUPABASE_STORAGE_*` variables.
+2. Copy objects preserving keys (`aws s3 sync` with one profile per endpoint, `rclone` with one remote per provider, or a small `GetObject`→`PutObject` loop).
+3. Compare `media/` and `leads/` counts and hashes, then restart. The database stores filenames, not URLs, so no row rewrite is needed.
+4. Keep read access to the old bucket until the new copy is verified. The Filebase bucket and its keys are still in `.env.local` for that reason; delete them once the cut-over is signed off.
 
 ---
 

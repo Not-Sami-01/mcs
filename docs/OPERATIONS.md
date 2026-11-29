@@ -117,7 +117,7 @@ Recovery objectives (proposed, confirm with management): lose at most 24 hours o
 | Date       | Restore test                                                  | Result                                                                                                                                   | By         |
 | ---------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | 2026-11-29 | `mcs-20261129T225028Z.dump` → throwaway scratch database      | PASS — checksum verified; 15 migrations, 1 user, 22 media, 8 pages, 8 services, 19 products, 5 locations, 6 posts restored, then dropped | backup job |
-| 2026-11-30 | Repeat after the Supabase cut-over and on the hosted database | Pending                                                                                                                                  |            |
+| 2026-11-30 | Repeat after the Supabase cut-over and on the hosted database | Pending — local database only; the hosted database restore and a post-cut-over dump still need running                                                |            |
 
 ### Backup commands (CP-8.4)
 
@@ -141,6 +141,8 @@ pnpm backup:bucket
 ```
 
 `./backups/` and `*.dump` are git-ignored. Keep the dump directory on encrypted storage with restricted access — it contains the database, including leads. Store it somewhere other than the host that runs the app, per the table above.
+
+**Bucket archive (2026-11-30):** the `vaultifier-archive` bucket was created through the S3 API and the first real mirror copied **132 objects / 1.73 MB** from `vaultifier`. Re-running the script skipped all 132, and a SHA-256 comparison of every object matched 132/132, so the copy step and its idempotence are verified. `SUPABASE_STORAGE_ARCHIVE_BUCKET=vaultifier-archive` is in `.env.local`.
 
 Schedule `pnpm backup:db` daily and `pnpm backup:bucket` weekly on the host or a CI cron; alert when either exits non-zero. Run `pnpm restore:check` after every schema migration and at least monthly, and add the printed row to the table above. The scratch copy is dropped automatically; `--keep` leaves it for debugging a bad dump.
 
