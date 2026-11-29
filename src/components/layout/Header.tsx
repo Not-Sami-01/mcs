@@ -15,22 +15,16 @@ const outlineAction =
   'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-input px-3 text-sm font-medium text-ink transition-colors hover:bg-surface-alt';
 
 export function Header({
-  companyName,
   items,
   phone,
 }: {
-  companyName: string;
   items: NavLink[];
   phone: { href: string; display: string } | null;
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-surface/85 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-7xl items-center gap-4 px-5 py-3 md:px-8">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-3"
-          aria-label={`${companyName} — home`}
-        >
+        <Link href="/" className="flex shrink-0 items-center gap-3">
           <span
             aria-hidden="true"
             className="grid h-10 w-10 place-items-center rounded-input bg-brand-deep text-brand-accent"
@@ -49,6 +43,7 @@ export function Header({
               Malaysian Care System
             </span>
           </span>
+          <span className="sr-only"> — home</span>
         </Link>
 
         <nav aria-label={messages.a11y.primaryNav} className="mx-auto hidden xl:block">

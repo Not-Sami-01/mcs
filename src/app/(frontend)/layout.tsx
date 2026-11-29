@@ -47,7 +47,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
       <body className="bg-surface font-sans text-ink antialiased">
         <JsonLd data={organizationJsonLd(chrome)} />
         <SkipLink />
-        <Header companyName={chrome.companyName} items={chrome.navItems} phone={chrome.phone} />
+        <Header items={chrome.navItems} phone={chrome.phone} />
 
         <main id="main-content" tabIndex={-1}>
           {children}

@@ -18,6 +18,9 @@ test('media test page renders uploads with alt text, or an empty-library notice'
   }
 
   const image = images.first();
+  // The page lazy-loads its images, so it must be in view (or near it) before
+  // the browser requests the bytes.
+  await image.scrollIntoViewIfNeeded();
   await expect(image).toBeVisible();
 
   // Alt text is enforced at upload time, so it must be present and meaningful.
