@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 
 import { AuditLogs } from './AuditLogs';
 import { Categories } from './Categories';
+import { LeadPhotos } from './LeadPhotos';
 import { Leads } from './Leads';
 import { Locations } from './Locations';
 import { Media } from './Media';
@@ -29,6 +30,7 @@ export const COLLECTIONS: CollectionConfig[] = [
   Posts,
   Reviews,
   Leads,
+  LeadPhotos,
   RateLimits,
   PriceHistory,
   AuditLogs,

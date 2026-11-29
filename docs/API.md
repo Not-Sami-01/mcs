@@ -47,7 +47,7 @@ Decide in CP-0.3 whether to keep GraphQL at all. Default: off.
 |---|---|---|---|
 | `/api/health` | GET | Liveness and database ping | Returns `{ "ok": true }` with 200 when PostgreSQL responds to `select 1`; otherwise `{ "ok": false }` with 503. `Cache-Control: no-store`. No versions, errors or env |
 | `/api/public/leads` | POST | Create a lead (`contact`, `quote`, `inspection`) | **Implemented (CP-6.2).** Zod, Turnstile token, honeypot, rate limit, payload cap. Accepts JSON or a normal form post |
-| `/api/public/leads/photos` | POST | Upload up to 3 photos for a pending lead | See section 5 |
+| `/api/public/leads/photos` | POST | Upload up to 3 photos for a pending lead | **Implemented (CP-6.3).** Multipart, Turnstile, rate limited, encrypted before storage. Returns a short-lived `photoToken` |
 
 ### `POST /api/public/leads`
 
@@ -66,7 +66,7 @@ Request (JSON):
   "preferredTime": "string",
   "message": "string, max 1000",
   "items": [{ "product": "id", "pack": "sku", "quantity": 1 }],
-  "photoToken": "optional, from the photo upload step",
+  "photoToken": "optional, from the photo upload step (CP-6.3)",
   "consent": true,
   "sourcePath": "/services/termite",
   "utm": { "source": "", "medium": "", "campaign": "" },
@@ -92,7 +92,8 @@ Request (JSON):
 | Route | Method | Roles | Purpose |
 |---|---|---|---|
 | `/api/staff/leads/export` | GET | Super Admin, Sales and Support | **Implemented (CP-6.1).** CSV of filtered leads (`?leadStatus=`, `?assignedTo=`). Audited. Formula-injection safe (prefix cells starting with `= + - @`) |
-| `/api/staff/lead-photos/[id]` | GET | Super Admin, Sales and Support | Fetch, decrypt, stream. `Cache-Control: private, no-store`, `Content-Disposition` inline for images only |
+| `/api/staff/lead-photos/[id]` | GET | Super Admin, Sales and Support | Fetch, decrypt, stream |
+| `/api/staff/lead-photos/[id]` | DELETE | Super Admin | Remove the bucket object and the row; audited (`delete`) |
 | `/api/staff/products/export` | GET | Super Admin, Product Manager | CSV export |
 | `/api/staff/products/import` | POST | Super Admin, Product Manager | `?mode=dry-run` returns row-level results; `?mode=commit` applies. Size and row caps. Writes `price-history` |
 | `/api/staff/redirects/import` | POST | Super Admin | CSV of `from,to,type` with validation and loop detection |
@@ -110,13 +111,17 @@ There is **no public revalidation endpoint**. Content hooks call `revalidateTag`
 
 ---
 
-## 5. Customer photo upload (summary)
+## 5. Customer photo upload (implemented CP-6.3)
 
-1. Browser resizes each image (max about 1600 px, JPEG or WebP) so the request stays small on slow networks and under hosting limits.
-2. `POST /api/public/leads/photos` with multipart files and a Turnstile token. Server checks: count, size, real file type by magic bytes (not the extension), dimensions.
-3. Server strips metadata (EXIF, location), re-encodes, encrypts (AES-256-GCM) and uploads to the **private** bucket. Returns a short-lived signed `photoToken` that the lead request references.
-4. Orphaned uploads (no lead within a short time) are deleted by a job.
-5. Staff view photos only through `/api/staff/lead-photos/[id]`.
+1. Browser resizes each image to 1600 px on its longest side as JPEG (`src/photos/client-resize.ts`) so the request stays small on slow networks and under hosting limits. The file input appears on the inspection form only.
+2. `POST /api/public/leads/photos` with multipart (`photos`, up to 3) and a Turnstile token. The server checks the count, then the 2 MB per-file cap, then Turnstile, then 10 uploads per 15 minutes per salted IP.
+3. Each file is identified by magic bytes (JPEG, PNG or WebP — never the extension or declared type), decoded and re-encoded by sharp to a 1600 px JPEG. That drops all metadata, including EXIF and GPS, and neutralises malformed and polyglot files.
+4. The server encrypts each photo with AES-256-GCM and a fresh 12-byte IV (`UPLOAD_ENCRYPTION_KEY`, `UPLOAD_ENCRYPTION_KEY_ID`), stores only ciphertext under `leads/<uuid>.bin` and writes `lead-photos` metadata (IV, auth tag, key id, size, width, height).
+5. Response `201`: `{ ok: true, photoToken, count }`. The token is signed with `PAYLOAD_SECRET` and expires after 30 minutes; `POST /api/public/leads` redeems it and attaches only photos that are still unclaimed. A failed upload never blocks the enquiry: the form still submits without photos.
+6. Staff view photos only through `GET /api/staff/lead-photos/[id]` (session, role and second factor; decrypts in memory; `Cache-Control: private, no-store`, `Content-Disposition: inline`, `X-Content-Type-Options: nosniff`). Only a Super Admin may `DELETE` one, which is audited.
+7. Cleanup: the cron pass deletes uploads no lead claimed within an hour and leads past `retainUntil` with their photos; deleting a lead removes its photos before the row goes.
+
+Errors (JSON): `{ "error": { "code": "VALIDATION" | "SPAM" | "TOO_LARGE" | "RATE_LIMITED" | "UNAVAILABLE", "message": "…" } }` with `400`, `403`, `413`, `429` or `503`. Body cap 8 MB. A partial batch is rolled back, so an upload produces all of its photos or none.
 
 Full rules: `docs/STORAGE.md`.
 

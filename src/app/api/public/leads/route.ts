@@ -87,6 +87,7 @@ function formDataToInput(form: FormData): Record<string, unknown> {
     pestType: form.get('pestType') ?? undefined,
     preferredTime: form.get('preferredTime') ?? undefined,
     message: form.get('message') ?? undefined,
+    photoToken: form.get('photoToken') ?? undefined,
     consent: ['true', 'on', '1'].includes(String(form.get('consent') ?? '')),
     sourcePath: form.get('sourcePath') ?? undefined,
     website: form.get('website') ?? undefined,

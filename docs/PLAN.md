@@ -258,8 +258,8 @@
 
 ### CP-6.3 — Photo upload pipeline
 
-- [ ] Client resize, server type and size checks, strip location data (EXIF), encrypt, store in private bucket, staff-only viewer that decrypts
-- [ ] Retention setting and delete tool
+- [x] Client resize, server type and size checks, strip location data (EXIF), encrypt, store in private bucket, staff-only viewer that decrypts (2026-11-29; canvas resize to 1600 px in the browser, magic-byte sniffing plus a sharp re-encode to JPEG on the server, AES-256-GCM with a fresh IV per file, ciphertext only under `leads/<uuid>.bin`, metadata in `lead-photos`. Up to 3 photos of 2 MB, Turnstile and 10 uploads per 15 minutes. `GET /api/staff/lead-photos/[id]` checks session, role and second factor, decrypts in memory and streams with `private, no-store`; the lead panel shows thumbnails)
+- [x] Retention setting and delete tool (2026-11-29; the existing 24-month `retentionMonths` dates each lead, and the cron pass now deletes unclaimed uploads after an hour and leads past `retainUntil` together with their photos. `DELETE /api/staff/lead-photos/[id]` is Super Admin only and audited; deleting a lead removes its photos before the row goes)
 - **Commit:** `checkpoint(CP-6.3): safe customer photo upload`
 
 ### CP-6.4 — WhatsApp, quote basket, live chat, tracking

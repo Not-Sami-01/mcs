@@ -77,6 +77,7 @@ export interface Config {
     posts: Post;
     reviews: Review;
     leads: Lead;
+    'lead-photos': LeadPhoto;
     'rate-limits': RateLimit;
     'price-history': PriceHistory;
     'audit-logs': AuditLog;
@@ -99,6 +100,7 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
+    'lead-photos': LeadPhotosSelect<false> | LeadPhotosSelect<true>;
     'rate-limits': RateLimitsSelect<false> | RateLimitsSelect<true>;
     'price-history': PriceHistorySelect<false> | PriceHistorySelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
@@ -1639,6 +1641,10 @@ export interface Lead {
       }[]
     | null;
   /**
+   * Encrypted photos sent with the enquiry (up to 3).
+   */
+  photos?: (number | LeadPhoto)[] | null;
+  /**
    * Page the visitor was on when the form was sent.
    */
   sourcePath?: string | null;
@@ -1694,6 +1700,35 @@ export interface Lead {
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
+}
+/**
+ * Encrypted photos sent with an enquiry. Open them from the lead; this list is metadata only.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lead-photos".
+ */
+export interface LeadPhoto {
+  id: number;
+  /**
+   * Empty until the visitor submits the form. Unclaimed uploads are deleted.
+   */
+  lead?: (number | null) | Lead;
+  /**
+   * Random key under `leads/`. Holds ciphertext, never an image.
+   */
+  storageKey: string;
+  contentType: string;
+  bytes: number;
+  width: number;
+  height: number;
+  iv: string;
+  authTag: string;
+  /**
+   * Which UPLOAD_ENCRYPTION_KEY encrypted this photo.
+   */
+  keyId: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1971,6 +2006,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'leads';
         value: number | Lead;
+      } | null)
+    | ({
+        relationTo: 'lead-photos';
+        value: number | LeadPhoto;
       } | null)
     | ({
         relationTo: 'rate-limits';
@@ -2880,6 +2919,7 @@ export interface LeadsSelect<T extends boolean = true> {
         quantity?: T;
         id?: T;
       };
+  photos?: T;
   sourcePath?: T;
   referrer?: T;
   utm?:
@@ -2908,6 +2948,23 @@ export interface LeadsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lead-photos_select".
+ */
+export interface LeadPhotosSelect<T extends boolean = true> {
+  lead?: T;
+  storageKey?: T;
+  contentType?: T;
+  bytes?: T;
+  width?: T;
+  height?: T;
+  iv?: T;
+  authTag?: T;
+  keyId?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

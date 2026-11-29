@@ -152,7 +152,7 @@ Set in `next.config` and verify at the edge:
 
 ### C13. Privacy and data lifecycle
 - Collect the minimum. Consent captured on forms.
-- Retention period for leads and photos configurable (Q12); a job deletes expired data.
+- Retention period for leads and photos configurable (Q12); **implemented CP-6.3** — the cron pass deletes leads past `retainUntil` with their photos, and unclaimed uploads after an hour.
 - Deletion on request: documented procedure.
 - Privacy Policy matches what the system really does (lawyer reviewed).
 - Analytics: no personal data in events.
@@ -177,7 +177,7 @@ Set in `next.config` and verify at the edge:
 | Overlong and malformed inputs rejected by routes and actions | Validation |
 | Honeypot and bad Turnstile token rejected | Spam protection |
 | Rate limit returns 429 | Abuse protection |
-| Photo upload: wrong type, oversize, polyglot rejected; stored bytes are ciphertext; no EXIF in decrypted output | Upload safety |
+| Photo upload: wrong type, oversize, polyglot rejected; stored bytes are ciphertext; no EXIF in decrypted output (covered by `src/photos/*.test.ts`, CP-6.3) | Upload safety |
 | Edit mode never served from cache; public HTML contains no edit markup | Edit isolation |
 | `javascript:` link rejected in link fields | XSS vector |
 | Security headers present on public, admin and edit responses | Headers |

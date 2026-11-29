@@ -3,8 +3,10 @@
 import Script from 'next/script';
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 
+import { COUNT_LIMITS } from '@/cms/limits';
 import { PROPERTY_TYPES, type LeadType } from '@/leads/options';
 import { messages } from '@/messages';
+import { resizePhoto } from '@/photos/client-resize';
 
 /**
  * The public contact, quote and inspection form (CP-6.2, docs/CONTENT.md §7.5).
@@ -29,7 +31,11 @@ declare global {
     turnstile?: {
       render: (
         element: HTMLElement,
-        options: { sitekey: string; theme?: 'light' | 'dark' | 'auto'; callback?: () => void },
+        options: {
+          sitekey: string;
+          theme?: 'light' | 'dark' | 'auto';
+          callback?: (token: string) => void;
+        },
       ) => string;
       getResponse: (widgetId?: string) => string | undefined;
       reset: (widgetId?: string) => void;
@@ -88,16 +94,56 @@ export function LeadForm({
   const [sent, setSent] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [fields, setFields] = useState<FieldErrors>({});
+  const [notice, setNotice] = useState<string | null>(null);
+  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
 
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const maxPhotos = COUNT_LIMITS.leadPhotos.max;
+  // A Turnstile token is single-use, so the photo upload consumes one and the
+  // lead request waits for the widget's next token.
+  const tokenResolver = useRef<((token?: string) => void) | null>(null);
 
-  useEffect(() => {
+  function renderWidget() {
     if (!siteKey || !widgetRef.current || widgetId.current || !window.turnstile) return;
 
     widgetId.current = window.turnstile.render(widgetRef.current, {
       sitekey: siteKey,
       theme: 'light',
+      callback: (token: string) => {
+        const resolve = tokenResolver.current;
+        tokenResolver.current = null;
+        resolve?.(token);
+      },
     });
+  }
+
+  function currentToken(): string | undefined {
+    return widgetId.current ? window.turnstile?.getResponse(widgetId.current) : undefined;
+  }
+
+  function refreshToken(): Promise<string | undefined> {
+    const widget = widgetId.current;
+    if (!widget || !window.turnstile) return Promise.resolve(undefined);
+
+    return new Promise((resolve) => {
+      const timer = window.setTimeout(() => {
+        tokenResolver.current = null;
+        resolve(undefined);
+      }, 15_000);
+
+      tokenResolver.current = (token) => {
+        window.clearTimeout(timer);
+        resolve(token);
+      };
+
+      window.turnstile?.reset(widget);
+    });
+  }
+
+  useEffect(() => {
+    renderWidget();
+    // Only the site key decides whether a widget exists.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [siteKey]);
 
   useEffect(() => {
@@ -112,6 +158,55 @@ export function LeadForm({
     setSending(true);
     setMessage(null);
     setFields({});
+    setNotice(null);
+
+    let photoToken: string | undefined;
+
+    if (type === 'inspection' && photoFiles.length > 0) {
+      try {
+        // Resize in the browser, then upload before the form so the server can
+        // strip location data and encrypt each photo (CP-6.3).
+        const resized = (await Promise.all(photoFiles.map((file) => resizePhoto(file)))).filter(
+          (blob): blob is Blob => Boolean(blob),
+        );
+
+        if (resized.length === 0) {
+          setNotice(copy.photosFailed);
+        } else {
+          const upload = new FormData();
+          resized.forEach((blob, index) => {
+            upload.append(
+              'photos',
+              new File([blob], `photo-${index + 1}.jpg`, { type: 'image/jpeg' }),
+            );
+          });
+
+          const uploadToken = currentToken();
+          if (uploadToken) upload.append('cf-turnstile-response', uploadToken);
+
+          const uploadResponse = await fetch('/api/public/leads/photos', {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            body: upload,
+          });
+          const uploadResult = (await uploadResponse.json().catch(() => ({}))) as {
+            photoToken?: string;
+          };
+
+          if (uploadResponse.ok && uploadResult.photoToken) {
+            photoToken = uploadResult.photoToken;
+          } else {
+            setNotice(copy.photosFailed);
+          }
+        }
+      } catch {
+        setNotice(copy.photosFailed);
+      }
+    }
+
+    // Sending photos used up the Turnstile token; wait for the next one. A
+    // failed photo upload must never block the enquiry itself.
+    const turnstileToken = photoToken ? await refreshToken() : currentToken();
 
     const data = new FormData(form);
     const body: Record<string, unknown> = {
@@ -128,9 +223,8 @@ export function LeadForm({
       consent: data.get('consent') === 'true',
       sourcePath: pagePath || undefined,
       website: data.get('website') || undefined,
-      turnstileToken: widgetId.current
-        ? window.turnstile?.getResponse(widgetId.current)
-        : undefined,
+      photoToken,
+      turnstileToken,
     };
 
     try {
@@ -165,6 +259,7 @@ export function LeadForm({
       <div role="status" className="rounded-panel border border-line bg-surface p-7 md:p-10">
         <h3 className="content-text text-2xl text-ink">{copy.successTitle}</h3>
         <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-muted">{copy.successBody}</p>
+        {notice ? <p className="mt-2 max-w-xl text-sm text-ink-muted">{notice}</p> : null}
       </div>
     );
   }
@@ -328,6 +423,25 @@ export function LeadForm({
           </Field>
         ) : null}
 
+        {type === 'inspection' ? (
+          <div className="sm:col-span-2">
+            <Field id={id('photos')} label={copy.photos} hint={copy.photosHint}>
+              <input
+                id={id('photos')}
+                name="photos"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                onChange={(event) => {
+                  setPhotoFiles(Array.from(event.currentTarget.files ?? []).slice(0, maxPhotos));
+                  setNotice(null);
+                }}
+                className="mt-1.5 block w-full text-sm text-ink-muted file:mr-3 file:min-h-11 file:rounded-input file:border-0 file:bg-brand-primary file:px-4 file:text-sm file:font-medium file:text-brand-primary-contrast"
+              />
+            </Field>
+          </div>
+        ) : null}
+
         <div className="sm:col-span-2">
           <Field id={id('message')} label={copy.message} error={fields.message}>
             <textarea
@@ -372,13 +486,7 @@ export function LeadForm({
           <Script
             src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
             strategy="afterInteractive"
-            onLoad={() => {
-              if (!widgetRef.current || widgetId.current || !window.turnstile) return;
-              widgetId.current = window.turnstile.render(widgetRef.current, {
-                sitekey: siteKey,
-                theme: 'light',
-              });
-            }}
+            onLoad={renderWidget}
           />
           <div ref={widgetRef} className="mt-6" />
         </>

@@ -151,6 +151,7 @@ Canonical values live in `src/cms/limits.ts`. They are starting points. Tune the
 | Social links             |   0 |   8 |
 | Lead alert recipients    |   0 |   5 |
 | Lead items               |   0 |  20 |
+| Lead photos              |   0 |   3 |
 | Lead notes               |   0 | 100 |
 | Seed sample pages        |   1 |   8 |
 

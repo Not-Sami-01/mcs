@@ -1,6 +1,6 @@
 # STORAGE — Filebase
 
-> **Status:** `media` pipeline implemented (CP-1.1, 2026-11-19): S3 adapter → single public bucket `vaultifier`, prefix `media/`, WebP/AVIF variants, required alt, size caps, integration round trip passing. **Delivery path decided** (CP-1.1 spike, 2026-11-19, §4 / ADR-015): direct Filebase URLs once the bucket is public, Payload's media route until then. Customer photo pipeline (section 5) is still open. Update when buckets, env vars or the upload pipeline change.
+> **Status:** `media` pipeline implemented (CP-1.1, 2026-11-19): S3 adapter → single public bucket `vaultifier`, prefix `media/`, WebP/AVIF variants, required alt, size caps, integration round trip passing. **Delivery path decided** (CP-1.1 spike, 2026-11-19, §4 / ADR-015): direct Filebase URLs once the bucket is public, Payload's media route until then. **Customer photo pipeline (section 5) implemented (CP-6.3, 2026-11-29).** Update when buckets, env vars or the upload pipeline change.
 > Facts about Filebase below were checked against its documentation on 2026-11-17 and re-checked 2026-11-19 (endpoint/region). Re-check plan limits in the Filebase console when buckets change.
 
 ---
@@ -87,20 +87,21 @@ Whatever path serves the bytes: versioned keys should carry a long `Cache-Contro
 
 ---
 
-## 5. Customer photo pipeline (inspection form)
+## 5. Customer photo pipeline (inspection form) — implemented CP-6.3
 
 Goal: staff can see a customer's photo; nobody else can, even with the CID.
 
-1. **Client:** resize to about 1600 px and compress before upload (small on slow 4G; stays under hosting body limits).
-2. **Server route** `POST /api/public/leads/photos` (rate limited, Turnstile):
-   - Count (max 3), size (max about 2 MB each after resizing), real file type by magic bytes (JPEG, PNG, WebP only).
-   - Decode and **re-encode** with sharp. This drops all metadata, including GPS location, and neutralises malformed or polyglot files.
-   - **Encrypt** with AES-256-GCM using a random 12-byte IV per file. Key from `UPLOAD_ENCRYPTION_KEY` (32 random bytes, base64). Store `iv` and `authTag` in `lead-photos` metadata, ciphertext in the bucket.
+1. **Client:** resize to 1600 px on the longest side and compress to JPEG in a canvas (`src/photos/client-resize.ts`) before upload — small on slow 4G and under hosting body limits. The form still submits without JavaScript, just without photos.
+2. **Server route** `POST /api/public/leads/photos` (`src/app/api/public/leads/photos/route.ts`, service `src/photos/upload.ts`; rate limited, Turnstile):
+   - Count (max 3), size (max 2 MB each after resizing), real file type by magic bytes (JPEG, PNG, WebP only).
+   - Decode and **re-encode** with sharp to a 1600 px JPEG. This drops all metadata, including GPS location, and neutralises malformed or polyglot files.
+   - **Encrypt** with AES-256-GCM using a random 12-byte IV per file. Key from `UPLOAD_ENCRYPTION_KEY` (32 random bytes, base64). Store `iv`, `authTag` and `keyId` in `lead-photos` metadata, ciphertext in the bucket.
    - Upload under the `leads/` prefix with a random key (ciphertext only — this is what protects the photo in a public bucket).
-   - Return a short-lived signed `photoToken` that `POST /api/public/leads` redeems.
-3. **Staff viewing:** `GET /api/staff/lead-photos/[id]` checks session, two-factor state and role, fetches ciphertext, decrypts in memory, streams with `Cache-Control: private, no-store`.
-4. **Cleanup:** a scheduled job deletes uploads with no lead after a short time, and deletes photos when the lead's `retainUntil` passes or a Super Admin deletes the lead (unpin; remember the CID caveat, which is why encryption matters).
-5. **Key rotation:** keep a key ID in metadata so a new key can be introduced and old photos re-encrypted by a job. Never log keys or plaintext.
+   - Return a short-lived signed `photoToken` (30 minutes, `PAYLOAD_SECRET`) that `POST /api/public/leads` redeems; only unclaimed photos can be attached, at most 3.
+   - A failed file rolls back the whole batch (objects and rows).
+3. **Staff viewing:** `GET /api/staff/lead-photos/[id]` checks session, two-factor state and role, fetches ciphertext, decrypts in memory, streams with `Cache-Control: private, no-store` and `X-Content-Type-Options: nosniff`. The lead panel renders thumbnails through the same route. `DELETE` on the same path is Super Admin only and audited.
+4. **Cleanup:** the cron pass (`cleanupLeadPhotos`, called by `/api/cron/jobs`) deletes uploads with no lead after an hour, and deletes leads past `retainUntil` together with their photos (capped per run; skipped entirely when the bucket is unreachable). Deleting a lead from the admin removes its photos first. Unpinning cannot recall copies already fetched — which is why encryption matters.
+5. **Key rotation:** `lead-photos.keyId` records which key encrypted each file. The viewer refuses a photo written under a different key rather than guessing, so introduce a new key and re-encrypt by job before retiring the old one. Never log keys or plaintext.
 
 Never: keep the original uploaded bytes, put plaintext photos anywhere in the bucket, use presigned public GET links for customer photos, or log file contents.
 
@@ -128,10 +129,11 @@ Use different keys per environment. Rotate on suspected exposure. Values never a
 - ✅ Upload, read back (byte-identical from S3), delete round trip — `src/collections/media.integration.test.ts` (5 tests; runs locally with real credentials, **skipped in CI** where env values are placeholders; verified 5/5 twice on 2026-11-19).
 - ✅ Alt text enforced: create without alt is rejected by the `required` field.
 - ✅ Size cap enforced server-side: an 11 MB valid PDF is rejected with our `larger than the 10 MB limit` error (Payload has no built-in file size limit; `Media.ts` `beforeValidate` is the enforcement).
-- Customer photo: uploaded bytes in the bucket are **not** a valid image (ciphertext); decrypt returns an image with **no** EXIF/GPS.
-- Wrong file type, oversize, too many files, and mismatched extension are rejected.
+- ✅ Customer photo (CP-6.3): the stored bytes are **not** a valid image (ciphertext) and decrypt to a JPEG with **no** EXIF/GPS — `src/photos/upload.test.ts`, `src/photos/image.test.ts`, `src/photos/crypto.test.ts`, `src/photos/photos.integration.test.ts`.
+- ✅ Wrong file type, oversize, too many files and a broken image are rejected, and a bad file in a batch rolls the batch back.
+- ✅ The lead's photos are attached only through the signed token, are capped at 3, and are removed with the lead or when `retainUntil` passes (`src/photos/attach.test.ts`, `src/photos/retention.test.ts`).
 - Public bucket listing is not exposed; the app never lists buckets per request.
-- A request without role gets `401` or `403` on the photo route; a staff user of the wrong role gets `403`.
+- Staff viewer: `GET /api/staff/lead-photos/[id]` returns `401`/`403` without the right session, role and second factor; only a Super Admin gets `DELETE`. It uses the same `staffAccess` guard as the staff CSV routes (`src/staff/access.ts`), and the collection's HTTP operations are closed in the access matrix.
 - Media without alt text cannot be saved.
 - ✅ **Delivery-path spike (CP-1.1, 2026-11-19):** all five candidate paths probed with real requests (signed GET 200 12 953 B, anonymous 403/000 while the bucket is private, Payload media route 200 but no `Cache-Control`, Next optimizer 400 on `?prefix=media`, IPFS gateway unreachable) — decision recorded in ADR-015 §4 above.
 - ✅ **Direct-URL flip:** `src/cms/media-urls.ts` `publicFileUrl` + 3 unit tests; `payload.config.ts` wires `generateFileURL` only when `FILEBASE_PUBLIC_BASE_URL` is set (currently empty — bucket still private; anonymous `curl` returns 000/403).

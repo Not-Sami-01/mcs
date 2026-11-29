@@ -112,6 +112,8 @@ export const leadInputSchema = z
       })
       .strict()
       .optional(),
+    /** Redemption token for photos uploaded before the form was sent (CP-6.3). */
+    photoToken: z.preprocess(emptyToUndefined, z.string().max(2048).optional()),
     /** Honeypot: a real visitor never fills this hidden field. */
     website: optionalText(TEXT_LIMITS.url),
     turnstileToken: z.preprocess(emptyToUndefined, z.string().max(2048).optional()),

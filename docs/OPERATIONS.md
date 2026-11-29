@@ -68,7 +68,7 @@ Lead alerts (CP-6.1) use Payload's email adapter. With no adapter configured the
 - No writes to the local filesystem at runtime (uploads go to Filebase).
 - Health check: `GET /api/health`.
 - After deploy: smoke test home, a service page, `/admin` login, a form submission on staging, and the edit route as staff.
-- **Scheduled publishing** needs a cron that calls `GET /api/cron/jobs` with `Authorization: Bearer $CRON_SECRET`. Every call runs up to 100 queued Payload jobs, including scheduled publish and unpublish. Run it every minute on staging and production; a missing or wrong `CRON_SECRET` makes the endpoint answer `503`/`401` without running anything.
+- **Scheduled publishing and retention** need a cron that calls `GET /api/cron/jobs` with `Authorization: Bearer $CRON_SECRET`. Every call runs up to 100 queued Payload jobs, including scheduled publish and unpublish, then the customer photo retention pass: unclaimed photo uploads older than an hour and leads past `retainUntil` (with their photos) are deleted, capped per run. Run it every minute on staging and production; a missing or wrong `CRON_SECRET` makes the endpoint answer `503`/`401` without running anything.
 
 ### Vercel
 - Use a pooled PostgreSQL URL (serverless connection limits).
@@ -79,7 +79,7 @@ Lead alerts (CP-6.1) use Payload's email adapter. With no adapter configured the
 ### VPS
 - Run behind a reverse proxy (Caddy or nginx) with automatic TLS, Cloudflare in front.
 - Process manager (systemd, PM2, or Docker) with restart on failure.
-- Add the same minute-ly cron entry (systemd timer or crontab) for `GET /api/cron/jobs` with `Authorization: Bearer $CRON_SECRET`; do not rely on in-process `autoRun`.
+- Add the same minute-ly cron entry (systemd timer or crontab) for `GET /api/cron/jobs` with `Authorization: Bearer $CRON_SECRET`; do not rely on in-process `autoRun`. It also runs the lead/photo retention pass, so without it expired customer photos stay in the bucket.
 - You own OS patches, firewall (only 80/443 and SSH from known IPs), SSH keys only, unattended security updates, disk monitoring.
 - Zero-downtime deploy via two instances or a brief rolling restart.
 

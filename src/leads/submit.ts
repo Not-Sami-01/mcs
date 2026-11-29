@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import type { Payload } from 'payload';
 
 import { hashIp } from '../audit/log';
+import { attachLeadPhotos } from '../photos/attach';
 import { checkRateLimit, LEAD_RATE_LIMIT } from './rate-limit';
 import { fieldErrors, leadInputSchema, type LeadFieldErrors } from './schema';
 import { requestIp, verifyTurnstile } from './turnstile';
@@ -130,13 +131,16 @@ export async function submitLead({
     ipHash: hashIp(headers),
   };
 
+  let createdId: number | string | undefined;
+
   try {
-    await payload.create({
+    const created = await payload.create({
       collection: 'leads',
       data: data as never,
       depth: 0,
       overrideAccess: true,
     });
+    createdId = created.id;
   } catch (error) {
     payload.logger.error({
       err: error,
@@ -148,6 +152,19 @@ export async function submitLead({
       code: 'UNAVAILABLE',
       message: 'Your message could not be saved. Please call us instead.',
     };
+  }
+
+  // Photos are a bonus: the lead is already saved, so a failed attach is logged
+  // rather than shown to the visitor.
+  if (createdId !== undefined && lead.photoToken) {
+    try {
+      await attachLeadPhotos({ payload, token: lead.photoToken, leadId: createdId });
+    } catch (error) {
+      payload.logger.error({
+        err: error,
+        msg: `Photos could not be attached to lead ${createdId}`,
+      });
+    }
   }
 
   return { ok: true };

@@ -2,7 +2,9 @@ import type { CollectionConfig } from 'payload';
 
 import { createLeads, deleteLeads, readLeads, updateLeads } from '../access/roles';
 import { emailField, rows, textField, textareaField } from '../cms/fields';
+import { COUNT_LIMITS } from '../cms/limits';
 import { alertOnLeadCreate, stampLead } from '../leads/hooks';
+import { cascadeLeadPhotos } from '../photos/retention';
 
 /**
  * Customer leads from the public contact, quote and inspection forms
@@ -12,8 +14,9 @@ import { alertOnLeadCreate, stampLead } from '../leads/hooks';
  * and Sales and Support may read, create and update; only a Super Admin may
  * delete. `leadStatus` is deliberately not `status` — Payload owns that name.
  *
- * Photo relations (`lead-photos`) arrive with CP-6.2/CP-6.3; the public write
- * routes use `overrideAccess` after validating and rate-limiting the request.
+ * Photos (`lead-photos`, CP-6.3) are attached by the upload token the visitor
+ * was given; the public write routes use `overrideAccess` after validating and
+ * rate-limiting the request.
  */
 export const Leads: CollectionConfig = {
   slug: 'leads',
@@ -102,6 +105,28 @@ export const Leads: CollectionConfig = {
           admin: { step: 1 },
         },
       ],
+    },
+    {
+      name: 'photos',
+      label: 'Photos',
+      type: 'relationship',
+      relationTo: 'lead-photos',
+      hasMany: true,
+      admin: {
+        readOnly: true,
+        description: `Encrypted photos sent with the enquiry (up to ${COUNT_LIMITS.leadPhotos.max}).`,
+      },
+      validate: (value: unknown) =>
+        !Array.isArray(value) || value.length <= COUNT_LIMITS.leadPhotos.max
+          ? true
+          : `A lead can carry at most ${COUNT_LIMITS.leadPhotos.max} photos.`,
+    },
+    {
+      name: 'photosViewer',
+      type: 'ui',
+      admin: {
+        components: { Field: '/components/admin/LeadPhotoViewer' },
+      },
     },
     textField({
       name: 'sourcePath',
@@ -227,5 +252,8 @@ export const Leads: CollectionConfig = {
   hooks: {
     beforeChange: [stampLead],
     afterChange: [alertOnLeadCreate],
+    // A permanently deleted lead takes its encrypted photos with it. Runs
+    // before the row so the photos can still be found by their lead id.
+    beforeDelete: [cascadeLeadPhotos],
   },
 };

@@ -102,6 +102,7 @@ export const COUNT_LIMITS = {
   socialLinks: { label: 'Social links', min: 0, max: 8 },
   leadAlertRecipients: { label: 'Lead alert recipients', min: 0, max: 5 },
   leadItems: { label: 'Lead items', min: 0, max: 20 },
+  leadPhotos: { label: 'Lead photos', min: 0, max: 3 },
   leadNotes: { label: 'Lead notes', min: 0, max: 100 },
   seedSamplePages: { label: 'Seed sample pages', min: 1, max: 8 },
 } as const;
@@ -131,3 +132,23 @@ export const MEDIA_LIMITS = {
 } as const;
 
 export type MediaLimits = typeof MEDIA_LIMITS;
+
+/**
+ * Customer photo pipeline (CP-6.3, docs/STORAGE.md §5). Photos are resized in
+ * the browser, checked by content on the server, re-encoded (which strips all
+ * metadata, including GPS) and encrypted before they reach the bucket.
+ */
+export const PHOTO_LIMITS = {
+  /** Per-file cap after the browser resized it. */
+  maxBytes: 2 * 1024 * 1024,
+  /** Longest side of the stored image; larger uploads are scaled down. */
+  maxDimension: 1600,
+  /** Refuse decompression bombs before sharp allocates memory. */
+  maxInputPixels: 50_000_000,
+  /** Real types accepted, identified from the bytes themselves. */
+  mimeTypes: ['image/jpeg', 'image/png', 'image/webp'] as const,
+  /** How long a photo upload stays claimable by a lead submission. */
+  tokenTtlMs: 30 * 60 * 1000,
+  /** Unclaimed uploads older than this are deleted by the cleanup job. */
+  orphanAfterMs: 60 * 60 * 1000,
+} as const;
