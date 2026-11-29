@@ -312,8 +312,8 @@
 
 ### CP-8.4 — Backups and monitoring
 
-- [ ] Daily database backups, **restore tested**, file bucket recovery plan, uptime and error monitoring, Cloudflare firewall and bot rules
-- **Commit:** `checkpoint(CP-8.4): backups, restore test and monitoring`
+- [~] Daily database backups, **restore tested**, file bucket recovery plan, uptime and error monitoring, Cloudflare firewall and bot rules (2026-11-30; `scripts/backup-db.mjs` dumps in custom format with a SHA-256 sidecar and 14-daily/8-weekly retention; `scripts/restore-check.mjs` verifies the checksum, restores into a throwaway database, checks row counts and drops it — **PASS recorded** in `docs/OPERATIONS.md` §4 with 15 migrations, 1 user, 22 media, 8 pages, 8 services, 19 products, 5 locations and 6 posts; `scripts/mirror-bucket.mjs` copies the bucket to a second archive bucket preserving keys. `/api/health` already returns 200/503 from a real database round trip. **External, not code:** schedule the daily/weekly jobs, create the archive bucket, choose and configure uptime/error monitoring, Cloudflare WAF/bot rules, and confirm the hosted-database restore)
+- **Commit:** `checkpoint(CP-8.4): backups, restore test and monitoring` (code and documentation done; checkpoint stays open on the external scheduling, archive bucket and monitoring accounts)
 
 ---
 
@@ -364,7 +364,7 @@
 | Missing business facts (prices, warranty, numbers) | Blocks content, delays launch       | Placeholders and gates; ask early (`DECISIONS.md`)                        |
 | Old WordPress URLs not recoverable                 | SEO loss                            | Start recovery now: Search Console, hosting backup, Internet Archive      |
 | Payload has no built-in two-factor                 | Delay in CP-2.2                     | Timeboxed spike; fall back to custom TOTP                                 |
-| Public bucket or object URL leak                    | Customer photo exposure             | Encrypt before upload (`STORAGE.md`)                                      |
+| Public bucket or object URL leak                   | Customer photo exposure             | Encrypt before upload (`STORAGE.md`)                                      |
 | Inline editor complexity                           | Schedule slip                       | Structured fields first; rich text stays in admin panel                   |
 | Vercel or VPS undecided                            | Rework in uploads, jobs, DB pooling | Constraints recorded in `OPERATIONS.md`; decide before CP-1.1 if possible |
 | Thin, duplicated location pages                    | Poor search ranking                 | Unique content gate and similarity check (CP-5.2)                         |

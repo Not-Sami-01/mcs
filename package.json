@@ -13,7 +13,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,js,mjs,json,scss,css}\" \"*.{mjs,json,yaml,yml}\" \"tests/**/*\" \".github/**/*\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,js,mjs,json,scss,css}\" \"scripts/**/*.mjs\" \"*.{mjs,json,yaml,yml}\" \"tests/**/*\" \".github/**/*\"",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "payload": "payload",
@@ -21,7 +21,10 @@
     "generate:importmap": "payload generate:importmap",
     "seed": "payload run src/seed/cli.ts",
     "seed:site": "payload run src/seed/site-cli.ts",
-    "seed:admin": "payload run src/seed/admin-cli.ts"
+    "seed:admin": "payload run src/seed/admin-cli.ts",
+    "backup:db": "node scripts/backup-db.mjs",
+    "restore:check": "node scripts/restore-check.mjs",
+    "backup:bucket": "node scripts/mirror-bucket.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.0",

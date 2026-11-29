@@ -114,9 +114,39 @@ Recovery objectives (proposed, confirm with management): lose at most 24 hours o
 
 **A backup is not real until a restore has been done and recorded here.**
 
-| Date | Restore test | Result | By  |
-| ---- | ------------ | ------ | --- |
-| —    | Not yet run  |        |     |
+| Date       | Restore test                                                  | Result                                                                                                                                   | By         |
+| ---------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 2026-11-29 | `mcs-20261129T225028Z.dump` → throwaway scratch database      | PASS — checksum verified; 15 migrations, 1 user, 22 media, 8 pages, 8 services, 19 products, 5 locations, 6 posts restored, then dropped | backup job |
+| 2026-11-30 | Repeat after the Supabase cut-over and on the hosted database | Pending                                                                                                                                  |            |
+
+### Backup commands (CP-8.4)
+
+All three scripts read the same environment as the app; none writes to the source bucket or database. Run them from the repo root.
+
+```bash
+# 1. Daily database dump → ./backups/mcs-<UTC>.dump + .sha256, with retention.
+#    Keeps the newest 14 dumps and one dump per week for 8 weeks (override with flags).
+DATABASE_URL=… pnpm backup:db
+
+# 2. Restore test: verifies the checksum, restores the newest dump into a
+#    throwaway database, checks row counts, prints a log row and drops the copy.
+#    Use a URL with CREATE DATABASE rights in RESTORE_CHECK_ADMIN_URL when the app
+#    role cannot create databases. Pass a .dump path to test a specific file.
+DATABASE_URL=… RESTORE_CHECK_ADMIN_URL=… pnpm restore:check
+
+# 3. Copy every object to the archive bucket, preserving keys (no deletes).
+#    Dry run first, then run for real. Requires SUPABASE_STORAGE_ARCHIVE_BUCKET.
+pnpm backup:bucket -- --dry-run
+pnpm backup:bucket
+```
+
+`./backups/` and `*.dump` are git-ignored. Keep the dump directory on encrypted storage with restricted access — it contains the database, including leads. Store it somewhere other than the host that runs the app, per the table above.
+
+Schedule `pnpm backup:db` daily and `pnpm backup:bucket` weekly on the host or a CI cron; alert when either exits non-zero. Run `pnpm restore:check` after every schema migration and at least monthly, and add the printed row to the table above. The scratch copy is dropped automatically; `--keep` leaves it for debugging a bad dump.
+
+### Monitoring setup
+
+`GET /api/health` is the liveness + database round-trip endpoint (200/503, `no-store`, no details). Point the uptime monitor at `/` and `/api/health`, and route error tracking to `SENTRY_DSN` or the chosen provider. These are dashboard/account steps, not code: no monitor, error account, Cloudflare zone or alert recipient exists yet.
 
 ---
 

@@ -20,18 +20,18 @@ Consequences for this project:
 
 ## 2. Connection details
 
-| Item | Value |
-|---|---|
-| API | S3-compatible, AWS Signature V4 only; enable the S3 protocol in Storage → S3 settings |
-| Endpoint | `https://<project-ref>.storage.supabase.co/storage/v1/s3` (direct storage host, best upload throughput). `https://<project-ref>.supabase.co/storage/v1/s3` also works. Env var, never hard-coded |
-| Region | The project's region exactly as shown in Storage → S3 settings (e.g. `ap-southeast-1`). Env var |
-| Addressing | Path-style (`forcePathStyle: true`) — required by Supabase's S3 endpoint |
-| Credentials | S3 access key ID and secret from Storage → S3 Access Keys. **Not** the anon/service_role API keys. Server only; the secret is shown once |
-| Rate limit | Governed by the project plan; keep one S3 client per process |
-| Object ACLs | Not the mechanism to use — set bucket visibility in the dashboard, not per object |
-| Pre-signed URLs | Supported for upload and download (default 1 hour) |
-| Versioning | **Not supported.** Overwrites and deletes are permanent |
-| Large files | Multipart upload is supported by the S3 endpoint. Not relevant here |
+| Item            | Value                                                                                                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| API             | S3-compatible, AWS Signature V4 only; enable the S3 protocol in Storage → S3 settings                                                                                                            |
+| Endpoint        | `https://<project-ref>.storage.supabase.co/storage/v1/s3` (direct storage host, best upload throughput). `https://<project-ref>.supabase.co/storage/v1/s3` also works. Env var, never hard-coded |
+| Region          | The project's region exactly as shown in Storage → S3 settings (e.g. `ap-southeast-1`). Env var                                                                                                  |
+| Addressing      | Path-style (`forcePathStyle: true`) — required by Supabase's S3 endpoint                                                                                                                         |
+| Credentials     | S3 access key ID and secret from Storage → S3 Access Keys. **Not** the anon/service_role API keys. Server only; the secret is shown once                                                         |
+| Rate limit      | Governed by the project plan; keep one S3 client per process                                                                                                                                     |
+| Object ACLs     | Not the mechanism to use — set bucket visibility in the dashboard, not per object                                                                                                                |
+| Pre-signed URLs | Supported for upload and download (default 1 hour)                                                                                                                                               |
+| Versioning      | **Not supported.** Overwrites and deletes are permanent                                                                                                                                          |
+| Large files     | Multipart upload is supported by the S3 endpoint. Not relevant here                                                                                                                              |
 
 ---
 
@@ -39,10 +39,10 @@ Consequences for this project:
 
 **Decision (2026-11-19, human): one bucket, `vaultifier`.** It is created in the Supabase dashboard and stays **private by default**. The app serves media through Payload's media route until the bucket is deliberately made public (section 4). A separate bucket per environment (`-staging`, `-dev`) is still the right move once those environments exist; until then the key prefixes must stay disjoint.
 
-| Prefix in `vaultifier` | Contents | Access | Encryption |
-|---|---|---|---|
-| `media/...` | Site images, product images, blog images, safety PDFs | Public once the bucket is public | None needed |
-| `leads/...` | Customer inspection photos | Private bucket, **but ciphertext only** | **Mandatory**, AES-256-GCM by our server before upload |
+| Prefix in `vaultifier` | Contents                                              | Access                                  | Encryption                                             |
+| ---------------------- | ----------------------------------------------------- | --------------------------------------- | ------------------------------------------------------ |
+| `media/...`            | Site images, product images, blog images, safety PDFs | Public once the bucket is public        | None needed                                            |
+| `leads/...`            | Customer inspection photos                            | Private bucket, **but ciphertext only** | **Mandatory**, AES-256-GCM by our server before upload |
 
 ### Key naming
 
@@ -76,13 +76,13 @@ Uploads live in the old Filebase bucket until they are copied. Before switching 
 
 **Chosen: Payload's media route (`/api/media/file/…`) at launch. Direct Supabase Storage (`https://<ref>.supabase.co/storage/v1/object/public/vaultifier/<key>`) once the bucket is deliberately made public. No Next image optimizer in the hot path.**
 
-| Path | What it does | Verdict |
-|---|---|---|
-| **Supabase public URL** `https://<ref>.supabase.co/storage/v1/object/public/vaultifier/media/…` | Served by Supabase's CDN; requires the bucket to be public. No paid plan gate like Filebase's public buckets, but leaving it private is still the safer default until the switch is verified | **Env-only flip** (`SUPABASE_STORAGE_PUBLIC_BASE_URL`) once verified with an anonymous `curl` |
-| **Payload media route** `/api/media/file/…?prefix=media` | 200 + ETag + correct content-type. It does an S3 HEAD then GET per cache miss. Response carries `Cache-Control: public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800`, so repeat views and a CDN avoid the function | **Current path.** Works with the private bucket; this is what the `/media-test` page and the live site use |
-| **Next image optimizer** `/_next/image` | 400 `"url" parameter is not allowed` for `?prefix=media`: Next 16's default `images.localPatterns` is `{pathname: '**', search: ''}` and `search` matches as an exact string (gotcha 23) | **Not used.** Upload already generates thumb/card/hero variants in WebP + AVIF, and Vercel image optimization is metered (ADR-012) |
-| **Cloudflare in front** | Not testable yet — no domain exists (Q9) | **Planned later** once the domain exists; can front either path |
-| **IPFS gateway URLs** | Removed with the Filebase migration | **N/A** |
+| Path                                                                                            | What it does                                                                                                                                                                                                                          | Verdict                                                                                                                            |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| **Supabase public URL** `https://<ref>.supabase.co/storage/v1/object/public/vaultifier/media/…` | Served by Supabase's CDN; requires the bucket to be public. No paid plan gate like Filebase's public buckets, but leaving it private is still the safer default until the switch is verified                                          | **Env-only flip** (`SUPABASE_STORAGE_PUBLIC_BASE_URL`) once verified with an anonymous `curl`                                      |
+| **Payload media route** `/api/media/file/…?prefix=media`                                        | 200 + ETag + correct content-type. It does an S3 HEAD then GET per cache miss. Response carries `Cache-Control: public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800`, so repeat views and a CDN avoid the function | **Current path.** Works with the private bucket; this is what the `/media-test` page and the live site use                         |
+| **Next image optimizer** `/_next/image`                                                         | 400 `"url" parameter is not allowed` for `?prefix=media`: Next 16's default `images.localPatterns` is `{pathname: '**', search: ''}` and `search` matches as an exact string (gotcha 23)                                              | **Not used.** Upload already generates thumb/card/hero variants in WebP + AVIF, and Vercel image optimization is metered (ADR-012) |
+| **Cloudflare in front**                                                                         | Not testable yet — no domain exists (Q9)                                                                                                                                                                                              | **Planned later** once the domain exists; can front either path                                                                    |
+| **IPFS gateway URLs**                                                                           | Removed with the Filebase migration                                                                                                                                                                                                   | **N/A**                                                                                                                            |
 
 **The flip (one env var, no re-upload):** make the bucket public in the Supabase dashboard, verify with an anonymous `curl` of the public URL, then set `SUPABASE_STORAGE_PUBLIC_BASE_URL=https://<ref>.supabase.co/storage/v1/object/public/vaultifier`. `src/payload.config.ts` passes a per-collection `generateFileURL` to the storage plugin only when that var is set, so every `url` and size URL is rewritten to the direct form on read. Empty value = Payload route, nothing else changes. **Public does not mean safe for customer photos** — they stay encrypted before upload.
 
@@ -112,16 +112,16 @@ Never: keep the original uploaded bytes, put plaintext photos anywhere in the bu
 
 ## 6. Environment variables
 
-| Name | Purpose |
-|---|---|
-| `SUPABASE_STORAGE_ENDPOINT` | S3-compatible endpoint (`https://<ref>.storage.supabase.co/storage/v1/s3`) |
-| `SUPABASE_STORAGE_REGION` | Project region as shown in Storage → S3 settings |
-| `SUPABASE_STORAGE_ACCESS_KEY_ID` | S3 access key ID |
-| `SUPABASE_STORAGE_SECRET_ACCESS_KEY` | S3 secret access key |
-| `SUPABASE_STORAGE_BUCKET` | The single bucket that holds all uploads (`vaultifier`) |
-| `SUPABASE_STORAGE_PUBLIC_BASE_URL` | Public object origin used to build media URLs; empty = serve via Payload's media route |
-| `UPLOAD_ENCRYPTION_KEY` | Base64 32-byte key for customer photos |
-| `UPLOAD_ENCRYPTION_KEY_ID` | Identifier of the active key |
+| Name                                 | Purpose                                                                                |
+| ------------------------------------ | -------------------------------------------------------------------------------------- |
+| `SUPABASE_STORAGE_ENDPOINT`          | S3-compatible endpoint (`https://<ref>.storage.supabase.co/storage/v1/s3`)             |
+| `SUPABASE_STORAGE_REGION`            | Project region as shown in Storage → S3 settings                                       |
+| `SUPABASE_STORAGE_ACCESS_KEY_ID`     | S3 access key ID                                                                       |
+| `SUPABASE_STORAGE_SECRET_ACCESS_KEY` | S3 secret access key                                                                   |
+| `SUPABASE_STORAGE_BUCKET`            | The single bucket that holds all uploads (`vaultifier`)                                |
+| `SUPABASE_STORAGE_PUBLIC_BASE_URL`   | Public object origin used to build media URLs; empty = serve via Payload's media route |
+| `UPLOAD_ENCRYPTION_KEY`              | Base64 32-byte key for customer photos                                                 |
+| `UPLOAD_ENCRYPTION_KEY_ID`           | Identifier of the active key                                                           |
 
 Use different keys per environment. Rotate on suspected exposure. Values never appear in the repo, logs or docs.
 
@@ -147,3 +147,5 @@ Use different keys per environment. Rotate on suspected exposure. Values never a
 ## 8. Backups
 
 Supabase replicates data and has no object versioning, so replication is not a backup of mistakes. Keep an independent copy of the `vaultifier` bucket (periodic sync to another provider or a local archive) and record the schedule in `docs/OPERATIONS.md`. Photos in `leads/` follow the retention policy (Q12); do not copy them to places with weaker protection, and remember they are ciphertext only.
+
+**CP-8.4 tooling (2026-11-30):** `scripts/mirror-bucket.mjs` (`pnpm backup:bucket`) copies every object from `SUPABASE_STORAGE_BUCKET` to `SUPABASE_STORAGE_ARCHIVE_BUCKET` (default `<bucket>-archive`), preserving keys. It only reads the live bucket and never deletes from either side; existing archive objects are skipped unless `--force`. Create the archive bucket in the Supabase dashboard first, with the same visibility as the live bucket, and give it its own lifecycle/retention if needed. Run it weekly and check the exit code. The database side uses `pnpm backup:db` and `pnpm restore:check` (see `docs/OPERATIONS.md` §4). Backups live outside git and outside the app host.

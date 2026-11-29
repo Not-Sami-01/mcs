@@ -19,7 +19,9 @@ dist/
 # Local uploads and database dumps
 media/
 uploads/
+backups/
 *.dump
+*.dump.sha256
 *.sql.gz
 *.sqlite
 
