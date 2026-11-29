@@ -7,7 +7,7 @@ import { Header } from '@/components/layout/Header';
 import { MobileStickyBar } from '@/components/layout/MobileStickyBar';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
-import { getRobotsDirectives } from '@/config/site-env';
+import { getRobotsDirectives, getSiteVerification } from '@/config/site-env';
 import { getCachedSiteChrome } from '@/cms/cache';
 import { organizationJsonLd } from '@/cms/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -17,6 +17,7 @@ import './globals.css';
 /** Site-wide metadata defaults; every public route supplies its own canonical and Open Graph tags. */
 export async function generateMetadata(): Promise<Metadata> {
   const chrome = await getCachedSiteChrome();
+  const verification = getSiteVerification();
 
   return {
     metadataBase: new URL(chrome.siteUrl),
@@ -27,6 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: chrome.companyName,
     description: 'Pest control services in Lahore, Pakistan.',
     robots: getRobotsDirectives(),
+    ...(verification ? { verification } : {}),
     openGraph: {
       type: 'website',
       siteName: chrome.companyName,

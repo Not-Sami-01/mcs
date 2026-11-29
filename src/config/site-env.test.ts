@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getRobotsDirectives, getRobotsFile, getSiteEnvironment } from './site-env';
+import {
+  getRobotsDirectives,
+  getRobotsFile,
+  getSiteEnvironment,
+  getSiteVerification,
+} from './site-env';
 
 describe('site environment indexing gate', () => {
   afterEach(() => {
@@ -37,5 +42,12 @@ describe('site environment indexing gate', () => {
       'https://mcs.test/sitemap.xml',
     );
     expect(getRobotsFile('staging', 'https://mcs.test').sitemap).toBeUndefined();
+  });
+
+  it('emits the Search Console verification tag only when a token is set', () => {
+    expect(getSiteVerification('abc123')).toEqual({ google: 'abc123' });
+    expect(getSiteVerification('  abc123  ')).toEqual({ google: 'abc123' });
+    expect(getSiteVerification('')).toBeUndefined();
+    expect(getSiteVerification(undefined)).toBeUndefined();
   });
 });

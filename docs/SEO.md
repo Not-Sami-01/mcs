@@ -132,11 +132,27 @@ Implementation (CP-6.4, 2026-11-29): `src/components/analytics/Analytics.tsx` lo
 
 Privacy: no names, phones, emails or free text in event parameters. The Privacy Policy describes analytics use. Lead records store UTM values and the source path for attribution inside the inbox.
 
+Setup (CP-7.3, 2026-11-29): the GA4 loader and all six events exist from CP-6.4; production only needs `NEXT_PUBLIC_GA4_ID` and the key events marked in GA4. Search Console can verify by DNS (preferred) or by the HTML tag: set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` to the token and the root layout emits `google-site-verification` on every public page. Submit `https://<production-domain>/sitemap.xml`, then export the old WordPress URLs from Pages/Performance once the old property or domain is available. These console steps and the Business Profile below are external launch tasks, not code.
+
 ---
 
 ## 7. Launch content for local SEO
 
 10 to 15 Lahore area pages and 6 blog articles (candidates in `docs/CONTENT.md` section 11). Each has unique, useful content and internal links.
+
+### Google Business Profile launch checklist
+
+- [ ] Claim and verify the MCS listing at the real office address; never invent a location.
+- [ ] Primary category pest control; add only categories the services actually cover.
+- [ ] Name, address and phone exactly match the site and `site-settings`.
+- [ ] Hours match `site-settings`, including any emergency availability.
+- [ ] Service list mirrors the published services, with a link to each page.
+- [ ] Add real office, team and job photos (no stock or another company's work).
+- [ ] Link the profile to the production home page and the quote page.
+- [ ] Publish launch posts for the services that are actually live.
+- [ ] Seed Q&A only with real questions the client has answered.
+- [ ] Ask real customers for reviews; never write or incentivise fake ones.
+- [ ] Keep the profile's phone and site URL identical to the site after launch.
 
 ---
 

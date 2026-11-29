@@ -19,6 +19,11 @@ export function getRobotsDirectives(environment = getSiteEnvironment()) {
   };
 }
 
+export function getSiteVerification(value = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION) {
+  const token = value?.trim();
+  return token ? { google: token } : undefined;
+}
+
 export function getRobotsFile(
   environment = getSiteEnvironment(),
   siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'http://localhost:3000',

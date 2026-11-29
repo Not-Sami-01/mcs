@@ -288,7 +288,7 @@
 
 ### CP-7.3 — Analytics
 
-- [ ] GA4 with events from CP-6.4, Search Console verification, Google Business Profile checklist
+- [~] GA4 with events from CP-6.4, Search Console verification, Google Business Profile checklist (2026-11-29; GA4 loader/events were already built in CP-6.4, the root layout now emits the Search Console HTML-tag verification from `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, and `docs/SEO.md` §7 carries the Business Profile checklist. **External, not code:** create the GA4 property and mark key events, verify the production property and submit the sitemap, and complete/verify the Business Profile)
 - **Commit:** `checkpoint(CP-7.3): analytics and search console`
 
 ---
