@@ -96,7 +96,7 @@ Request (JSON):
 | `/api/staff/lead-photos/[id]` | DELETE | Super Admin                    | Remove the bucket object and the row; audited (`delete`)                                                                                                 |
 | `/api/staff/products/export`  | GET    | Super Admin, Product Manager   | CSV export                                                                                                                                               |
 | `/api/staff/products/import`  | POST   | Super Admin, Product Manager   | `?mode=dry-run` returns row-level results; `?mode=commit` applies. Size and row caps. Writes `price-history`                                             |
-| `/api/staff/redirects/import` | POST   | Super Admin                    | CSV of `from,to,type` with validation and loop detection                                                                                                 |
+| `/api/staff/redirects/import` | POST   | Super Admin                    | **Implemented (CP-7.2).** CSV of `from,to[,type]`; `?mode=dry-run` (default) validates, `commit` writes only when every row is valid. Rejects bad paths, duplicate sources, loops and chains |
 
 Lead CSV (CP-6.1, `src/csv/leads.ts`): one row per lead, newest first, with the quote basket flattened into a readable `quote_items` cell. Enrolled accounts must have completed 2FA and browser requests must be same-origin. `Cache-Control: private, no-store`; the response is a `text/csv` attachment named `leads-<date>.csv`. The export writes an `export` audit entry containing only the count, never names or phone numbers.
 
@@ -107,7 +107,9 @@ Product CSV (CP-5.4, `src/csv/`):
 - **Import:** `mode=dry-run` (default) validates and returns `{ ok, valid, totalRows, creates, updates, rows[] }` with one entry per row (`row`, `slug`, `packLabel`, `action`, `errors`); nothing is written. `mode=commit` applies only when **every** row is valid — one bad row returns `422` with the same row results and writes nothing. Caps: 1 MB and 500 rows (`413`). Matching is by `slug`, so a price-list import updates products instead of duplicating them; published products stay published unless the file sets `status`, and the products hook records `price-history` with `source: csv` plus one `price_change` audit entry per save.
 - **Errors:** `400` bad mode, `401` signed out, `403` wrong role, cross-origin request or second factor not completed, `413` too large, `422` invalid CSV or rows.
 
-There is **no public revalidation endpoint**. Content hooks call `revalidateTag` directly.
+Redirect import (CP-7.2, `src/csv/redirects.ts`): the body is CSV with a `from,to` header and an optional `type` (`301` default or `302`). Paths are normalised to one leading slash with no query, hash or trailing slash; targets may be site paths or absolute http(s) URLs. The plan rejects an invalid row, a duplicate `from` in the file, a self-redirect, a loop or a chain (a target that is itself redirected), so one old URL reaches its final page in a single hop. `dry-run` returns `{ ok, mode, valid, totalRows, creates, updates, rows[] }` with per-row errors; `commit` applies only when every row is valid, updates an existing `from` in place (`source: import`) and returns the created/updated counts. Caps: 1 MB and 2,000 rows (`413`). Errors: `400` bad mode, `401` signed out, `403` wrong role/cross-origin/second factor, `413` too large, `422` invalid file or rows.
+
+Redirects are served by the request proxy from a one-minute cached table read, not from a Next config list, so a new import or an automatic slug-change entry takes effect without a rebuild. No public revalidation endpoint exists; content hooks call `revalidateTag` directly.
 
 ---
 

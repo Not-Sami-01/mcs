@@ -11,6 +11,7 @@ import * as migration_20261128_014341_cp55_reviews from './20261128_014341_cp55_
 import * as migration_20261128_093023_cp61_leads from './20261128_093023_cp61_leads';
 import * as migration_20261128_105323_cp62_rate_limits from './20261128_105323_cp62_rate_limits';
 import * as migration_20261129_003253_cp63_lead_photos from './20261129_003253_cp63_lead_photos';
+import * as migration_20261129_104352_cp72_redirects from './20261129_104352_cp72_redirects';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261129_003253_cp63_lead_photos.up,
     down: migration_20261129_003253_cp63_lead_photos.down,
-    name: '20261129_003253_cp63_lead_photos'
+    name: '20261129_003253_cp63_lead_photos',
+  },
+  {
+    up: migration_20261129_104352_cp72_redirects.up,
+    down: migration_20261129_104352_cp72_redirects.down,
+    name: '20261129_104352_cp72_redirects'
   },
 ];

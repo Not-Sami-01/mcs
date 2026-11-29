@@ -3,6 +3,7 @@ import { APIError } from 'payload';
 
 import { hasRole, readPublished, writeContent } from '../access/roles';
 import { auditDelete, auditPublish } from '../audit/hooks';
+import { autoRedirectAfterChange } from '../cms/auto-redirects';
 import { PAGE_BLOCKS } from '../blocks/allowed';
 import { rows, seoGroup, slugField, textField } from '../cms/fields';
 import { TEXT_LIMITS } from '../cms/limits';
@@ -148,7 +149,7 @@ export const Pages: CollectionConfig = {
       guardLegalPublish,
       uniqueSeoHook({ collection: 'pages', titleField: 'title' }),
     ],
-    afterChange: [auditPublish, revalidatePagesAfterChange],
+    afterChange: [autoRedirectAfterChange('pages'), auditPublish, revalidatePagesAfterChange],
     afterDelete: [auditDelete('pages'), revalidatePagesAfterDelete],
   },
 };

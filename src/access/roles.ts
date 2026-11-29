@@ -96,6 +96,10 @@ export function canEditSensitiveSiteSettings(user: unknown): boolean {
  * reviews can render"); any signed-in staff role reads everything, so an
  * Editor can verify a review before it appears.
  */
+export const writeRedirects: Access = ({ req }) => hasRole(req.user, 'super-admin');
+
+export const readRedirects: Access = ({ req }) => hasAnyRole(req.user, ['super-admin', 'editor']);
+
 export const readVerifiedReviews: Access = ({ req }) => {
   if (req.user) return true;
   return { verified: { equals: true } };

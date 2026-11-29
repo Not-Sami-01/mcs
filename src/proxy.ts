@@ -1,6 +1,9 @@
 import { handleTOTPMiddleware } from '@purposeinplay/payload-totp/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { findRedirect } from '@/lib/redirect-store';
+import { normalizeRedirectPath } from '@/lib/redirects';
+
 /**
  * CP-2.2: a TOTP-enabled session without a valid verification cookie is
  * redirected to /admin/verify-totp before any admin page renders. This is
@@ -30,6 +33,22 @@ export async function proxy(request: NextRequest) {
     headers.set('x-pathname', request.nextUrl.pathname);
 
     return NextResponse.next({ request: { headers } });
+  }
+
+  // Old URL redirects (CP-7.2) run before the edit rewrite, so an old address
+  // reaches its new page even for a signed-in staff browser.
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    const redirect = await findRedirect(pathname);
+    if (redirect) {
+      const target = /^https?:\/\//i.test(redirect.to)
+        ? redirect.to
+        : new URL(redirect.to, request.url).toString();
+
+      // Never redirect a path onto itself, whatever the table says.
+      if (normalizeRedirectPath(redirect.to) !== normalizeRedirectPath(pathname)) {
+        return NextResponse.redirect(target, redirect.type);
+      }
+    }
   }
 
   const wantsEdit =

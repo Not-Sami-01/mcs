@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 
 import { readPublished, writeContent } from '../access/roles';
 import { auditDelete, auditPublishFor } from '../audit/hooks';
+import { autoRedirectAfterChange } from '../cms/auto-redirects';
 import { seoGroup, slugField, textField, textareaField } from '../cms/fields';
 import { TEXT_LIMITS } from '../cms/limits';
 import { revalidatePostsAfterChange, revalidatePostsAfterDelete } from '../cms/revalidate-hooks';
@@ -122,7 +123,11 @@ export const Posts: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [uniqueSeoHook({ collection: 'posts', titleField: 'title' })],
-    afterChange: [auditPublishFor('posts', 'article'), revalidatePostsAfterChange],
+    afterChange: [
+      autoRedirectAfterChange('posts'),
+      auditPublishFor('posts', 'article'),
+      revalidatePostsAfterChange,
+    ],
     afterDelete: [auditDelete('posts'), revalidatePostsAfterDelete],
   },
 };

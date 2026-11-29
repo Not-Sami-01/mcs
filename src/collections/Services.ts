@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload';
 
 import { readPublished, writeContent } from '../access/roles';
 import { auditDelete, auditPublishFor } from '../audit/hooks';
+import { autoRedirectAfterChange } from '../cms/auto-redirects';
 import { SERVICE_BLOCKS } from '../blocks/allowed';
 import { rows, seoGroup, slugField, textField, textareaField } from '../cms/fields';
 import { COUNT_LIMITS } from '../cms/limits';
@@ -153,7 +154,11 @@ export const Services: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [uniqueSeoHook({ collection: 'services', titleField: 'title' })],
-    afterChange: [auditPublishFor('services', 'service'), revalidateServicesAfterChange],
+    afterChange: [
+      autoRedirectAfterChange('services'),
+      auditPublishFor('services', 'service'),
+      revalidateServicesAfterChange,
+    ],
     afterDelete: [auditDelete('services'), revalidateServicesAfterDelete],
   },
 };

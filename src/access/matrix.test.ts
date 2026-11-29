@@ -121,6 +121,7 @@ describe('anonymous access (docs/DATABASE.md §4: published public reads only)',
     leads: false,
     'lead-photos': false,
     'rate-limits': false,
+    redirects: false,
     'price-history': false,
     'audit-logs': false,
   };

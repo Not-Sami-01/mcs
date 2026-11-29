@@ -3,6 +3,7 @@ import { APIError } from 'payload';
 
 import { readPublished, writeContent } from '../access/roles';
 import { auditDelete, auditPublishFor } from '../audit/hooks';
+import { autoRedirectAfterChange } from '../cms/auto-redirects';
 import { seoGroup, slugField, textField, textareaField } from '../cms/fields';
 import { TEXT_LIMITS } from '../cms/limits';
 import {
@@ -326,7 +327,11 @@ export const Locations: CollectionConfig = {
       guardUniqueContentPublish,
       uniqueSeoHook({ collection: 'locations', titleField: 'name' }),
     ],
-    afterChange: [auditPublishFor('locations', 'location'), revalidateLocationsAfterChange],
+    afterChange: [
+      autoRedirectAfterChange('locations'),
+      auditPublishFor('locations', 'location'),
+      revalidateLocationsAfterChange,
+    ],
     afterDelete: [auditDelete('locations'), revalidateLocationsAfterDelete],
   },
 };

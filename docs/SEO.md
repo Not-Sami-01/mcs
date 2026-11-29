@@ -36,6 +36,8 @@ Implementation (CP-7.1, 2026-11-29): `src/cms/seo.ts` formats the title, descrip
 
 Implementation (CP-7.1, 2026-11-29): `src/app/sitemap.ts` builds the list through `src/cms/sitemap.ts` from published documents only — root and `pages` (skipping `pages.noindex`), `/services` and each service, `/products` and each product, `/locations`, cities and their areas, `/pest-library` and each article — with the document's `updatedAt` as `lastmod`. `robots.txt` gains `Sitemap` and `Host` only in production, using `NEXT_PUBLIC_SITE_URL`; non-production keeps `Disallow: /`, and `next.config.mjs` still sends `X-Robots-Tag: noindex, nofollow` on every response.
 
+Automated gate (CP-7.2, 2026-11-29): `src/config/indexing.test.ts` imports the real `next.config.mjs` under each `SITE_ENV` and asserts the staging header/meta/robots noindex and the production allow rules plus sitemap URL; admin and edit previews stay `noindex, nofollow` in both. The manual live-domain check below remains a launch gate.
+
 ### Indexing gate (launch gate)
 
 Automated test and manual check, both required at launch:
@@ -72,6 +74,8 @@ Implementation (CP-7.1, 2026-11-29): `src/components/seo/JsonLd.tsx` renders one
 
 - Clean, lowercase, hyphenated. Structure in `docs/CONTENT.md` section 3.
 - A slug or category change creates a 301 automatically (`afterChange` hook writes a `redirects` entry).
+
+Implementation (CP-7.2, 2026-11-29): `src/cms/auto-redirects.ts` compares the previous and saved path of a **published** page (slug or category), service, product, Pest Library article or location and writes one `redirects` row with `source: auto`. A manual or imported entry for the same old path is left untouched. `src/lib/redirect-store.ts` serves the table to `src/proxy.ts` from a one-minute cache, so requests return a real 301/302 without a rebuild.
 - Every service links to relevant locations and products; every location links to services and nearby areas; every post links to a service and a location. Footer and menu carry the main hubs.
 - Anchor text is descriptive. No "click here".
 - Thin or near-duplicate pages are not published (location gate, `docs/CONTENT.md` section 7.4).
@@ -100,6 +104,8 @@ The old site is down. **Start recovering the URL list now**, before launch work 
 6. After launch, watch Search Console for 404 spikes and add missing redirects.
 
 Keep redirects permanently (at least 12 months, ideally longer).
+
+Implementation (CP-7.2, 2026-11-29): the `redirects` collection, request-time 301/302 resolution and `POST /api/staff/redirects/import` (Super Admin, dry-run then commit) are built and tested. **The old URL list itself is still missing:** no old WordPress domain, hosting backup or Search Console export is recorded in this repository, and a public search did not identify the site. Step 1 (recover URLs) stays blocked until the client supplies the old domain or an export; steps 4–5 run unchanged once a `from,to` CSV exists. Never invent old URLs.
 
 ---
 

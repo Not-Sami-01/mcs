@@ -3,6 +3,7 @@ import { APIError } from 'payload';
 
 import { readPublished, writeProducts } from '../access/roles';
 import { auditDelete, auditPublishFor } from '../audit/hooks';
+import { autoRedirectAfterChange } from '../cms/auto-redirects';
 import { rows, seoGroup, slugField, textField, textareaField } from '../cms/fields';
 import { COUNT_LIMITS } from '../cms/limits';
 import { recordPriceChanges } from '../cms/price-history';
@@ -231,6 +232,7 @@ export const Products: CollectionConfig = {
     beforeValidate: [validateDiscount],
     beforeChange: [uniqueSeoHook({ collection: 'products', titleField: 'title' })],
     afterChange: [
+      autoRedirectAfterChange('products'),
       auditPublishFor('products', 'product'),
       revalidateProductsAfterChange,
       async ({ doc, previousDoc, req, operation }) => {

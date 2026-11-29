@@ -79,6 +79,7 @@ export interface Config {
     leads: Lead;
     'lead-photos': LeadPhoto;
     'rate-limits': RateLimit;
+    redirects: Redirect;
     'price-history': PriceHistory;
     'audit-logs': AuditLog;
     'totp-rate-limits': TotpRateLimit;
@@ -102,6 +103,7 @@ export interface Config {
     leads: LeadsSelect<false> | LeadsSelect<true>;
     'lead-photos': LeadPhotosSelect<false> | LeadPhotosSelect<true>;
     'rate-limits': RateLimitsSelect<false> | RateLimitsSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'price-history': PriceHistorySelect<false> | PriceHistorySelect<true>;
     'audit-logs': AuditLogsSelect<false> | AuditLogsSelect<true>;
     'totp-rate-limits': TotpRateLimitsSelect<false> | TotpRateLimitsSelect<true>;
@@ -1744,6 +1746,31 @@ export interface RateLimit {
   count: number;
 }
 /**
+ * Old URLs that have moved. Keep these permanently.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  /**
+   * Starts with /. No query string and no trailing slash.
+   */
+  from: string;
+  /**
+   * A site path starting with /, or an absolute http(s) URL.
+   */
+  to: string;
+  type: '301' | '302';
+  /**
+   * Optional. Why this redirect exists.
+   */
+  note?: string | null;
+  source: 'manual' | 'import' | 'auto';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Read-only. Written automatically whenever a published price or discount changes.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2014,6 +2041,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'rate-limits';
         value: number | RateLimit;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
       } | null)
     | ({
         relationTo: 'price-history';
@@ -2974,6 +3005,19 @@ export interface RateLimitsSelect<T extends boolean = true> {
   key?: T;
   windowStart?: T;
   count?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?: T;
+  type?: T;
+  note?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

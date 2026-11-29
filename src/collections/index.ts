@@ -11,6 +11,7 @@ import { Posts } from './Posts';
 import { PriceHistory } from './PriceHistory';
 import { Products } from './Products';
 import { RateLimits } from './RateLimits';
+import { Redirects } from './Redirects';
 import { Reviews } from './Reviews';
 import { Services } from './Services';
 import { Users } from './Users';
@@ -32,6 +33,7 @@ export const COLLECTIONS: CollectionConfig[] = [
   Leads,
   LeadPhotos,
   RateLimits,
+  Redirects,
   PriceHistory,
   AuditLogs,
 ];

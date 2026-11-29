@@ -282,8 +282,8 @@
 
 ### CP-7.2 — Redirects and indexing gate
 
-- [ ] Recover old URL list; redirects collection with import; 301 map tested
-- [ ] Staging: noindex (meta and header). Production: crawlable. Automated check for both
+- [~] Recover old URL list; redirects collection with import; 301 map tested (2026-11-29; collection, runtime 301/302 resolution from a cached lookup, automatic redirects on published path changes, dry-run/commit CSV importer with loop and chain rejection, and integration tests are built. **Blocked:** no old WordPress domain, backup or Search Console export is available, and a web search did not identify the old site, so the real URL list has not been recovered or imported)
+- [x] Staging: noindex (meta and header). Production: crawlable. Automated check for both (2026-11-29; `src/config/indexing.test.ts` imports the real next.config under `SITE_ENV=staging` and `production`, alongside the robots/meta assertions. The live-domain manual check remains a launch gate)
 - **Commit:** `checkpoint(CP-7.2): 301 redirects and indexing gate`
 
 ### CP-7.3 — Analytics
