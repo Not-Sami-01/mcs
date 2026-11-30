@@ -45,7 +45,11 @@ async function login(page: Page) {
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
-  process.loadEnvFile('.env');
+  // CI has no .env or .env.local (both are gitignored); env comes from the
+  // workflow. Loading is best-effort so the spec also runs locally.
+  try {
+    process.loadEnvFile('.env');
+  } catch {}
   try {
     process.loadEnvFile('.env.local');
   } catch {}
