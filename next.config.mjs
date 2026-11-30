@@ -18,7 +18,7 @@ const cspDirectives = [
   "img-src 'self' data: blob: https://*.supabase.co https://www.google-analytics.com https://www.googletagmanager.com",
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://*.sentry.io https://challenges.cloudflare.com https://*.tawk.to wss://*.tawk.to https://client.crisp.chat wss://client.crisp.chat",
-  'frame-src https://challenges.cloudflare.com https://*.tawk.to https://client.crisp.chat',
+  'frame-src https://challenges.cloudflare.com https://*.tawk.to https://client.crisp.chat https://www.youtube-nocookie.com https://player.vimeo.com',
   ...(isProduction ? ['upgrade-insecure-requests'] : []),
 ].join('; ');
 

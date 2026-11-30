@@ -135,6 +135,7 @@ Canonical values live in `src/cms/limits.ts`. They are starting points. Tune the
 | Service treatment steps  |   3 |   8 |
 | Service FAQs             |   3 |   8 |
 | Product images           |   0 |   6 |
+| Service gallery          |   0 |   6 |
 | Product pack sizes       |   1 |   8 |
 | Product paragraphs       |   0 |   8 |
 | Products used            |   0 |   6 |

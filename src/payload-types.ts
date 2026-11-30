@@ -819,6 +819,15 @@ export interface Service {
    */
   shortDescription: string;
   heroImage?: (number | null) | Media;
+  /**
+   * Optional photos of completed work for this service.
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        id?: string | null;
+      }[]
+    | null;
   signs?:
     | {
         /**
@@ -1392,6 +1401,19 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional YouTube or Vimeo link. The player is only loaded when a visitor reaches it.
+   */
+  video?: {
+    /**
+     * Max 200 characters.
+     */
+    url?: string | null;
+    /**
+     * Read by screen readers in place of the video.
+     */
+    title?: string | null;
+  };
   /**
    * One paragraph per row. Limited text, no HTML.
    */
@@ -2519,6 +2541,12 @@ export interface ServicesSelect<T extends boolean = true> {
   icon?: T;
   shortDescription?: T;
   heroImage?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        id?: T;
+      };
   signs?:
     | T
     | {
@@ -2834,6 +2862,12 @@ export interface ProductsSelect<T extends boolean = true> {
     | {
         image?: T;
         id?: T;
+      };
+  video?:
+    | T
+    | {
+        url?: T;
+        title?: T;
       };
   description?:
     | T

@@ -14,6 +14,7 @@ import {
 import { uniqueSeoHook } from '../cms/seo-unique';
 import { validateSlug } from '../cms/slugs';
 import { DISCOUNT_PROBLEMS, discountProblem } from '../lib/pricing';
+import { videoEmbed } from '../lib/video';
 
 type PackLike = { rate?: number | null };
 
@@ -84,6 +85,34 @@ export const Products: CollectionConfig = {
           relationTo: 'media',
           required: true,
         },
+      ],
+    },
+    {
+      name: 'video',
+      label: 'Video',
+      type: 'group',
+      admin: {
+        description:
+          'Optional YouTube or Vimeo link. The player is only loaded when a visitor reaches it.',
+      },
+      fields: [
+        textField({
+          name: 'url',
+          label: 'Video URL',
+          preset: 'url',
+          validate: (value: string | string[] | null | undefined) => {
+            if (value === null || value === undefined || value === '') return true;
+            return typeof value === 'string' && videoEmbed(value)
+              ? true
+              : 'Use a YouTube (youtube.com/watch?v=… or youtu.be/…) or Vimeo link.';
+          },
+        }),
+        textField({
+          name: 'title',
+          label: 'Video title',
+          preset: 'cardTitle',
+          admin: { description: 'Read by screen readers in place of the video.' },
+        }),
       ],
     },
     {

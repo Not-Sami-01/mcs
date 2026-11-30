@@ -85,6 +85,7 @@ export const COUNT_LIMITS = {
   serviceTreatmentSteps: { label: 'Service treatment steps', min: 3, max: 8 },
   serviceFaqs: { label: 'Service FAQs', min: 3, max: 8 },
   productImages: { label: 'Product images', min: 0, max: 6 },
+  serviceGallery: { label: 'Service gallery', min: 0, max: 6 },
   productPackSizes: { label: 'Product pack sizes', min: 1, max: 8 },
   productParagraphs: { label: 'Product paragraphs', min: 0, max: 8 },
   productsUsed: { label: 'Products used', min: 0, max: 6 },

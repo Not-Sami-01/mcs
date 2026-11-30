@@ -6,9 +6,10 @@ import { messages } from '@/messages';
 import type { Media, Product } from '@/payload-types';
 
 import { Section, SectionHeading } from '../blocks/Section';
-import { SiteImage } from '../blocks/SiteImage';
 import { JsonLd } from '../seo/JsonLd';
+import { ProductGallery } from './ProductGallery';
 import { ProductPurchase, type PackOption, type StockStatus } from './ProductPurchase';
+import { ProductVideo } from './ProductVideo';
 
 /**
  * Product detail (docs/CONTENT.md §7.3): images, price, an active-only
@@ -90,23 +91,16 @@ export function ProductView({ product, chrome }: { product: Product; chrome: Sit
       />
       <Section>
         <div className="grid gap-10 md:grid-cols-2 md:items-start">
-          {images.length > 0 ? (
-            <div className="grid gap-3 overflow-hidden rounded-panel border border-line bg-surface-alt">
-              {images.map((image, index) => (
-                <SiteImage
-                  key={image.id ?? index}
-                  image={image}
-                  priority={index === 0}
-                  sizes="(max-width: 767px) 100vw, 50vw"
-                  className="w-full object-cover"
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="grid aspect-[4/3] place-items-center rounded-panel border border-line bg-surface-alt p-6 text-center text-sm text-ink-muted">
-              {messages.productsPage.photoPending}
-            </div>
-          )}
+          <div>
+            {images.length > 0 ? (
+              <ProductGallery images={images} />
+            ) : (
+              <div className="grid aspect-[4/3] place-items-center rounded-panel border border-line bg-surface-alt p-6 text-center text-sm text-ink-muted">
+                {messages.productsPage.photoPending}
+              </div>
+            )}
+            <ProductVideo url={product.video?.url} title={product.video?.title} />
+          </div>
 
           <div>
             <p className="flex items-center gap-2 text-sm font-medium text-ink-muted">

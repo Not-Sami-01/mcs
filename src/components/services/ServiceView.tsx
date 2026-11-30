@@ -40,6 +40,9 @@ export function ServiceView({ service, chrome }: { service: Service; chrome: Sit
   const productsUsed = (service.productsUsed ?? []).flatMap((entry) =>
     typeof entry === 'object' && entry !== null && 'title' in entry ? [entry as Product] : [],
   );
+  const gallery = (service.gallery ?? []).flatMap((entry) =>
+    typeof entry.image === 'object' && entry.image !== null ? [entry.image] : [],
+  );
 
   return (
     <>
@@ -114,6 +117,26 @@ export function ServiceView({ service, chrome }: { service: Service; chrome: Sit
           )}
         </div>
       </Section>
+
+      {gallery.length > 0 ? (
+        <Section tone="alt">
+          <SectionHeading>{messages.servicesPage.gallery}</SectionHeading>
+          <ul role="list" className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {gallery.map((image, index) => (
+              <li
+                key={image.id ?? `gallery-${index}`}
+                className="overflow-hidden rounded-panel border border-line bg-surface"
+              >
+                <SiteImage
+                  image={image}
+                  sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
 
       {signs.length > 0 ? (
         <Section tone="alt">

@@ -69,6 +69,23 @@ export const Services: CollectionConfig = {
       relationTo: 'media',
     },
     {
+      name: 'gallery',
+      label: 'Gallery',
+      type: 'array',
+      minRows: 0,
+      maxRows: COUNT_LIMITS.serviceGallery.max,
+      admin: { description: 'Optional photos of completed work for this service.' },
+      fields: [
+        {
+          name: 'image',
+          label: 'Image',
+          type: 'upload',
+          relationTo: 'media',
+          required: true,
+        },
+      ],
+    },
+    {
       name: 'signs',
       label: 'Signs of an infestation',
       type: 'array',
