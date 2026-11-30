@@ -129,7 +129,7 @@ Follow `docs/STORAGE.md`: separate buckets, validate by content, re-encode, stri
 ### C9. Browser and headers
 Set in `next.config` and verify at the edge:
 - `Strict-Transport-Security` is emitted only for production (`max-age=31536000`, no preload).
-- `Content-Security-Policy-Report-Only` starts with a restrictive same-origin baseline. Inventory Payload and third-party requirements and review reports before enforcing or adding origins.
+- `Content-Security-Policy-Report-Only` (as of 2026-11-30) carries the full directive set — `default-src`, `script-src`, `style-src`, `img-src`, `font-src`, `connect-src`, `frame-src` and `upgrade-insecure-requests` in production — limited to the origins the site actually uses: self, Supabase media, Turnstile, GA4, Sentry and the Tawk.to/Crisp widgets. It stays report-only because those third-party keys are empty locally and no real origin exists to collect violations from. Enforcing needs (a) a nonce threaded through the App Router so `'unsafe-inline'` can leave `script-src`, and (b) a clean violation report from staging.
 - `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and minimal `Permissions-Policy` are set.
 - `frame-ancestors 'none'` and `X-Frame-Options: DENY` prevent framing; add an explicit same-origin preview exception only if live preview is implemented.
 - Non-production sends `X-Robots-Tag: noindex, nofollow`; admin and edit routes send `Cache-Control: no-store`. Verify these at the deployed edge.
