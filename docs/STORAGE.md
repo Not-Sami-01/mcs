@@ -90,6 +90,8 @@ Switching a new environment:
 
 **The flip (one env var, no re-upload):** make the bucket public in the Supabase dashboard, verify with an anonymous `curl` of the public URL, then set `SUPABASE_STORAGE_PUBLIC_BASE_URL=https://<ref>.supabase.co/storage/v1/object/public/vaultifier`. `src/payload.config.ts` passes a per-collection `generateFileURL` to the storage plugin only when that var is set, so every `url` and size URL is rewritten to the direct form on read. Empty value = Payload route, nothing else changes. **Public does not mean safe for customer photos** — they stay encrypted before upload.
 
+**Two traps when flipping:** (1) a bucket created through the S3 API (`CreateBucket`) or with the S3 keys is **private** — the S3 credentials in `.env.local` cannot change visibility, only the dashboard toggle or `supabase.storage.updateBucket(id, { public: true })` with the `service_role` key can, and until one of those runs the public URL returns `400 {"error":"Bucket not found"}`. (2) The value is the **public object origin** ending in `/object/public/vaultifier` — not the S3 endpoint `…/storage/v1/s3` and not the bucket without the `/object/public` segment; a wrong value rewrites every media URL and breaks all images at once.
+
 Whatever path serves the bytes: versioned keys should carry a long `Cache-Control` at upload time, and if `next/image` is ever pointed at Payload media URLs, set `images.localPatterns` narrowly (exact pathname **and** exact `search`, gotcha 23) or `remotePatterns` for the Supabase host. The Payload route sets that header through `media.upload.modifyResponseHeaders` (CP-8.2); it does not remove the two S3 round trips on a cache miss, which is why LCP still depends on a public bucket or Cloudflare.
 
 ---
