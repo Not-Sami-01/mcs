@@ -1,6 +1,7 @@
 {
   "common": {
     "skipToContent": "Skip to content",
+    "placeholder": "Photo coming soon",
     "menu": "Menu"
   },
   "nav": {

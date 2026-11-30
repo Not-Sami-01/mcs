@@ -22,6 +22,18 @@ const media = (name: string, label: string, required = false): Field => ({
 export const hero: Block = {
   slug: 'hero',
   fields: [
+    {
+      name: 'variant',
+      label: 'Layout',
+      type: 'select',
+      defaultValue: 'split',
+      options: [
+        { label: 'Split: text and image side by side', value: 'split' },
+        { label: 'Centred: text above a wide image', value: 'centered' },
+        { label: 'Banner: text over a full-width image', value: 'banner' },
+      ],
+      admin: { description: 'Try the other layouts in the draft preview before publishing.' },
+    },
     textField({ name: 'eyebrow', label: 'Eyebrow', preset: 'eyebrow' }),
     textField({ name: 'headline', label: 'Headline', preset: 'headline', required: true }),
     textareaField({ name: 'subheadline', label: 'Subheadline', preset: 'subheadline' }),

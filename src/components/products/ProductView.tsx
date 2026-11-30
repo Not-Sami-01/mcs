@@ -5,6 +5,7 @@ import { whatsappHref } from '@/lib/links';
 import { messages } from '@/messages';
 import type { Media, Product } from '@/payload-types';
 
+import { PlaceholderImage } from '../blocks/PlaceholderImage';
 import { Section, SectionHeading } from '../blocks/Section';
 import { JsonLd } from '../seo/JsonLd';
 import { ProductGallery } from './ProductGallery';
@@ -95,8 +96,13 @@ export function ProductView({ product, chrome }: { product: Product; chrome: Sit
             {images.length > 0 ? (
               <ProductGallery images={images} />
             ) : (
-              <div className="grid aspect-[4/3] place-items-center rounded-panel border border-line bg-surface-alt p-6 text-center text-sm text-ink-muted">
-                {messages.productsPage.photoPending}
+              <div className="overflow-hidden rounded-panel border border-line bg-surface-alt">
+                <PlaceholderImage
+                  label={product.title}
+                  width={800}
+                  height={600}
+                  className="aspect-[4/3] w-full object-cover"
+                />
               </div>
             )}
             <ProductVideo url={product.video?.url} title={product.video?.title} />

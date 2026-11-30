@@ -15,6 +15,7 @@ import * as migration_20261129_104352_cp72_redirects from './20261129_104352_cp7
 import * as migration_20261130_103350_branding from './20261130_103350_branding';
 import * as migration_20261130_104857_service_gallery_product_video from './20261130_104857_service_gallery_product_video';
 import * as migration_20261130_105837_catalogue_pages from './20261130_105837_catalogue_pages';
+import * as migration_20261130_111026_hero_variants from './20261130_111026_hero_variants';
 
 export const migrations = [
   {
@@ -100,6 +101,11 @@ export const migrations = [
   {
     up: migration_20261130_105837_catalogue_pages.up,
     down: migration_20261130_105837_catalogue_pages.down,
-    name: '20261130_105837_catalogue_pages'
+    name: '20261130_105837_catalogue_pages',
+  },
+  {
+    up: migration_20261130_111026_hero_variants.up,
+    down: migration_20261130_111026_hero_variants.down,
+    name: '20261130_111026_hero_variants'
   },
 ];

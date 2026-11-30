@@ -3,6 +3,7 @@ import type { SiteChrome } from '@/cms/site-chrome';
 import type { Page } from '@/payload-types';
 
 import { BlockRenderer } from './blocks';
+import type { HeroVariant } from './blocks/Hero';
 
 /**
  * Renders a CMS page's blocks. The hidden H1 keeps every page with a single
@@ -15,10 +16,13 @@ export async function PageView({
   page,
   chrome,
   edit,
+  heroVariant,
 }: {
   page: Page;
   chrome: SiteChrome;
   edit?: { pageId: number | string; updatedAt?: string | null };
+  /** Preview route: render heroes with this layout without saving. */
+  heroVariant?: HeroVariant;
 }) {
   const hasHero = (page.layout ?? []).some((block) => block.blockType === 'hero');
   const services = (page.layout ?? []).some((block) => block.blockType === 'servicesGrid')
@@ -34,6 +38,7 @@ export async function PageView({
         services={services}
         edit={edit}
         pagePath={page.path ?? ''}
+        heroVariant={heroVariant}
       />
     </div>
   );

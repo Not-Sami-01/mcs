@@ -5,6 +5,7 @@ import { priceFor } from '@/lib/pricing';
 import { messages } from '@/messages';
 import type { Product } from '@/payload-types';
 
+import { PlaceholderImage } from '../blocks/PlaceholderImage';
 import { SiteImage } from '../blocks/SiteImage';
 
 /**
@@ -36,9 +37,12 @@ export function ProductCard({ product }: { product: Product }) {
               className="h-full w-full object-cover"
             />
           ) : (
-            <div className="grid h-full place-items-center p-6 text-center text-xs text-ink-muted">
-              {messages.productsPage.photoPending}
-            </div>
+            <PlaceholderImage
+              label={product.title}
+              width={600}
+              height={600}
+              className="h-full w-full object-cover"
+            />
           )}
         </div>
 

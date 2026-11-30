@@ -15,7 +15,7 @@ const cspDirectives = [
   "form-action 'self'",
   "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://www.googletagmanager.com https://embed.tawk.to https://client.crisp.chat",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.supabase.co https://www.google-analytics.com https://www.googletagmanager.com",
+  "img-src 'self' data: blob: https://*.supabase.co https://www.google-analytics.com https://www.googletagmanager.com https://placehold.co",
   "font-src 'self' data:",
   "connect-src 'self' https://*.supabase.co https://www.google-analytics.com https://*.sentry.io https://challenges.cloudflare.com https://*.tawk.to wss://*.tawk.to https://client.crisp.chat wss://client.crisp.chat",
   'frame-src https://challenges.cloudflare.com https://*.tawk.to https://client.crisp.chat https://www.youtube-nocookie.com https://player.vimeo.com',
@@ -44,6 +44,14 @@ const nextConfig = {
         source: '/admin/:path*',
         headers: [
           { key: 'Cache-Control', value: 'no-store' },
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+        ],
+      },
+      {
+        // Layout previews show unpublished drafts: never cached or indexed.
+        source: '/preview/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'private, no-store' },
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
         ],
       },

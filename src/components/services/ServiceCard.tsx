@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { messages } from '@/messages';
 import type { Service } from '@/payload-types';
 
+import { PlaceholderImage } from '../blocks/PlaceholderImage';
 import { SiteImage } from '../blocks/SiteImage';
 
 /**
@@ -22,15 +23,22 @@ export function ServiceCard({ service }: { service: Service }) {
         href={`/services/${service.slug}`}
         className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface text-ink transition-colors hover:border-brand-primary"
       >
-        {image ? (
-          <div className="aspect-[16/10] overflow-hidden border-b border-line bg-surface-alt">
+        <div className="aspect-[16/10] overflow-hidden border-b border-line bg-surface-alt">
+          {image ? (
             <SiteImage
               image={image}
               sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 300px"
               className="h-full w-full object-cover"
             />
-          </div>
-        ) : null}
+          ) : (
+            <PlaceholderImage
+              label={service.title}
+              width={640}
+              height={400}
+              className="h-full w-full object-cover"
+            />
+          )}
+        </div>
 
         <div className="flex flex-1 flex-col p-6">
           <h3 className="content-text text-xl leading-snug text-ink">{service.title}</h3>

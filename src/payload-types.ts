@@ -340,6 +340,10 @@ export interface Page {
     | (
         | {
             /**
+             * Try the other layouts in the draft preview before publishing.
+             */
+            variant?: ('split' | 'centered' | 'banner') | null;
+            /**
              * Max 40 characters.
              */
             eyebrow?: string | null;
@@ -2272,6 +2276,7 @@ export interface PagesSelect<T extends boolean = true> {
         hero?:
           | T
           | {
+              variant?: T;
               eyebrow?: T;
               headline?: T;
               subheadline?: T;

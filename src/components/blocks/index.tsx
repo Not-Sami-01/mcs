@@ -10,7 +10,7 @@ import { Certificates } from './Certificates';
 import { ContactDetails } from './ContactDetails';
 import { Cta } from './Cta';
 import { Faq } from './Faq';
-import { Hero } from './Hero';
+import { Hero, type HeroVariant } from './Hero';
 import { HowItWorks } from './HowItWorks';
 import { InspectionForm } from './InspectionForm';
 import { OurDifference } from './OurDifference';
@@ -34,6 +34,7 @@ export function BlockRenderer({
   services = [],
   edit,
   pagePath,
+  heroVariant,
 }: {
   blocks: PageBlock[] | null | undefined;
   chrome: SiteChrome;
@@ -42,6 +43,8 @@ export function BlockRenderer({
   edit?: { pageId: number | string; updatedAt?: string | null };
   /** Page path, so the form block knows which form it is rendering. */
   pagePath?: string;
+  /** Draft preview: render every hero with this layout instead of the saved one. */
+  heroVariant?: HeroVariant;
 }) {
   const blockTypes = PAGE_BLOCKS.map((block) => ({
     value: block.slug,
@@ -55,7 +58,7 @@ export function BlockRenderer({
         if (block.hidden && !edit) return null;
 
         const key = block.id ?? `${block.blockType}-${index}`;
-        const rendered = renderBlock(block, chrome, services, key, pagePath);
+        const rendered = renderBlock(block, chrome, services, key, pagePath, heroVariant);
         const schema = edit ? getEditableSchema(block.blockType) : [];
 
         if (!edit || schema.length === 0) return rendered;
@@ -114,10 +117,11 @@ function renderBlock(
   services: Service[],
   key: string,
   pagePath?: string,
+  heroVariant?: HeroVariant,
 ) {
   switch (block.blockType) {
     case 'hero':
-      return <Hero key={key} block={block} chrome={chrome} />;
+      return <Hero key={key} block={block} chrome={chrome} variant={heroVariant} />;
     case 'trustStrip':
       return <TrustStrip key={key} block={block} />;
     case 'servicesGrid':

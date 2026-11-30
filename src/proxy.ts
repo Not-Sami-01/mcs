@@ -71,6 +71,7 @@ export const config = {
   matcher: [
     '/admin/:path*',
     '/api/users/logout',
-    '/((?!api|admin|edit|_next|media-test|favicon.ico|robots.txt|sitemap.xml|.*\\..*).*)',
+    // `preview` is excluded so a staff cookie does not rewrite it into /edit.
+    '/((?!api|admin|edit|preview|_next|media-test|favicon.ico|robots.txt|sitemap.xml|.*\\..*).*)',
   ],
 };
