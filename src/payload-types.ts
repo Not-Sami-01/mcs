@@ -120,10 +120,12 @@ export interface Config {
   globals: {
     'site-settings': SiteSetting;
     navigation: Navigation;
+    'catalogue-pages': CataloguePage;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
+    'catalogue-pages': CataloguePagesSelect<false> | CataloguePagesSelect<true>;
   };
   locale: null;
   widgets: {
@@ -3375,6 +3377,795 @@ export interface Navigation {
   createdAt?: string | null;
 }
 /**
+ * Heading, intro and extra sections for /services and /products.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "catalogue-pages".
+ */
+export interface CataloguePage {
+  id: number;
+  services: {
+    /**
+     * Max 80 characters.
+     */
+    headline: string;
+    /**
+     * Max 400 characters.
+     */
+    intro?: string | null;
+    /**
+     * Optional wide image shown under the heading.
+     */
+    heroImage?: (number | null) | Media;
+    /**
+     * Shown below the card grid.
+     */
+    layout?:
+      | (
+          | {
+              items?:
+                | {
+                    /**
+                     * Max 12 characters.
+                     */
+                    statValue: string;
+                    /**
+                     * Max 40 characters.
+                     */
+                    statLabel: string;
+                    /**
+                     * Internal note: where this number comes from. Never rendered.
+                     */
+                    proofNote: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'trustStrip';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              items?:
+                | {
+                    /**
+                     * Max 80 characters.
+                     */
+                    icon: string;
+                    /**
+                     * Max 60 characters.
+                     */
+                    cardTitle: string;
+                    /**
+                     * Max 160 characters.
+                     */
+                    cardBody: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'whyChoose';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              /**
+               * Max 400 characters.
+               */
+              shortParagraph: string;
+              points?:
+                | {
+                    /**
+                     * Max 100 characters.
+                     */
+                    point: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Internal note: what proves this. Never rendered.
+               */
+              proofNote: string;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'ourDifference';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              steps?:
+                | {
+                    /**
+                     * Max 60 characters.
+                     */
+                    cardTitle: string;
+                    /**
+                     * Max 160 characters.
+                     */
+                    cardBody: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'howItWorks';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              /**
+               * Max 400 characters.
+               */
+              shortParagraph: string;
+              highlights?:
+                | {
+                    /**
+                     * Max 100 characters.
+                     */
+                    highlight: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              link: {
+                /**
+                 * Max 24 characters.
+                 */
+                label: string;
+                kind: 'call' | 'whatsapp' | 'inspection' | 'link';
+                /**
+                 * Max 200 characters.
+                 */
+                href: string;
+              };
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'warrantyPromise';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              items?:
+                | {
+                    /**
+                     * Max 60 characters.
+                     */
+                    title: string;
+                    /**
+                     * Max 160 characters.
+                     */
+                    cardBody: string;
+                    link: {
+                      /**
+                       * Max 24 characters.
+                       */
+                      label: string;
+                      kind: 'call' | 'whatsapp' | 'inspection' | 'link';
+                      /**
+                       * Max 200 characters.
+                       */
+                      href: string;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'whoWeServe';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              pairs?:
+                | {
+                    before: number | Media;
+                    after: number | Media;
+                    /**
+                     * Max 100 characters.
+                     */
+                    caption?: string | null;
+                    /**
+                     * Max 100 characters.
+                     */
+                    area?: string | null;
+                    consentConfirmed: boolean;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'beforeAfter';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              /**
+               * Only verified reviews appear on the site. Unverified picks are skipped.
+               */
+              reviews: (number | Review)[];
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'reviews';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              items?:
+                | {
+                    image: number | Media;
+                    /**
+                     * Max 60 characters.
+                     */
+                    title: string;
+                    /**
+                     * Max 60 characters.
+                     */
+                    issuer: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'certificates';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              /**
+               * Form fields themselves are fixed (docs/CONTENT.md §6).
+               */
+              shortParagraph: string;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'inspectionForm';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              items?:
+                | {
+                    /**
+                     * Max 120 characters.
+                     */
+                    question: string;
+                    /**
+                     * Max 600 characters.
+                     */
+                    answer: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'faq';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              /**
+               * Max 160 characters.
+               */
+              cardBody: string;
+              buttons?:
+                | {
+                    /**
+                     * Max 24 characters.
+                     */
+                    label: string;
+                    kind: 'call' | 'whatsapp' | 'inspection' | 'link';
+                    /**
+                     * Max 200 characters.
+                     */
+                    href: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'cta';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              paragraphs?:
+                | {
+                    /**
+                     * Max 600 characters.
+                     */
+                    paragraph: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'textBlocks';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'contactDetails';
+            }
+        )[]
+      | null;
+  };
+  products: {
+    /**
+     * Max 80 characters.
+     */
+    headline: string;
+    /**
+     * Max 400 characters.
+     */
+    intro?: string | null;
+    /**
+     * Optional wide image shown under the heading.
+     */
+    heroImage?: (number | null) | Media;
+    /**
+     * Shown below the card grid.
+     */
+    layout?:
+      | (
+          | {
+              items?:
+                | {
+                    /**
+                     * Max 12 characters.
+                     */
+                    statValue: string;
+                    /**
+                     * Max 40 characters.
+                     */
+                    statLabel: string;
+                    /**
+                     * Internal note: where this number comes from. Never rendered.
+                     */
+                    proofNote: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'trustStrip';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              items?:
+                | {
+                    /**
+                     * Max 80 characters.
+                     */
+                    icon: string;
+                    /**
+                     * Max 60 characters.
+                     */
+                    cardTitle: string;
+                    /**
+                     * Max 160 characters.
+                     */
+                    cardBody: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'whyChoose';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              /**
+               * Max 400 characters.
+               */
+              shortParagraph: string;
+              points?:
+                | {
+                    /**
+                     * Max 100 characters.
+                     */
+                    point: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Internal note: what proves this. Never rendered.
+               */
+              proofNote: string;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'ourDifference';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              steps?:
+                | {
+                    /**
+                     * Max 60 characters.
+                     */
+                    cardTitle: string;
+                    /**
+                     * Max 160 characters.
+                     */
+                    cardBody: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'howItWorks';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              /**
+               * Max 400 characters.
+               */
+              shortParagraph: string;
+              highlights?:
+                | {
+                    /**
+                     * Max 100 characters.
+                     */
+                    highlight: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              link: {
+                /**
+                 * Max 24 characters.
+                 */
+                label: string;
+                kind: 'call' | 'whatsapp' | 'inspection' | 'link';
+                /**
+                 * Max 200 characters.
+                 */
+                href: string;
+              };
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'warrantyPromise';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              items?:
+                | {
+                    /**
+                     * Max 60 characters.
+                     */
+                    title: string;
+                    /**
+                     * Max 160 characters.
+                     */
+                    cardBody: string;
+                    link: {
+                      /**
+                       * Max 24 characters.
+                       */
+                      label: string;
+                      kind: 'call' | 'whatsapp' | 'inspection' | 'link';
+                      /**
+                       * Max 200 characters.
+                       */
+                      href: string;
+                    };
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'whoWeServe';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              pairs?:
+                | {
+                    before: number | Media;
+                    after: number | Media;
+                    /**
+                     * Max 100 characters.
+                     */
+                    caption?: string | null;
+                    /**
+                     * Max 100 characters.
+                     */
+                    area?: string | null;
+                    consentConfirmed: boolean;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'beforeAfter';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              /**
+               * Only verified reviews appear on the site. Unverified picks are skipped.
+               */
+              reviews: (number | Review)[];
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'reviews';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              items?:
+                | {
+                    image: number | Media;
+                    /**
+                     * Max 60 characters.
+                     */
+                    title: string;
+                    /**
+                     * Max 60 characters.
+                     */
+                    issuer: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'certificates';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              /**
+               * Form fields themselves are fixed (docs/CONTENT.md §6).
+               */
+              shortParagraph: string;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'inspectionForm';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              items?:
+                | {
+                    /**
+                     * Max 120 characters.
+                     */
+                    question: string;
+                    /**
+                     * Max 600 characters.
+                     */
+                    answer: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'faq';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              /**
+               * Max 160 characters.
+               */
+              cardBody: string;
+              buttons?:
+                | {
+                    /**
+                     * Max 24 characters.
+                     */
+                    label: string;
+                    kind: 'call' | 'whatsapp' | 'inspection' | 'link';
+                    /**
+                     * Max 200 characters.
+                     */
+                    href: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'cta';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              paragraphs?:
+                | {
+                    /**
+                     * Max 600 characters.
+                     */
+                    paragraph: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'textBlocks';
+            }
+          | {
+              /**
+               * Max 80 characters.
+               */
+              headline: string;
+              /**
+               * Visitors will not see this section. It stays in the draft.
+               */
+              hidden?: boolean | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'contactDetails';
+            }
+        )[]
+      | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
@@ -3479,6 +4270,461 @@ export interface NavigationSelect<T extends boolean = true> {
         label?: T;
         href?: T;
         id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "catalogue-pages_select".
+ */
+export interface CataloguePagesSelect<T extends boolean = true> {
+  services?:
+    | T
+    | {
+        headline?: T;
+        intro?: T;
+        heroImage?: T;
+        layout?:
+          | T
+          | {
+              trustStrip?:
+                | T
+                | {
+                    items?:
+                      | T
+                      | {
+                          statValue?: T;
+                          statLabel?: T;
+                          proofNote?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              whyChoose?:
+                | T
+                | {
+                    headline?: T;
+                    items?:
+                      | T
+                      | {
+                          icon?: T;
+                          cardTitle?: T;
+                          cardBody?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              ourDifference?:
+                | T
+                | {
+                    headline?: T;
+                    shortParagraph?: T;
+                    points?:
+                      | T
+                      | {
+                          point?: T;
+                          id?: T;
+                        };
+                    proofNote?: T;
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              howItWorks?:
+                | T
+                | {
+                    headline?: T;
+                    steps?:
+                      | T
+                      | {
+                          cardTitle?: T;
+                          cardBody?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              warrantyPromise?:
+                | T
+                | {
+                    headline?: T;
+                    shortParagraph?: T;
+                    highlights?:
+                      | T
+                      | {
+                          highlight?: T;
+                          id?: T;
+                        };
+                    link?:
+                      | T
+                      | {
+                          label?: T;
+                          kind?: T;
+                          href?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              whoWeServe?:
+                | T
+                | {
+                    headline?: T;
+                    items?:
+                      | T
+                      | {
+                          title?: T;
+                          cardBody?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                kind?: T;
+                                href?: T;
+                              };
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              beforeAfter?:
+                | T
+                | {
+                    headline?: T;
+                    pairs?:
+                      | T
+                      | {
+                          before?: T;
+                          after?: T;
+                          caption?: T;
+                          area?: T;
+                          consentConfirmed?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              reviews?:
+                | T
+                | {
+                    headline?: T;
+                    reviews?: T;
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              certificates?:
+                | T
+                | {
+                    headline?: T;
+                    items?:
+                      | T
+                      | {
+                          image?: T;
+                          title?: T;
+                          issuer?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              inspectionForm?:
+                | T
+                | {
+                    headline?: T;
+                    shortParagraph?: T;
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              faq?:
+                | T
+                | {
+                    headline?: T;
+                    items?:
+                      | T
+                      | {
+                          question?: T;
+                          answer?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              cta?:
+                | T
+                | {
+                    headline?: T;
+                    cardBody?: T;
+                    buttons?:
+                      | T
+                      | {
+                          label?: T;
+                          kind?: T;
+                          href?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              textBlocks?:
+                | T
+                | {
+                    headline?: T;
+                    paragraphs?:
+                      | T
+                      | {
+                          paragraph?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              contactDetails?:
+                | T
+                | {
+                    headline?: T;
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+            };
+      };
+  products?:
+    | T
+    | {
+        headline?: T;
+        intro?: T;
+        heroImage?: T;
+        layout?:
+          | T
+          | {
+              trustStrip?:
+                | T
+                | {
+                    items?:
+                      | T
+                      | {
+                          statValue?: T;
+                          statLabel?: T;
+                          proofNote?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              whyChoose?:
+                | T
+                | {
+                    headline?: T;
+                    items?:
+                      | T
+                      | {
+                          icon?: T;
+                          cardTitle?: T;
+                          cardBody?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              ourDifference?:
+                | T
+                | {
+                    headline?: T;
+                    shortParagraph?: T;
+                    points?:
+                      | T
+                      | {
+                          point?: T;
+                          id?: T;
+                        };
+                    proofNote?: T;
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              howItWorks?:
+                | T
+                | {
+                    headline?: T;
+                    steps?:
+                      | T
+                      | {
+                          cardTitle?: T;
+                          cardBody?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              warrantyPromise?:
+                | T
+                | {
+                    headline?: T;
+                    shortParagraph?: T;
+                    highlights?:
+                      | T
+                      | {
+                          highlight?: T;
+                          id?: T;
+                        };
+                    link?:
+                      | T
+                      | {
+                          label?: T;
+                          kind?: T;
+                          href?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              whoWeServe?:
+                | T
+                | {
+                    headline?: T;
+                    items?:
+                      | T
+                      | {
+                          title?: T;
+                          cardBody?: T;
+                          link?:
+                            | T
+                            | {
+                                label?: T;
+                                kind?: T;
+                                href?: T;
+                              };
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              beforeAfter?:
+                | T
+                | {
+                    headline?: T;
+                    pairs?:
+                      | T
+                      | {
+                          before?: T;
+                          after?: T;
+                          caption?: T;
+                          area?: T;
+                          consentConfirmed?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              reviews?:
+                | T
+                | {
+                    headline?: T;
+                    reviews?: T;
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              certificates?:
+                | T
+                | {
+                    headline?: T;
+                    items?:
+                      | T
+                      | {
+                          image?: T;
+                          title?: T;
+                          issuer?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              inspectionForm?:
+                | T
+                | {
+                    headline?: T;
+                    shortParagraph?: T;
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              faq?:
+                | T
+                | {
+                    headline?: T;
+                    items?:
+                      | T
+                      | {
+                          question?: T;
+                          answer?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              cta?:
+                | T
+                | {
+                    headline?: T;
+                    cardBody?: T;
+                    buttons?:
+                      | T
+                      | {
+                          label?: T;
+                          kind?: T;
+                          href?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              textBlocks?:
+                | T
+                | {
+                    headline?: T;
+                    paragraphs?:
+                      | T
+                      | {
+                          paragraph?: T;
+                          id?: T;
+                        };
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+              contactDetails?:
+                | T
+                | {
+                    headline?: T;
+                    hidden?: T;
+                    id?: T;
+                    blockName?: T;
+                  };
+            };
       };
   updatedAt?: T;
   createdAt?: T;

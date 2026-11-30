@@ -14,6 +14,7 @@ import * as migration_20261129_003253_cp63_lead_photos from './20261129_003253_c
 import * as migration_20261129_104352_cp72_redirects from './20261129_104352_cp72_redirects';
 import * as migration_20261130_103350_branding from './20261130_103350_branding';
 import * as migration_20261130_104857_service_gallery_product_video from './20261130_104857_service_gallery_product_video';
+import * as migration_20261130_105837_catalogue_pages from './20261130_105837_catalogue_pages';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261130_104857_service_gallery_product_video.up,
     down: migration_20261130_104857_service_gallery_product_video.down,
-    name: '20261130_104857_service_gallery_product_video'
+    name: '20261130_104857_service_gallery_product_video',
+  },
+  {
+    up: migration_20261130_105837_catalogue_pages.up,
+    down: migration_20261130_105837_catalogue_pages.down,
+    name: '20261130_105837_catalogue_pages'
   },
 ];

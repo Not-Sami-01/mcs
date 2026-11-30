@@ -93,3 +93,8 @@ export const revalidatePostsAfterDelete: CollectionAfterDeleteHook = async () =>
 export const revalidateChromeAfterChange: GlobalAfterChangeHook = async () => {
   await revalidateSiteChrome();
 };
+
+/** A global whose content is rendered inside pages (e.g. catalogue indexes). */
+export const revalidatePagesAfterGlobalChange: GlobalAfterChangeHook = async () => {
+  await revalidatePages();
+};

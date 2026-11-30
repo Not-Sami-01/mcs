@@ -9,6 +9,7 @@ import {
   SERVICES_TAG,
   SITE_CHROME_TAG,
 } from './cache-tags';
+import { loadCataloguePages } from './catalogue-pages';
 import {
   findPublishedArea,
   findPublishedCityBySlug,
@@ -41,6 +42,11 @@ import { loadSiteChrome } from './site-chrome';
  */
 
 export const getCachedPageByPath = unstable_cache(findPublishedPage, ['published-page'], {
+  tags: [PAGES_TAG],
+  revalidate: CACHE_SECONDS,
+});
+
+export const getCachedCataloguePages = unstable_cache(loadCataloguePages, ['catalogue-pages'], {
   tags: [PAGES_TAG],
   revalidate: CACHE_SECONDS,
 });

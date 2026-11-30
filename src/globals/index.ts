@@ -1,8 +1,9 @@
 import type { GlobalConfig } from 'payload';
 
+import { CataloguePages } from './CataloguePages';
 import { Navigation } from './Navigation';
 import { SiteSettings } from './SiteSettings';
 
-export const GLOBALS: GlobalConfig[] = [SiteSettings, Navigation];
+export const GLOBALS: GlobalConfig[] = [SiteSettings, Navigation, CataloguePages];
 
-export { Navigation, SiteSettings };
+export { CataloguePages, Navigation, SiteSettings };
