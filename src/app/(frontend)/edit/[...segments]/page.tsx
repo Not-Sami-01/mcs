@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import { notFound, redirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 
 import { getCachedSiteChrome } from '@/cms/cache';
 import { HOME_PATH } from '@/cms/pages';
@@ -61,7 +61,12 @@ export default async function EditPage({ params }: { params: Promise<RouteParams
   });
   const page = docs[0];
 
-  if (!page) notFound();
+  // The proxy rewrites every public path that carries a session cookie, but
+  // only `pages` documents have an edit route. Catalogue indexes, service and
+  // product detail pages, locations and the Pest Library are their own routes,
+  // so send staff back to the public page instead of a 404. `view=visitor`
+  // keeps the proxy from rewriting the request a second time.
+  if (!page) redirect(visitorUrl);
 
   const [navigation, settings] = await Promise.all([
     session.payload.findGlobal({
