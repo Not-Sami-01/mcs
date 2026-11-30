@@ -55,6 +55,8 @@ export const TEXT_LIMITS = {
   auditSummary: 300,
   /** Hex SHA-256/HMAC output stored as an IP hash (CP-2.3). */
   ipHash: 64,
+  /** Brand colour value, `#rrggbb` (site-settings branding). */
+  colorHex: 7,
 } as const;
 
 export type TextPreset = keyof typeof TEXT_LIMITS;

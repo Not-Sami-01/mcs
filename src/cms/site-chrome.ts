@@ -3,6 +3,17 @@ import { getPayload } from 'payload';
 import config from '@payload-config';
 import { safeHref, telHref, whatsappHref } from '@/lib/links';
 import { messages } from '@/messages';
+import type { Media } from '@/payload-types';
+
+/** CSS custom properties driven by the branding colours in site-settings. */
+const THEME_VARIABLES = {
+  primary: '--brand-primary',
+  primaryDeep: '--brand-deep',
+  accent: '--brand-accent',
+  accentInk: '--brand-accent-ink',
+  surface: '--surface',
+  ink: '--ink',
+} as const;
 
 /**
  * Site chrome (header, footer, contact actions) from the `navigation` and
@@ -45,6 +56,14 @@ export type SiteChrome = {
   timezone: string;
   /** Profile URLs, for `sameAs` in the Organization structured data. */
   socialLinks: string[];
+  /** Header logo; null keeps the built-in MCS mark and wordmark. */
+  logo: Media | null;
+  /** Optional light-on-dark logo for the footer. */
+  logoDark: Media | null;
+  /** Absolute favicon URL, or null to keep `/favicon.ico`. */
+  faviconUrl: string | null;
+  /** Brand colours as CSS custom properties; empty means the stylesheet defaults. */
+  theme: Record<string, string>;
 };
 
 type RawLink = {
@@ -113,7 +132,8 @@ export async function loadSiteChrome(): Promise<SiteChrome> {
 
   const [navigation, settings] = await Promise.all([
     payload.findGlobal({ slug: 'navigation', depth: 0 }),
-    payload.findGlobal({ slug: 'site-settings', depth: 0 }),
+    // Depth 1 so the branding uploads arrive as media documents (logo, favicon).
+    payload.findGlobal({ slug: 'site-settings', depth: 1 }),
   ]);
 
   const navItems = (navigation.headerItems ?? []).flatMap((item) => toNavLink(item) ?? []);
@@ -145,6 +165,22 @@ export async function loadSiteChrome(): Promise<SiteChrome> {
     return href ? [href] : [];
   });
 
+  const mediaDoc = (value: unknown): Media | null =>
+    typeof value === 'object' && value !== null && 'url' in value ? (value as Media) : null;
+  const absolute = (url: string | null | undefined): string | null => {
+    if (!url) return null;
+    return /^https?:\/\//i.test(url) ? url : `${siteUrl}${url.startsWith('/') ? '' : '/'}${url}`;
+  };
+
+  const colors = settings.branding?.colors;
+  const theme: Record<string, string> = {};
+  for (const [field, variable] of Object.entries(THEME_VARIABLES)) {
+    const value = (colors as Record<string, unknown> | undefined)?.[field];
+    if (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)) {
+      theme[variable] = value;
+    }
+  }
+
   return {
     companyName: settings.companyName?.trim() || 'Malaysian Care System',
     siteUrl,
@@ -166,5 +202,9 @@ export async function loadSiteChrome(): Promise<SiteChrome> {
     chatHours: settings.chat?.hours?.trim() || null,
     timezone: settings.timezone?.trim() || 'Asia/Karachi',
     socialLinks,
+    logo: mediaDoc(settings.branding?.logo),
+    logoDark: mediaDoc(settings.branding?.logoDark),
+    faviconUrl: absolute(mediaDoc(settings.branding?.favicon)?.url),
+    theme,
   };
 }

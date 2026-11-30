@@ -3144,6 +3144,52 @@ export interface SiteSetting {
    * Max 80 characters.
    */
   companyName: string;
+  /**
+   * Logo, favicon and colours used across the public site. Empty logos fall back to the built-in MCS wordmark.
+   */
+  branding?: {
+    /**
+     * Shown in the header. Transparent PNG or WebP works best.
+     */
+    logo?: (number | null) | Media;
+    /**
+     * Optional light-on-transparent version for the footer.
+     */
+    logoDark?: (number | null) | Media;
+    /**
+     * Square image, at least 512×512. Shown in browser tabs and bookmarks.
+     */
+    favicon?: (number | null) | Media;
+    /**
+     * Leave a value at its default to keep the current scheme. Pick text colours that stay readable on the surface colour.
+     */
+    colors?: {
+      /**
+       * Six-digit hex, for example #0d4a35.
+       */
+      primary?: string | null;
+      /**
+       * Six-digit hex, for example #0d4a35.
+       */
+      primaryDeep?: string | null;
+      /**
+       * Six-digit hex, for example #0d4a35.
+       */
+      accent?: string | null;
+      /**
+       * Six-digit hex, for example #0d4a35.
+       */
+      accentInk?: string | null;
+      /**
+       * Six-digit hex, for example #0d4a35.
+       */
+      surface?: string | null;
+      /**
+       * Six-digit hex, for example #0d4a35.
+       */
+      ink?: string | null;
+    };
+  };
   phones?:
     | {
         /**
@@ -3300,6 +3346,23 @@ export interface Navigation {
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   companyName?: T;
+  branding?:
+    | T
+    | {
+        logo?: T;
+        logoDark?: T;
+        favicon?: T;
+        colors?:
+          | T
+          | {
+              primary?: T;
+              primaryDeep?: T;
+              accent?: T;
+              accentInk?: T;
+              surface?: T;
+              ink?: T;
+            };
+      };
   phones?:
     | T
     | {

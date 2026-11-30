@@ -28,6 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: chrome.companyName,
     description: 'Pest control services in Lahore, Pakistan.',
     robots: getRobotsDirectives(),
+    ...(chrome.faviconUrl ? { icons: { icon: chrome.faviconUrl, apple: chrome.faviconUrl } } : {}),
     ...(verification ? { verification } : {}),
     openGraph: {
       type: 'website',
@@ -44,10 +45,18 @@ export default async function FrontendLayout({ children }: { children: React.Rea
 
   return (
     <html lang="en" dir="ltr">
-      <body className="bg-surface font-sans text-ink antialiased">
+      <body
+        className="bg-surface font-sans text-ink antialiased"
+        style={chrome.theme as React.CSSProperties}
+      >
         <JsonLd data={organizationJsonLd(chrome)} />
         <SkipLink />
-        <Header items={chrome.navItems} phone={chrome.phone} />
+        <Header
+          items={chrome.navItems}
+          phone={chrome.phone}
+          logo={chrome.logo}
+          companyName={chrome.companyName}
+        />
 
         <main id="main-content" tabIndex={-1}>
           {children}

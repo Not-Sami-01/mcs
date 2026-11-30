@@ -35,6 +35,10 @@ const chrome = {
   chatHours: null,
   socialLinks: [],
   timezone: 'Asia/Karachi',
+  logo: null,
+  logoDark: null,
+  faviconUrl: null,
+  theme: {},
 } satisfies SiteChrome;
 
 const blocks = [

@@ -10,6 +10,32 @@ import {
 import { emailField, rows, textField, textareaField } from '../cms/fields';
 import { revalidateChromeAfterChange } from '../cms/revalidate-hooks';
 
+/** Defaults mirror the design tokens in `globals.css` (docs/DESIGNS.md §2). */
+const COLOR_DEFAULTS = {
+  primary: '#0d4a35',
+  primaryDeep: '#0a2a1f',
+  accent: '#cde36f',
+  accentInk: '#1b2f18',
+  surface: '#fbfaf4',
+  ink: '#16211b',
+} as const;
+
+function colorField(name: keyof typeof COLOR_DEFAULTS, label: string) {
+  return textField({
+    name,
+    label,
+    preset: 'colorHex',
+    defaultValue: COLOR_DEFAULTS[name],
+    admin: { description: 'Six-digit hex, for example #0d4a35.' },
+    validate: (value: string | string[] | null | undefined) =>
+      value === null || value === undefined || value === ''
+        ? true
+        : typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)
+          ? true
+          : 'Use a six-digit hex colour such as #0d4a35.',
+  });
+}
+
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Site Settings',
@@ -26,6 +52,57 @@ export const SiteSettings: GlobalConfig = {
       defaultValue: 'Malaysian Care System (MCS)',
       access: { update: ({ req }) => canEditContactSettings(req.user) },
     }),
+    {
+      name: 'branding',
+      label: 'Branding',
+      type: 'group',
+      admin: {
+        description:
+          'Logo, favicon and colours used across the public site. Empty logos fall back to the built-in MCS wordmark.',
+      },
+      fields: [
+        {
+          name: 'logo',
+          label: 'Logo (light backgrounds)',
+          type: 'upload',
+          relationTo: 'media',
+          admin: { description: 'Shown in the header. Transparent PNG or WebP works best.' },
+        },
+        {
+          name: 'logoDark',
+          label: 'Logo (dark backgrounds)',
+          type: 'upload',
+          relationTo: 'media',
+          admin: { description: 'Optional light-on-transparent version for the footer.' },
+        },
+        {
+          name: 'favicon',
+          label: 'Favicon',
+          type: 'upload',
+          relationTo: 'media',
+          admin: {
+            description: 'Square image, at least 512×512. Shown in browser tabs and bookmarks.',
+          },
+        },
+        {
+          name: 'colors',
+          label: 'Colours',
+          type: 'group',
+          admin: {
+            description:
+              'Leave a value at its default to keep the current scheme. Pick text colours that stay readable on the surface colour.',
+          },
+          fields: [
+            colorField('primary', 'Primary'),
+            colorField('primaryDeep', 'Primary (deep)'),
+            colorField('accent', 'Accent'),
+            colorField('accentInk', 'Text on accent'),
+            colorField('surface', 'Page surface'),
+            colorField('ink', 'Body text'),
+          ],
+        },
+      ],
+    },
     {
       name: 'phones',
       label: 'Phone numbers',

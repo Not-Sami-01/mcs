@@ -3,6 +3,9 @@ import Link from 'next/link';
 
 import type { NavLink } from '@/cms/site-chrome';
 import { messages } from '@/messages';
+import type { Media } from '@/payload-types';
+
+import { SiteImage } from '../blocks/SiteImage';
 
 import { PhoneIcon } from './icons';
 import { MobileMenu } from './MobileMenu';
@@ -17,33 +20,48 @@ const outlineAction =
 export function Header({
   items,
   phone,
+  logo,
+  companyName,
 }: {
   items: NavLink[];
   phone: { href: string; display: string } | null;
+  logo: Media | null;
+  companyName: string;
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-surface/85 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-7xl items-center gap-4 px-5 py-3 md:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="grid h-10 w-10 place-items-center rounded-input bg-brand-deep text-brand-accent"
-          >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor">
-              <path
-                d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1v-8.5Z"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-          <span className="leading-tight">
-            <span className="block text-base font-medium whitespace-nowrap text-ink">MCS</span>
-            <span className="hidden text-xs whitespace-nowrap text-ink-muted sm:block">
-              Malaysian Care System
-            </span>
-          </span>
-          <span className="sr-only"> — home</span>
+          {logo ? (
+            <SiteImage
+              image={logo}
+              sizes="(max-width: 639px) 120px, 180px"
+              priority
+              className="h-10 w-auto object-contain"
+            />
+          ) : (
+            <>
+              <span
+                aria-hidden="true"
+                className="grid h-10 w-10 place-items-center rounded-input bg-brand-deep text-brand-accent"
+              >
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor">
+                  <path
+                    d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1v-8.5Z"
+                    strokeWidth="1.7"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <span className="leading-tight">
+                <span className="block text-base font-medium whitespace-nowrap text-ink">MCS</span>
+                <span className="hidden text-xs whitespace-nowrap text-ink-muted sm:block">
+                  {companyName}
+                </span>
+              </span>
+            </>
+          )}
+          <span className="sr-only"> — {companyName} home</span>
         </Link>
 
         <nav aria-label={messages.a11y.primaryNav} className="mx-auto hidden xl:block">

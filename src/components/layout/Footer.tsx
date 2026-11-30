@@ -1,6 +1,7 @@
 import type { SiteChrome } from '@/cms/site-chrome';
 import { messages } from '@/messages';
 
+import { SiteImage } from '../blocks/SiteImage';
 import { NavAnchor } from './NavAnchor';
 
 export function Footer({ chrome }: { chrome: SiteChrome }) {
@@ -12,19 +13,29 @@ export function Footer({ chrome }: { chrome: SiteChrome }) {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_2fr]">
           <div>
             <div className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="grid h-10 w-10 place-items-center rounded-input bg-brand-accent text-brand-accent-ink"
-              >
-                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor">
-                  <path
-                    d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1v-8.5Z"
-                    strokeWidth="1.7"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-              <p className="text-base font-medium">{chrome.companyName}</p>
+              {chrome.logoDark ? (
+                <SiteImage
+                  image={chrome.logoDark}
+                  sizes="160px"
+                  className="h-10 w-auto object-contain"
+                />
+              ) : (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="grid h-10 w-10 place-items-center rounded-input bg-brand-accent text-brand-accent-ink"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor">
+                      <path
+                        d="M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-5.5h-5V21H5a1 1 0 0 1-1-1v-8.5Z"
+                        strokeWidth="1.7"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <p className="text-base font-medium">{chrome.companyName}</p>
+                </>
+              )}
             </div>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-brand-primary-contrast/70">
               {messages.footer.description}
