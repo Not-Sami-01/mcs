@@ -307,7 +307,7 @@
 
 ### CP-8.3 — Security pass
 
-- [~] Walk `docs/SECURITY.md` launch gates; dependency audit; vulnerability scan; fix every high and medium finding (2026-11-30; `pnpm audit` reports **no known vulnerabilities** for production and all dependencies; git history contains only `.env.example` (names, no values) and no private keys; a grep review found every non-test `overrideAccess: true` confined to server hooks/routes whose callers already enforce session/role/secret, with comments on the write-only collections. **Open:** no independent vulnerability scanner is installed and `osv-scanner` is not an npm package, so a separate lockfile/image scan was not run; CSP is still `Content-Security-Policy-Report-Only`; the deploy-dependent gates (HTTPS scanner, Cloudflare WAF/bot rules, monitoring, account 2FA) remain)
+- [~] Walk `docs/SECURITY.md` launch gates; dependency audit; vulnerability scan; fix every high and medium finding (2026-11-30; `pnpm audit` reports **no known vulnerabilities** for production and all dependencies; git history contains only `.env.example` (names, no values) and no private keys; a grep review found every non-test `overrideAccess: true` confined to server hooks/routes whose callers already enforce session/role/secret, with comments on the write-only collections. **Independent scan done:** `osv-scanner` v2.7.1 (GitHub release binary — it is not an npm package) scanned `pnpm-lock.yaml`: **931 packages, no issues found**; there is no container image to scan; **Open:** CSP is still `Content-Security-Policy-Report-Only`; the deploy-dependent gates (HTTPS scanner, Cloudflare WAF/bot rules, monitoring, account 2FA) remain)
 - **Commit:** `checkpoint(CP-8.3): security hardening and scan fixes`
 
 ### CP-8.4 — Backups and monitoring
