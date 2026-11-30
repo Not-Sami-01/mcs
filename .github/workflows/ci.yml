@@ -60,3 +60,20 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+
+  # Independent dependency scan (docs/SECURITY.md gate 9, CP-8.3). `pnpm audit`
+  # uses the npm advisory feed; OSV covers the same lockfile against OSV.dev and
+  # fails the build on any high/medium finding. Pinned binary, no extra action
+  # permissions and no SARIF upload, so it works on a private repo.
+  security:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan lockfile for known vulnerabilities
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/osv-scanner" \
+            https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+          "$RUNNER_TEMP/osv-scanner" scan source --lockfile=pnpm-lock.yaml

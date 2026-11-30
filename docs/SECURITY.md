@@ -140,7 +140,7 @@ Set in `next.config` and verify at the edge:
 - No user-controlled `From`, `To` or headers (header injection).
 
 ### C11. Dependencies and supply chain
-- Frozen lockfile in CI. `pnpm audit` (or equivalent) in CI and before launch.
+- Frozen lockfile in CI (`pnpm install --frozen-lockfile`), plus the `security` job in `.github/workflows/ci.yml`, which runs `osv-scanner` v2.7.1 against `pnpm-lock.yaml` and fails the build on any finding. Run `pnpm audit` locally before launch as well; the two use different advisory feeds.
 - Review dependencies with install scripts; allow only those that need them (for example sharp).
 - Pin exact versions of security-sensitive packages. Update monthly (`docs/OPERATIONS.md`).
 - Be cautious of newly published package versions.
