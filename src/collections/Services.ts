@@ -5,6 +5,7 @@ import { auditDelete, auditPublishFor } from '../audit/hooks';
 import { autoRedirectAfterChange } from '../cms/auto-redirects';
 import { SERVICE_BLOCKS } from '../blocks/allowed';
 import { rows, seoGroup, slugField, textField, textareaField } from '../cms/fields';
+import { IMAGE_SIZE_HINTS } from '../cms/image-guidance';
 import { COUNT_LIMITS } from '../cms/limits';
 import {
   revalidateServicesAfterChange,
@@ -67,6 +68,7 @@ export const Services: CollectionConfig = {
       label: 'Hero image',
       type: 'upload',
       relationTo: 'media',
+      admin: { description: IMAGE_SIZE_HINTS.serviceHero },
     },
     {
       name: 'gallery',
@@ -82,6 +84,7 @@ export const Services: CollectionConfig = {
           type: 'upload',
           relationTo: 'media',
           required: true,
+          admin: { description: IMAGE_SIZE_HINTS.serviceGallery },
         },
       ],
     },

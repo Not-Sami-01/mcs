@@ -380,6 +380,9 @@ export interface Page {
                   id?: string | null;
                 }[]
               | null;
+            /**
+             * Recommended 1600×900 px landscape — 16:9, keep the subject away from the edges.
+             */
             image?: (number | null) | Media;
             /**
              * Visitors will not see this section. It stays in the draft.
@@ -604,7 +607,13 @@ export interface Page {
             headline: string;
             pairs?:
               | {
+                  /**
+                   * Recommended 1200×900 px landscape — use the same framing for both photos.
+                   */
                   before: number | Media;
+                  /**
+                   * Recommended 1200×900 px landscape — use the same framing for both photos.
+                   */
                   after: number | Media;
                   /**
                    * Max 100 characters.
@@ -650,6 +659,9 @@ export interface Page {
             headline: string;
             items?:
               | {
+                  /**
+                   * Recommended 800×600 px landscape — straight-on photo, text readable.
+                   */
                   image: number | Media;
                   /**
                    * Max 60 characters.
@@ -824,12 +836,18 @@ export interface Service {
    * One or two lines for cards and the service hero.
    */
   shortDescription: string;
+  /**
+   * Recommended 1600×900 px landscape — 16:9, shows the work or the pest.
+   */
   heroImage?: (number | null) | Media;
   /**
    * Optional photos of completed work for this service.
    */
   gallery?:
     | {
+        /**
+         * Recommended 1200×900 px landscape — 4:3, add alt text for each photo.
+         */
         image: number | Media;
         id?: string | null;
       }[]
@@ -1083,7 +1101,13 @@ export interface Service {
             headline: string;
             pairs?:
               | {
+                  /**
+                   * Recommended 1200×900 px landscape — use the same framing for both photos.
+                   */
                   before: number | Media;
+                  /**
+                   * Recommended 1200×900 px landscape — use the same framing for both photos.
+                   */
                   after: number | Media;
                   /**
                    * Max 100 characters.
@@ -1129,6 +1153,9 @@ export interface Service {
             headline: string;
             items?:
               | {
+                  /**
+                   * Recommended 800×600 px landscape — straight-on photo, text readable.
+                   */
                   image: number | Media;
                   /**
                    * Max 60 characters.
@@ -1403,6 +1430,9 @@ export interface Product {
    */
   images?:
     | {
+        /**
+         * Recommended 1200×1200 px square — square, product centred on a plain background.
+         */
         image: number | Media;
         id?: string | null;
       }[]
@@ -1569,6 +1599,9 @@ export interface Post {
    * One or two lines for the Pest Library cards and search results.
    */
   excerpt: string;
+  /**
+   * Recommended 1200×630 px landscape — also used as the social sharing image.
+   */
   coverImage?: (number | null) | Media;
   /**
    * Optional. Used for grouping in the admin panel.
@@ -3190,19 +3223,23 @@ export interface SiteSetting {
    */
   branding?: {
     /**
-     * Shown in the header. Transparent PNG or WebP works best.
+     * Shown in the header. Recommended at least 400×120 px, transparent PNG or WebP.
      */
     logo?: (number | null) | Media;
     /**
-     * Optional light-on-transparent version for the footer.
+     * Optional light-on-transparent version for the footer. Recommended at least 400×120 px, transparent PNG or WebP.
      */
     logoDark?: (number | null) | Media;
     /**
-     * Square image, at least 512×512. Shown in browser tabs and bookmarks.
+     * Recommended 512×512 px square. Shown in browser tabs and bookmarks.
      */
     favicon?: (number | null) | Media;
     /**
-     * Leave a value at its default to keep the current scheme. Pick text colours that stay readable on the surface colour.
+     * Pick a ready-made theme, or choose Custom colours to set each colour yourself. The public site updates after you save.
+     */
+    preset?: ('mcs-green' | 'ocean' | 'terracotta' | 'slate' | 'plum' | 'custom') | null;
+    /**
+     * Used when Theme is set to Custom colours. Leave a value at its default to keep the current scheme, and keep text readable on the surface colour.
      */
     colors?: {
       /**
@@ -3399,7 +3436,7 @@ export interface CataloguePage {
      */
     intro?: string | null;
     /**
-     * Optional wide image shown under the heading.
+     * Optional wide image shown under the heading. Recommended 1600×600 px landscape — wide banner under the heading.
      */
     heroImage?: (number | null) | Media;
     /**
@@ -3600,7 +3637,13 @@ export interface CataloguePage {
               headline: string;
               pairs?:
                 | {
+                    /**
+                     * Recommended 1200×900 px landscape — use the same framing for both photos.
+                     */
                     before: number | Media;
+                    /**
+                     * Recommended 1200×900 px landscape — use the same framing for both photos.
+                     */
                     after: number | Media;
                     /**
                      * Max 100 characters.
@@ -3646,6 +3689,9 @@ export interface CataloguePage {
               headline: string;
               items?:
                 | {
+                    /**
+                     * Recommended 800×600 px landscape — straight-on photo, text readable.
+                     */
                     image: number | Media;
                     /**
                      * Max 60 characters.
@@ -3788,7 +3834,7 @@ export interface CataloguePage {
      */
     intro?: string | null;
     /**
-     * Optional wide image shown under the heading.
+     * Optional wide image shown under the heading. Recommended 1600×600 px landscape — wide banner under the heading.
      */
     heroImage?: (number | null) | Media;
     /**
@@ -3989,7 +4035,13 @@ export interface CataloguePage {
               headline: string;
               pairs?:
                 | {
+                    /**
+                     * Recommended 1200×900 px landscape — use the same framing for both photos.
+                     */
                     before: number | Media;
+                    /**
+                     * Recommended 1200×900 px landscape — use the same framing for both photos.
+                     */
                     after: number | Media;
                     /**
                      * Max 100 characters.
@@ -4035,6 +4087,9 @@ export interface CataloguePage {
               headline: string;
               items?:
                 | {
+                    /**
+                     * Recommended 800×600 px landscape — straight-on photo, text readable.
+                     */
                     image: number | Media;
                     /**
                      * Max 60 characters.
@@ -4182,6 +4237,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         logo?: T;
         logoDark?: T;
         favicon?: T;
+        preset?: T;
         colors?:
           | T
           | {

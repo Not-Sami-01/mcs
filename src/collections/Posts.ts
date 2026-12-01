@@ -4,6 +4,7 @@ import { readPublished, writeContent } from '../access/roles';
 import { auditDelete, auditPublishFor } from '../audit/hooks';
 import { autoRedirectAfterChange } from '../cms/auto-redirects';
 import { seoGroup, slugField, textField, textareaField } from '../cms/fields';
+import { IMAGE_SIZE_HINTS } from '../cms/image-guidance';
 import { TEXT_LIMITS } from '../cms/limits';
 import { revalidatePostsAfterChange, revalidatePostsAfterDelete } from '../cms/revalidate-hooks';
 import { uniqueSeoHook } from '../cms/seo-unique';
@@ -68,6 +69,7 @@ export const Posts: CollectionConfig = {
       label: 'Cover image',
       type: 'upload',
       relationTo: 'media',
+      admin: { description: IMAGE_SIZE_HINTS.postCover },
     },
     {
       name: 'category',

@@ -3,6 +3,7 @@ import type { GlobalConfig } from 'payload';
 import { readPublic, writeContent } from '../access/roles';
 import { BLOCKS } from '../blocks';
 import { textField, textareaField } from '../cms/fields';
+import { IMAGE_SIZE_HINTS } from '../cms/image-guidance';
 import { COUNT_LIMITS } from '../cms/limits';
 import { revalidatePagesAfterGlobalChange } from '../cms/revalidate-hooks';
 
@@ -34,7 +35,9 @@ const indexFields = (defaultHeadline: string) => [
     label: 'Header image',
     type: 'upload' as const,
     relationTo: 'media' as const,
-    admin: { description: 'Optional wide image shown under the heading.' },
+    admin: {
+      description: `Optional wide image shown under the heading. ${IMAGE_SIZE_HINTS.catalogueHeader}`,
+    },
   },
   {
     name: 'layout',

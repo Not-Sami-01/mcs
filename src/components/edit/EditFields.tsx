@@ -6,6 +6,7 @@ import { listMediaAction, type MediaOption } from '@/app/(edit)/actions/media';
 import type { EditArray, EditGroup, EditNode, EditScalar } from '@/edit/registry';
 import { messages } from '@/messages';
 
+import { LayoutPreviewCards, previewsFor } from './OptionPreviews';
 import { getAtPath } from './paths';
 
 type Change = (path: string, value: unknown) => void;
@@ -55,6 +56,25 @@ function ScalarControl({
   const countId = `${id}-count`;
   const describedBy =
     node.type === 'text' || node.type === 'textarea' ? `${helpId} ${countId}` : helpId;
+  const previews = node.type === 'select' ? previewsFor(node.name) : undefined;
+
+  if (node.type === 'select' && previews) {
+    return (
+      <div>
+        <LayoutPreviewCards
+          id={id}
+          label={node.label}
+          required={node.required}
+          options={node.options ?? []}
+          previews={previews}
+          value={typeof value === 'string' ? value : ''}
+          describedBy={helpId}
+          onChange={(next) => onChange(path, next)}
+        />
+        {error ? <p className="mt-1 text-xs text-red-700">{error}</p> : null}
+      </div>
+    );
+  }
 
   if (node.type === 'boolean') {
     return (
@@ -309,7 +329,11 @@ function ImageControl({
         </p>
       </div>
 
-      <Help id={helpId} error={error ?? uploadError ?? undefined} help={messages.edit.imageHelp} />
+      <Help
+        id={helpId}
+        error={error ?? uploadError ?? undefined}
+        help={node.help ?? messages.edit.imageHelp}
+      />
     </div>
   );
 }

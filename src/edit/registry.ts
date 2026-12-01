@@ -17,6 +17,8 @@ export type EditScalar = {
   name: string;
   label: string;
   required?: boolean;
+  /** Admin help text, for example the recommended image size. */
+  help?: string;
   maxLength?: number;
   min?: number;
   max?: number;
@@ -59,10 +61,12 @@ function toEditNode(field: Field): EditNode | null {
   // Payload-internal block fields and must never appear in the content box.
   if (field.name === 'hidden' || field.name === 'id' || field.name === 'blockName') return null;
 
+  const description = (field as { admin?: { description?: unknown } }).admin?.description;
   const base = {
     name: field.name,
     label: fieldLabel(field, field.name),
     required: Boolean((field as { required?: boolean }).required),
+    help: typeof description === 'string' ? description : undefined,
   };
 
   switch (field.type) {

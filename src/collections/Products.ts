@@ -5,6 +5,7 @@ import { readPublished, writeProducts } from '../access/roles';
 import { auditDelete, auditPublishFor } from '../audit/hooks';
 import { autoRedirectAfterChange } from '../cms/auto-redirects';
 import { rows, seoGroup, slugField, textField, textareaField } from '../cms/fields';
+import { IMAGE_SIZE_HINTS } from '../cms/image-guidance';
 import { COUNT_LIMITS } from '../cms/limits';
 import { recordPriceChanges } from '../cms/price-history';
 import {
@@ -84,6 +85,7 @@ export const Products: CollectionConfig = {
           type: 'upload',
           relationTo: 'media',
           required: true,
+          admin: { description: IMAGE_SIZE_HINTS.productImage },
         },
       ],
     },

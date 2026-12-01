@@ -8,7 +8,9 @@ import {
   writeSiteSettings,
 } from '../access/roles';
 import { emailField, rows, textField, textareaField } from '../cms/fields';
+import { IMAGE_SIZE_HINTS } from '../cms/image-guidance';
 import { revalidateChromeAfterChange } from '../cms/revalidate-hooks';
+import { CUSTOM_THEME, THEME_PRESETS } from '../cms/theme-presets';
 
 /** Defaults mirror the design tokens in `globals.css` (docs/DESIGNS.md §2). */
 const COLOR_DEFAULTS = {
@@ -66,14 +68,16 @@ export const SiteSettings: GlobalConfig = {
           label: 'Logo (light backgrounds)',
           type: 'upload',
           relationTo: 'media',
-          admin: { description: 'Shown in the header. Transparent PNG or WebP works best.' },
+          admin: { description: `Shown in the header. ${IMAGE_SIZE_HINTS.logo}` },
         },
         {
           name: 'logoDark',
           label: 'Logo (dark backgrounds)',
           type: 'upload',
           relationTo: 'media',
-          admin: { description: 'Optional light-on-transparent version for the footer.' },
+          admin: {
+            description: `Optional light-on-transparent version for the footer. ${IMAGE_SIZE_HINTS.logo}`,
+          },
         },
         {
           name: 'favicon',
@@ -81,16 +85,35 @@ export const SiteSettings: GlobalConfig = {
           type: 'upload',
           relationTo: 'media',
           admin: {
-            description: 'Square image, at least 512×512. Shown in browser tabs and bookmarks.',
+            description: IMAGE_SIZE_HINTS.favicon,
+          },
+        },
+        {
+          name: 'preset',
+          label: 'Theme',
+          type: 'select',
+          defaultValue: CUSTOM_THEME,
+          options: [
+            ...Object.entries(THEME_PRESETS).map(([value, preset]) => ({
+              label: preset.label,
+              value,
+            })),
+            { label: 'Custom colours — set your own below', value: CUSTOM_THEME },
+          ],
+          admin: {
+            description:
+              'Pick a ready-made theme, or choose Custom colours to set each colour yourself. The public site updates after you save.',
           },
         },
         {
           name: 'colors',
-          label: 'Colours',
+          label: 'Custom colours',
           type: 'group',
           admin: {
+            condition: (_data, siblingData) =>
+              (siblingData as { preset?: string } | undefined)?.preset === CUSTOM_THEME,
             description:
-              'Leave a value at its default to keep the current scheme. Pick text colours that stay readable on the surface colour.',
+              'Used when Theme is set to Custom colours. Leave a value at its default to keep the current scheme, and keep text readable on the surface colour.',
           },
           fields: [
             colorField('primary', 'Primary'),

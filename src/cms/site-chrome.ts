@@ -4,6 +4,7 @@ import config from '@payload-config';
 import { safeHref, telHref, whatsappHref } from '@/lib/links';
 import { messages } from '@/messages';
 import type { Media } from '@/payload-types';
+import { isThemePreset, THEME_PRESETS } from './theme-presets';
 
 /** CSS custom properties driven by the branding colours in site-settings. */
 const THEME_VARIABLES = {
@@ -172,12 +173,18 @@ export async function loadSiteChrome(): Promise<SiteChrome> {
     return /^https?:\/\//i.test(url) ? url : `${siteUrl}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
-  const colors = settings.branding?.colors;
-  const theme: Record<string, string> = {};
-  for (const [field, variable] of Object.entries(THEME_VARIABLES)) {
-    const value = (colors as Record<string, unknown> | undefined)?.[field];
-    if (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)) {
-      theme[variable] = value;
+  const preset = settings.branding?.preset;
+  const theme: Record<string, string> = {
+    ...(isThemePreset(preset) ? THEME_PRESETS[preset].variables : {}),
+  };
+  if (!isThemePreset(preset)) {
+    // Custom colours (or a setting saved before themes existed).
+    const colors = settings.branding?.colors;
+    for (const [field, variable] of Object.entries(THEME_VARIABLES)) {
+      const value = (colors as Record<string, unknown> | undefined)?.[field];
+      if (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)) {
+        theme[variable] = value;
+      }
     }
   }
 

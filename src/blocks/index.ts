@@ -1,6 +1,7 @@
 import type { Block, Field } from 'payload';
 
 import { actionFields, rows, seoGroup, textField, textareaField } from '../cms/fields';
+import { IMAGE_SIZE_HINTS } from '../cms/image-guidance';
 
 /**
  * First set of blocks (docs/CONTENT.md §6). Blocks that need relations to
@@ -11,12 +12,13 @@ import { actionFields, rows, seoGroup, textField, textareaField } from '../cms/f
  * preset; `src/cms/config.test.ts` walks these and fails on drift.
  */
 
-const media = (name: string, label: string, required = false): Field => ({
+const media = (name: string, label: string, required = false, hint?: string): Field => ({
   name,
   label,
   type: 'upload',
   relationTo: 'media',
   required,
+  admin: hint ? { description: hint } : undefined,
 });
 
 export const hero: Block = {
@@ -51,7 +53,7 @@ export const hero: Block = {
       ...rows('heroSecondaryButtons'),
       fields: actionFields(),
     },
-    media('image', 'Background image'),
+    media('image', 'Background image', false, IMAGE_SIZE_HINTS.hero),
   ],
 };
 
@@ -245,8 +247,8 @@ export const beforeAfter: Block = {
       type: 'array',
       ...rows('beforeAfterPairs'),
       fields: [
-        media('before', 'Before image', true),
-        media('after', 'After image', true),
+        media('before', 'Before image', true, IMAGE_SIZE_HINTS.beforeAfter),
+        media('after', 'After image', true, IMAGE_SIZE_HINTS.beforeAfter),
         textField({ name: 'caption', label: 'Caption', preset: 'caption' }),
         textField({ name: 'area', label: 'Area', preset: 'listItem' }),
         // Publish gate (docs/INLINE-EDITING.md §9, Q15): consent is mandatory.
@@ -296,7 +298,7 @@ export const certificates: Block = {
       type: 'array',
       ...rows('certificates'),
       fields: [
-        media('image', 'Image', true),
+        media('image', 'Image', true, IMAGE_SIZE_HINTS.certificate),
         textField({ name: 'title', label: 'Title', preset: 'cardTitle', required: true }),
         textField({ name: 'issuer', label: 'Issuer', preset: 'cardTitle', required: true }),
       ],
