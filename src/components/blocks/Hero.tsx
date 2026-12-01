@@ -31,7 +31,7 @@ export function Hero({
   const actions = (
     <div className={`mt-8 flex flex-wrap gap-3 ${layout === 'centered' ? 'justify-center' : ''}`}>
       <BlockAction action={resolveAction(block.primaryAction, chrome)} variant="primary" />
-      {(block.secondaryActions ?? []).map((action, index) => (
+      {(block.secondaryActions ?? []).slice(0, 1).map((action, index) => (
         <BlockAction
           key={action.id ?? `secondary-${index}`}
           action={resolveAction(action, chrome)}
@@ -90,7 +90,7 @@ export function Hero({
           <div className="max-w-3xl">{copy}</div>
           <div className="flex flex-wrap items-center gap-3">
             <BlockAction action={resolveAction(block.primaryAction, chrome)} variant="on-brand" />
-            {(block.secondaryActions ?? []).map((action, index) => (
+            {(block.secondaryActions ?? []).slice(0, 1).map((action, index) => (
               <BlockAction
                 key={action.id ?? `secondary-${index}`}
                 action={resolveAction(action, chrome)}

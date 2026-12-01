@@ -81,7 +81,6 @@ export function ServiceView({ service, chrome }: { service: Service; chrome: Sit
             <div className="mt-6 flex flex-wrap gap-3">
               <BlockAction action={inspection} variant="primary" />
               <BlockAction action={call} variant="outline" />
-              <BlockAction action={whatsapp} variant="whatsapp" />
             </div>
           </div>
 
