@@ -2,6 +2,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres';
 import { lexicalEditor } from '@payloadcms/richtext-lexical';
 import { s3Storage } from '@payloadcms/storage-s3';
 import { totpPlugin } from '@purposeinplay/payload-totp';
+import { networkInterfaces } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildConfig } from 'payload';
@@ -44,24 +45,43 @@ const storageSecretAccessKey = requireEnv('SUPABASE_STORAGE_SECRET_ACCESS_KEY');
 const storagePublicBaseUrl = process.env.SUPABASE_STORAGE_PUBLIC_BASE_URL?.trim() ?? '';
 
 // CSRF/CORS allowlist (docs/SECURITY.md C3): our own origin only, never `*`.
-// Local development also accepts the default Next.js origin so `pnpm dev` keeps
-// working when NEXT_PUBLIC_SITE_URL points at staging.
+// A browser sends `Origin` on every write, and Payload's cookie strategy drops
+// requests whose origin is not on this list. The request then reaches access
+// control as anonymous, so reads (GET, no Origin) keep working while every
+// create, update and delete fails with "You are not allowed to perform this
+// action." — which reads like a role bug. Any origin the panel can be opened at
+// therefore has to be listed, including LAN addresses in development.
 const siteURL = (process.env.NEXT_PUBLIC_SITE_URL?.trim() || 'http://localhost:3000').replace(
   /\/+$/,
   '',
 );
-// Non-production also accepts both loopback spellings: opening the panel at
-// 127.0.0.1 while only localhost is allowlisted makes every write fail with
-// "You are not allowed to perform this action." (Payload's CSRF check), which
-// looks like a role bug. Production keeps the configured origin only.
-const allowedOrigins = Array.from(
-  new Set([
-    siteURL,
-    ...(getSiteEnvironment() === 'production'
-      ? []
-      : ['http://localhost:3000', 'http://127.0.0.1:3000']),
-  ]),
-);
+
+/** Origins a staff browser may be using beyond the configured site URL. */
+function extraOrigins(): string[] {
+  const fromEnv = (process.env.EXTRA_ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  if (getSiteEnvironment() === 'production') return fromEnv;
+
+  // Development: loopback and this machine's LAN addresses, on the port Next is
+  // actually serving (`pnpm dev --port 3001`, or opening the printed network URL).
+  const port = process.env.PORT?.trim() || '3000';
+  const hosts = new Set(['localhost', '127.0.0.1']);
+  for (const addresses of Object.values(networkInterfaces())) {
+    for (const address of addresses ?? []) {
+      if (address.family === 'IPv4' && !address.internal) hosts.add(address.address);
+    }
+  }
+
+  return [
+    ...fromEnv,
+    ...[...hosts].flatMap((host) => [`http://${host}:${port}`, `http://${host}:3000`]),
+  ];
+}
+
+const allowedOrigins = Array.from(new Set([siteURL, ...extraOrigins()]));
 
 export default buildConfig({
   serverURL: siteURL,
