@@ -12,14 +12,14 @@ import { IMAGE_SIZE_HINTS } from '../cms/image-guidance';
 import { revalidateChromeAfterChange } from '../cms/revalidate-hooks';
 import { CUSTOM_THEME, THEME_PRESETS } from '../cms/theme-presets';
 
-/** Defaults mirror the design tokens in `globals.css` (docs/DESIGNS.md §2). */
+/** Defaults mirror the Terracotta tokens in `globals.css` (docs/DESIGNS.md §2). */
 const COLOR_DEFAULTS = {
-  primary: '#0d4a35',
-  primaryDeep: '#0a2a1f',
-  accent: '#cde36f',
-  accentInk: '#1b2f18',
-  surface: '#fbfaf4',
-  ink: '#16211b',
+  primary: '#8a3b1e',
+  primaryDeep: '#4a1d0d',
+  accent: '#f2c14e',
+  accentInk: '#3a2504',
+  surface: '#fdf9f3',
+  ink: '#241611',
 } as const;
 
 function colorField(name: keyof typeof COLOR_DEFAULTS, label: string) {
@@ -92,7 +92,7 @@ export const SiteSettings: GlobalConfig = {
           name: 'preset',
           label: 'Theme',
           type: 'select',
-          defaultValue: CUSTOM_THEME,
+          defaultValue: 'terracotta',
           options: [
             ...Object.entries(THEME_PRESETS).map(([value, preset]) => ({
               label: preset.label,

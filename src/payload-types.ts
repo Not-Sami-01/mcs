@@ -3237,7 +3237,21 @@ export interface SiteSetting {
     /**
      * Pick a ready-made theme, or choose Custom colours to set each colour yourself. The public site updates after you save.
      */
-    preset?: ('mcs-green' | 'ocean' | 'terracotta' | 'slate' | 'plum' | 'custom') | null;
+    preset?:
+      | (
+          | 'terracotta'
+          | 'mcs-green'
+          | 'ocean'
+          | 'teal'
+          | 'slate'
+          | 'olive'
+          | 'plum'
+          | 'rose'
+          | 'midnight'
+          | 'charcoal'
+          | 'custom'
+        )
+      | null;
     /**
      * Used when Theme is set to Custom colours. Leave a value at its default to keep the current scheme, and keep text readable on the surface colour.
      */

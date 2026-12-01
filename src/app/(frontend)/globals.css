@@ -5,22 +5,22 @@
  * until the client supplies Q6; changing a value here updates every component.
  */
 :root {
-  /* Deep shade and new leaves: the MCS green stays, the surfaces are limewash. */
-  --brand-primary: #0d4a35;
-  --brand-deep: #0a2a1f;
-  --brand-primary-contrast: #fbfaf4;
-  --brand-accent: #cde36f;
-  --brand-accent-ink: #1b2f18;
-  --surface: #fbfaf4;
-  --surface-alt: #f2efe4;
-  --surface-soft: #e8ecdd;
-  --ink: #16211b;
-  --ink-muted: #59655c;
-  --line: #ddd9cb;
+  /* Terracotta is the default theme (src/cms/theme-presets.ts). */
+  --brand-primary: #8a3b1e;
+  --brand-deep: #4a1d0d;
+  --brand-primary-contrast: #fdf9f3;
+  --brand-accent: #f2c14e;
+  --brand-accent-ink: #3a2504;
+  --surface: #fdf9f3;
+  --surface-alt: #f5ecdf;
+  --surface-soft: #f0e3d0;
+  --ink: #241611;
+  --ink-muted: #6b5a50;
+  --line: #e3d6c6;
   --success: #15803d;
   --warning: #b45309;
   --danger: #b91c1c;
-  --whatsapp: #d8e9d2;
+  --whatsapp: #f4e7d3;
   --focus: #0b4f8a;
 
   /*

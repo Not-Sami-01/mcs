@@ -176,11 +176,12 @@ function ScalarControl({
         id={helpId}
         error={error}
         help={
-          node.type === 'number'
+          node.help ??
+          (node.type === 'number'
             ? `Whole number${node.min !== undefined ? `, minimum ${node.min}` : ''}${
                 node.max !== undefined ? `, maximum ${node.max}` : ''
               }.`
-            : `Max ${node.maxLength ?? '—'} characters.`
+            : `Max ${node.maxLength ?? '—'} characters.`)
         }
       />
     </div>

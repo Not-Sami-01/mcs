@@ -16,10 +16,21 @@ function walk(nodes: EditNode[]): EditNode[] {
 }
 
 describe('editable global regions', () => {
-  it('exposes only the two staff-editable regions', () => {
-    expect(GLOBAL_REGION_KEYS).toEqual(['navigation', 'contact']);
+  it('exposes only the staff-editable regions', () => {
+    expect(GLOBAL_REGION_KEYS).toEqual(['navigation', 'contact', 'theme']);
     expect(getGlobalRegion('navigation').slug).toBe('navigation');
     expect(getGlobalRegion('contact').slug).toBe('site-settings');
+    expect(getGlobalRegion('theme').slug).toBe('site-settings');
+  });
+
+  it('limits the theme box to the preset and custom colours', () => {
+    const branding = getGlobalSchema('theme')[0];
+    expect(branding?.type).toBe('group');
+    if (branding?.type !== 'group') throw new Error('branding group missing');
+
+    expect(branding.fields.map((field) => field.name)).toEqual(['preset', 'colors']);
+    const colors = branding.fields[1];
+    expect(colors?.type).toBe('group');
   });
 
   it('describes menu and footer arrays with row bounds', () => {

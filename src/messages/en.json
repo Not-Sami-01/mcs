@@ -164,6 +164,8 @@
     "layoutPreviewCentered": "Heading and buttons centred above a wide image.",
     "layoutPreviewBanner": "Text and buttons over a full-width image.",
     "layoutPreviewNote": "Previews are placeholders: they show where the text and image sit, not the final content.",
+    "livePreview": "Live preview",
+    "livePreviewNote": "The page behind this box recolours as you choose. Save to keep it.",
     "sectionTools": "Section tools",
     "duplicate": "Duplicate",
     "show": "Show",

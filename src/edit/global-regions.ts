@@ -20,6 +20,11 @@ const REGIONS = {
     label: 'Contact details',
     fields: ['companyName', 'phones', 'whatsappNumber', 'email', 'address', 'workingHours'],
   },
+  theme: {
+    slug: 'site-settings',
+    label: 'Theme',
+    fields: ['branding'],
+  },
 } as const;
 
 export type GlobalRegionKey = keyof typeof REGIONS;
@@ -30,6 +35,9 @@ function configFields(slug: string): Field[] {
   return config.fields as Field[];
 }
 
+/** Only these branding fields belong in the inline Theme panel. */
+const THEME_BRANDING_FIELDS = new Set(['preset', 'colors']);
+
 function regionFields(key: GlobalRegionKey): Field[] {
   const config = REGIONS[key];
   const byName = new Map(
@@ -38,10 +46,27 @@ function regionFields(key: GlobalRegionKey): Field[] {
     ),
   );
 
-  return config.fields.flatMap((name) => {
+  const fields = config.fields.flatMap((name) => {
     const field = byName.get(name);
     return field ? [field] : [];
   });
+
+  if (key !== 'theme') return fields;
+
+  // The Theme panel edits the choice and the custom colours; logos and
+  // favicon stay in the admin panel so this box stays about colour.
+  return fields.map((field) =>
+    field.type === 'group' && 'name' in field && field.name === 'branding'
+      ? {
+          ...field,
+          fields: (field.fields as Field[]).filter((child) =>
+            'name' in child && typeof child.name === 'string'
+              ? THEME_BRANDING_FIELDS.has(child.name)
+              : false,
+          ),
+        }
+      : field,
+  );
 }
 
 export function getGlobalSchema(key: GlobalRegionKey): EditNode[] {

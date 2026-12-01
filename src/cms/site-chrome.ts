@@ -4,17 +4,7 @@ import config from '@payload-config';
 import { safeHref, telHref, whatsappHref } from '@/lib/links';
 import { messages } from '@/messages';
 import type { Media } from '@/payload-types';
-import { isThemePreset, THEME_PRESETS } from './theme-presets';
-
-/** CSS custom properties driven by the branding colours in site-settings. */
-const THEME_VARIABLES = {
-  primary: '--brand-primary',
-  primaryDeep: '--brand-deep',
-  accent: '--brand-accent',
-  accentInk: '--brand-accent-ink',
-  surface: '--surface',
-  ink: '--ink',
-} as const;
+import { resolveThemeVariables } from './theme-presets';
 
 /**
  * Site chrome (header, footer, contact actions) from the `navigation` and
@@ -173,20 +163,9 @@ export async function loadSiteChrome(): Promise<SiteChrome> {
     return /^https?:\/\//i.test(url) ? url : `${siteUrl}${url.startsWith('/') ? '' : '/'}${url}`;
   };
 
-  const preset = settings.branding?.preset;
-  const theme: Record<string, string> = {
-    ...(isThemePreset(preset) ? THEME_PRESETS[preset].variables : {}),
-  };
-  if (!isThemePreset(preset)) {
-    // Custom colours (or a setting saved before themes existed).
-    const colors = settings.branding?.colors;
-    for (const [field, variable] of Object.entries(THEME_VARIABLES)) {
-      const value = (colors as Record<string, unknown> | undefined)?.[field];
-      if (typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)) {
-        theme[variable] = value;
-      }
-    }
-  }
+  // A preset paints its full palette; custom colours only override the six
+  // values staff actually set, so empty fields keep the stylesheet default.
+  const theme = resolveThemeVariables(settings.branding?.preset, settings.branding?.colors);
 
   return {
     companyName: settings.companyName?.trim() || 'Malaysian Care System',

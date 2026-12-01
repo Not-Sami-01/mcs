@@ -1,6 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 
 import type { EditNode } from '@/edit/registry';
 import { messages } from '@/messages';
@@ -38,6 +46,8 @@ export function ContentBox({
   expectedUpdatedAt = null,
   saveLabel = messages.edit.saveDraft,
   savedLabel = messages.edit.saved,
+  renderPreview,
+  onPreviewChange,
 }: {
   schema: EditNode[];
   initialValues: Record<string, unknown>;
@@ -51,6 +61,10 @@ export function ContentBox({
   expectedUpdatedAt?: string | null;
   saveLabel?: string;
   savedLabel?: string;
+  /** Optional preview rendered under the heading; receives the live values. */
+  renderPreview?: (values: Record<string, unknown>) => ReactNode;
+  /** Called with the live values on open and on every edit (live preview). */
+  onPreviewChange?: (values: Record<string, unknown>) => void;
 }) {
   const [values, setValues] = useState<Record<string, unknown>>(initialValues);
   const [baseline, setBaseline] = useState<Record<string, unknown>>(initialValues);
@@ -160,6 +174,12 @@ export function ContentBox({
     dialogRef.current?.querySelector<HTMLElement>('input, textarea, select, button')?.focus();
   }, []);
 
+  // Live preview (Theme panel): hand the starting values out once, then every
+  // edit reports through `update`. The parent restores the page on close.
+  useEffect(() => {
+    onPreviewChange?.(initialValues);
+  }, [initialValues, onPreviewChange]);
+
   async function close() {
     // Do not throw away unsaved text: keep the box open if the save fails.
     if (dirty && !(await save())) return;
@@ -191,8 +211,11 @@ export function ContentBox({
   }
 
   function update(path: string, value: unknown) {
-    setValues((current) => setAtPath(current, path, value));
+    const next = setAtPath(valuesRef.current, path, value);
+    valuesRef.current = next;
+    setValues(next);
     setStatus('idle');
+    onPreviewChange?.(next);
   }
 
   return (
@@ -219,6 +242,10 @@ export function ContentBox({
           {messages.edit.close}
         </button>
       </div>
+
+      {renderPreview ? (
+        <div className="border-b border-line bg-surface-alt/60 p-4">{renderPreview(values)}</div>
+      ) : null}
 
       <form
         className="flex-1 space-y-5 overflow-y-auto p-4"
