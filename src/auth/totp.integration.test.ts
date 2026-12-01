@@ -1,6 +1,6 @@
 import { TOTP } from 'otpauth';
 import { getPayload, type Payload, type PayloadRequest } from 'payload';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { FIRST_USER_BOOTSTRAP_CONTEXT } from '../access/first-user';
 import { getTOTPVerifiedCookieName } from '@purposeinplay/payload-totp/middleware';
@@ -16,6 +16,10 @@ try {
 } catch {
   // no .env.local — nothing to override
 }
+
+// This suite talks to Postgres and pulls the schema before the first test, so
+// the 5 s default is too tight when the full suite is running.
+vi.setConfig({ testTimeout: 20_000 });
 
 const TOTP_KEY = process.env.TOTP_ENCRYPTION_KEY ?? '';
 const enabled = Boolean(
