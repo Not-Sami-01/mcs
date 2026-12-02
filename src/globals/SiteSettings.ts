@@ -217,34 +217,6 @@ export const SiteSettings: GlobalConfig = {
       ],
     },
     {
-      name: 'chat',
-      label: 'Live chat settings',
-      type: 'group',
-      fields: [
-        {
-          name: 'provider',
-          label: 'Chat provider',
-          type: 'select',
-          required: true,
-          defaultValue: 'none',
-          access: { update: ({ req }) => canEditSensitiveSiteSettings(req.user) },
-          options: [
-            { label: 'None', value: 'none' },
-            { label: 'WhatsApp', value: 'whatsapp' },
-            { label: 'Tawk.to', value: 'tawk' },
-            { label: 'Crisp', value: 'crisp' },
-          ],
-        },
-        textField({
-          name: 'hours',
-          label: 'Support chat hours',
-          preset: 'statLabel',
-          access: { update: ({ req }) => canEditSensitiveSiteSettings(req.user) },
-        }),
-      ],
-      access: { update: ({ req }) => canEditSensitiveSiteSettings(req.user) },
-    },
-    {
       name: 'leadAlertRecipients',
       label: 'Lead alert recipients',
       type: 'array',

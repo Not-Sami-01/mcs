@@ -247,6 +247,8 @@ export default async function Dashboard(props: AdminViewServerProps) {
     .slice(0, 7);
 
   const canReadAudit = allowed('audit-logs');
+  // Editors care about content changes, not the sign-in noise of every session.
+  // Security events stay one click away in the full audit log.
   const auditEntries = canReadAudit
     ? await payload.find({
         collection: 'audit-logs',
@@ -254,6 +256,11 @@ export default async function Dashboard(props: AdminViewServerProps) {
         limit: 7,
         req,
         sort: '-createdAt',
+        where: {
+          action: {
+            in: ['publish', 'unpublish', 'delete', 'price_change', 'export'],
+          },
+        },
       })
     : null;
 
@@ -315,6 +322,7 @@ export default async function Dashboard(props: AdminViewServerProps) {
           <p className="mcs-dash__subtitle">
             {formatCount(drafts)} draft{drafts === 1 ? '' : 's'} waiting ·{' '}
             {formatCount(staff.totalDocs)} staff account{staff.totalDocs === 1 ? '' : 's'}
+            {req.user?.email ? ` · Signed in as ${req.user.email.split('@')[0]}` : ''}
           </p>
         </div>
         <div className="mcs-dash__hero-actions">
@@ -430,9 +438,9 @@ export default async function Dashboard(props: AdminViewServerProps) {
       <section className="mcs-dash__panel mcs-dash__panel--full">
         <div className="mcs-dash__panel-head">
           <div>
-            <h2 className="mcs-dash__panel-title">Latest activity</h2>
+            <h2 className="mcs-dash__panel-title">Publishing activity</h2>
             <p className="mcs-dash__panel-subtitle">
-              Security and publishing events, newest first.
+              Publishing, pricing and export events, newest first.
             </p>
           </div>
           {canReadAudit ? (
@@ -444,7 +452,7 @@ export default async function Dashboard(props: AdminViewServerProps) {
         {!auditEntries ? (
           <p className="mcs-dash__empty">Recent activity is visible to Super Admins.</p>
         ) : auditEntries.docs.length === 0 ? (
-          <p className="mcs-dash__empty">No activity has been recorded yet.</p>
+          <p className="mcs-dash__empty">No publishing activity has been recorded yet.</p>
         ) : (
           <ul className="mcs-dash__list">
             {auditEntries.docs.map((entry) => {

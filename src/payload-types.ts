@@ -3325,13 +3325,6 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
-  chat: {
-    provider: 'none' | 'whatsapp' | 'tawk' | 'crisp';
-    /**
-     * Max 40 characters.
-     */
-    hours?: string | null;
-  };
   leadAlertRecipients?:
     | {
         /**
@@ -4281,12 +4274,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         platform?: T;
         url?: T;
         id?: T;
-      };
-  chat?:
-    | T
-    | {
-        provider?: T;
-        hours?: T;
       };
   leadAlertRecipients?:
     | T

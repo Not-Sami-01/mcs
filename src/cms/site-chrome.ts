@@ -185,7 +185,9 @@ export async function loadSiteChrome(): Promise<SiteChrome> {
       return href ? { href } : null;
     })(),
     whatsappNumber,
-    chatHours: settings.chat?.hours?.trim() || null,
+    // Live chat is configured through NEXT_PUBLIC_CHAT_*; the panel no longer
+    // stores chat hours, so the widget relies on the provider's own status.
+    chatHours: null,
     timezone: settings.timezone?.trim() || 'Asia/Karachi',
     socialLinks,
     logo: mediaDoc(settings.branding?.logo),

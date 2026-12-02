@@ -24,7 +24,6 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { default as default_02162de3b0f6c60ca74ba9ade7c342b5 } from '../../../components/admin/LeadPhotoViewer'
 import { default as default_7be396d0766c6c490887ef074dd0ced4 } from '../../../components/admin/AdminIcon'
 import { default as default_27eed1898e8caadb2fd2266b54bb4509 } from '../../../components/admin/AdminLogo'
-import { default as default_64c8659e926b82f3d966b7c9740147af } from '../../../components/admin/TwoFactorLink'
 import { default as default_16b88e9b8c48e393fa86591406efd08f } from '../../../components/admin/Dashboard'
 import { VerifyTOTPView as VerifyTOTPView_8b072bd6697d9d1653840d990e56ff13 } from '@purposeinplay/payload-totp/client'
 import { SetupTOTPView as SetupTOTPView_8b072bd6697d9d1653840d990e56ff13 } from '@purposeinplay/payload-totp/client'
@@ -59,7 +58,6 @@ export const importMap = {
   "/components/admin/LeadPhotoViewer#default": default_02162de3b0f6c60ca74ba9ade7c342b5,
   "/components/admin/AdminIcon#default": default_7be396d0766c6c490887ef074dd0ced4,
   "/components/admin/AdminLogo#default": default_27eed1898e8caadb2fd2266b54bb4509,
-  "/components/admin/TwoFactorLink#default": default_64c8659e926b82f3d966b7c9740147af,
   "/components/admin/Dashboard#default": default_16b88e9b8c48e393fa86591406efd08f,
   "@purposeinplay/payload-totp/client#VerifyTOTPView": VerifyTOTPView_8b072bd6697d9d1653840d990e56ff13,
   "@purposeinplay/payload-totp/client#SetupTOTPView": SetupTOTPView_8b072bd6697d9d1653840d990e56ff13,

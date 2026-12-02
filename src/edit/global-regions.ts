@@ -6,7 +6,7 @@ import { getInitialValues, toEditNodes, type EditNode } from './registry';
 
 /**
  * Global regions editable from the staff bar (CP-4.2). Only fields an Editor
- * may change are exposed: the sensitive `site-settings` fields (chat, alert
+ * may change are exposed: the sensitive `site-settings` fields (alert
  * recipients, retention) stay admin-panel only, enforced by field access.
  */
 const REGIONS = {

@@ -93,8 +93,6 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     components: {
-      // Opt-in entry for two-factor setup; hidden once enrolled.
-      afterNavLinks: ['/components/admin/TwoFactorLink'],
       // Branded sign-in screen and nav mark (2026-11-28).
       graphics: {
         Icon: '/components/admin/AdminIcon',

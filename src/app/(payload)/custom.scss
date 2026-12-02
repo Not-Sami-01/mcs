@@ -240,9 +240,8 @@ html[data-theme='dark'] .nav__link:has(.nav__link-indicator) {
 /* ------------------------------------------------------------- Dashboard ---- */
 
 .mcs-dash {
-  padding-top: calc(var(--base) * 2);
-  padding-bottom: calc(var(--base) * 3);
-  max-width: 1440px;
+  padding: calc(var(--base) * 1.6) var(--gutter-h) calc(var(--base) * 2.4);
+  max-width: 1400px;
   margin-inline: auto;
 }
 
@@ -251,10 +250,12 @@ html[data-theme='dark'] .nav__link:has(.nav__link-indicator) {
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  padding: clamp(24px, 3vw, 32px);
+  padding: clamp(20px, 2.2vw, 28px) clamp(22px, 2.6vw, 32px);
   border-radius: var(--mcs-radius-card, 12px);
   color: #fbfaf4;
-  background: var(--mcs-green-deep, #0a2a1f);
+  background:
+    radial-gradient(120% 160% at 100% 0%, rgb(205 227 111 / 14%), transparent 55%),
+    var(--mcs-green-deep, #0a2a1f);
 }
 
 .mcs-dash__hero-copy {
@@ -339,7 +340,8 @@ html[data-theme='dark'] .nav__link:has(.nav__link-indicator) {
 
 .mcs-dash__stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  /* Small enough that all six content types share one row on a laptop. */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 14px;
   margin-top: 18px;
 }
@@ -354,12 +356,17 @@ html[data-theme='dark'] .nav__link:has(.nav__link-indicator) {
   background: var(--mcs-panel, #fbfaf4);
   color: var(--mcs-text, #16211b);
   text-decoration: none;
-  transition: border-color 120ms ease;
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .mcs-dash__stat:hover {
   border-color: var(--mcs-green, #0d4a35);
+  box-shadow: var(--mcs-shadow-lift);
   text-decoration: none;
+  transform: translateY(-1px);
 }
 
 .mcs-dash__stat-label {
@@ -369,7 +376,8 @@ html[data-theme='dark'] .nav__link:has(.nav__link-indicator) {
 }
 
 .mcs-dash__stat-value {
-  font-size: 2rem;
+  font-family: var(--mcs-display);
+  font-size: 1.85rem;
   font-weight: 500;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -392,7 +400,7 @@ html[data-theme='dark'] .nav__link:has(.nav__link-indicator) {
   border: 1px solid var(--mcs-border, #ddd9cb);
   border-radius: var(--mcs-radius-card, 12px);
   background: var(--mcs-panel, #fbfaf4);
-  padding: 20px;
+  padding: 20px 22px;
 }
 
 .mcs-dash__panel--full {
@@ -607,5 +615,86 @@ html[data-theme='dark'] .mcs-dash__badge--draft {
 
   .mcs-dash__row-meta {
     white-space: normal;
+  }
+
+  .mcs-dash {
+    padding-inline: calc(var(--base) * 0.9);
+  }
+}
+
+/* -------------------------------------------------------- Lists & tables ---- */
+
+/* Collection lists read as a single card instead of a loose grid of rows. */
+.table {
+  background: var(--mcs-panel, #fbfaf4);
+  border: 1px solid var(--mcs-border, #ddd9cb);
+  border-radius: var(--mcs-radius-card, 12px);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+.table thead th {
+  background: var(--mcs-panel-soft, #f2efe4);
+  border-bottom: 1px solid var(--mcs-border, #ddd9cb);
+  color: var(--mcs-muted, #59655c);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.table tbody td {
+  border-bottom: 1px solid color-mix(in srgb, var(--mcs-border, #ddd9cb) 65%, transparent);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* ---------------------------------------------------------------- Forms ---- */
+
+/* A visible focus ring is easier to follow than a border-colour change alone. */
+.field-type input:focus-visible,
+.field-type textarea:focus-visible,
+.field-type select:focus-visible {
+  border-color: var(--mcs-green, #0d4a35);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mcs-green, #0d4a35) 16%, transparent);
+  outline: none;
+}
+
+.field-type .field-description {
+  line-height: 1.5;
+}
+
+/* Group headings act as section breaks on long settings forms. */
+.group-field--top-level > .group-field__wrap > .group-field__header,
+.group-field--top-level > .group-field__header {
+  border-top: 1px solid var(--mcs-border, #ddd9cb);
+  margin-top: calc(var(--base) * 0.4);
+  padding-top: calc(var(--base) * 1.1);
+}
+
+/* ------------------------------------------- Desktop navigation by default ---- */
+
+/*
+ * Payload closes the sidebar below its `l` breakpoint (around 1500px). On the
+ * 1280–1440 laptop screens most editors use, that left a single page of content
+ * with no visible navigation and an undiscoverable hamburger. Keep the sidebar
+ * open in that range; wider screens and smaller tablets keep Payload's own
+ * toggle behaviour.
+ */
+@media (min-width: 1200px) and (max-width: 1499px) {
+  .template-default {
+    grid-template-columns: var(--nav-width) auto;
+  }
+
+  .nav {
+    opacity: 1;
+  }
+
+  .app-header__mobile-nav-toggler,
+  .template-default__nav-toggler-wrapper {
+    display: none;
   }
 }
