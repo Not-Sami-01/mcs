@@ -12,7 +12,7 @@ export default function AdminLogo() {
           />
           <path
             d="M11 16.2 14.6 20l6.6-8"
-            stroke="#c9f27a"
+            stroke="#f2c14e"
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeWidth="2.4"
