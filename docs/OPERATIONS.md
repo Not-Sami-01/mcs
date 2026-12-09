@@ -63,7 +63,7 @@ Lead alerts (CP-6.1) use Payload's email adapter. With no adapter configured the
 | `NEXT_PUBLIC_CHAT_PROVIDER` | `tawk` or `crisp`. Empty = no chat launcher (the WhatsApp buttons remain)             |
 | `NEXT_PUBLIC_CHAT_ID`       | The provider's public site/widget id for the property above                           |
 
-CP-6.4: gtag.js and the chat script load lazily (analytics on `lazyOnload`, chat only on the first click). Chat hours are the free-text `Site Settings → Live chat → Support chat hours` field; only an explicit `09:00–18:00`-style range is interpreted (in the saved timezone), anything else leaves chat open. Outside hours, when the provider reports offline, or when its script fails within 8 seconds, the launcher opens WhatsApp instead. Chatwoot needs a base URL before it can be enabled, so it currently falls back to WhatsApp.
+CP-6.4: gtag.js and the chat script load lazily (analytics on `lazyOnload`, chat only on the first click). Chat hours used to be the free-text `Site Settings → Live chat → Support chat hours` field; that group was removed on 2026-12-09 (migration `20261209_120000_remove_site_settings_chat`) because nothing read it, and `src/cms/site-chrome.ts` now passes `chatHours: null`, which `isChatOpen()` treats as always open. The WhatsApp fallback therefore triggers only when the provider reports offline or its script fails within 8 seconds. Chatwoot needs a base URL before it can be enabled, so it currently falls back to WhatsApp.
 
 ### Monitoring (optional)
 
