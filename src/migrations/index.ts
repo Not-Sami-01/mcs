@@ -18,6 +18,7 @@ import * as migration_20261130_105837_catalogue_pages from './20261130_105837_ca
 import * as migration_20261130_111026_hero_variants from './20261130_111026_hero_variants';
 import * as migration_20261201_120000_theme_presets from './20261201_120000_theme_presets';
 import * as migration_20261202_100000_theme_defaults from './20261202_100000_theme_defaults';
+import * as migration_20261209_120000_remove_site_settings_chat from './20261209_120000_remove_site_settings_chat';
 
 export const migrations = [
   {
@@ -119,5 +120,10 @@ export const migrations = [
     up: migration_20261202_100000_theme_defaults.up,
     down: migration_20261202_100000_theme_defaults.down,
     name: '20261202_100000_theme_defaults'
+  },
+  {
+    up: migration_20261209_120000_remove_site_settings_chat.up,
+    down: migration_20261209_120000_remove_site_settings_chat.down,
+    name: '20261209_120000_remove_site_settings_chat'
   },
 ];
