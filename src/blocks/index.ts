@@ -3,6 +3,7 @@ import type { Block, Field } from 'payload';
 import { actionFields, rows, seoGroup, textField, textareaField } from '../cms/fields';
 import { IMAGE_SIZE_HINTS } from '../cms/image-guidance';
 import { BLOCK_STYLES, IMAGE_STYLE_BLOCKS, defaultStyle } from './styles';
+import { blockThumbnailPath } from './thumbnail';
 
 /**
  * First set of blocks (docs/CONTENT.md §6). Blocks that need relations to
@@ -471,6 +472,17 @@ export const BLOCKS: Block[] = [
   contactDetails,
 ].map((block) => ({
   ...block,
+  // The Add Layout drawer shows the block's real structure and sample copy
+  // instead of Payload's identical grey placeholder.
+  admin: {
+    ...block.admin,
+    images: {
+      thumbnail: {
+        url: blockThumbnailPath(block.slug),
+        alt: `${block.slug} layout preview`,
+      },
+    },
+  },
   fields: [
     // Hero's `variant` already is its style control.
     ...(block.slug === 'hero' ? [] : [styleField(block.slug)]),

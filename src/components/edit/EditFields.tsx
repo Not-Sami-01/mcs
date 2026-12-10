@@ -276,13 +276,13 @@ function ImageControl({
         {node.required ? <span className="text-ink-muted"> *</span> : null}
       </label>
 
-      <div className="mt-2 flex items-start gap-3">
+      <div className="mt-2 flex min-w-0 items-start gap-3">
         {selected?.thumb ? (
           // eslint-disable-next-line @next/next/no-img-element -- media URLs come from the CMS
           <img
             src={selected.thumb}
             alt={selected.alt}
-            className="h-16 w-16 rounded-input border border-line object-cover"
+            className="h-16 w-16 shrink-0 rounded-input border border-line object-cover"
           />
         ) : null}
 
@@ -293,7 +293,7 @@ function ImageControl({
           aria-describedby={helpId}
           aria-invalid={Boolean(error)}
           onChange={(event) => onChange(path, event.target.value || null)}
-          className="min-h-11 flex-1 rounded-input border border-line bg-surface px-3 text-sm text-ink"
+          className="min-h-11 w-full min-w-0 flex-1 rounded-input border border-line bg-surface px-3 text-sm text-ink"
         >
           <option value="">{loading ? messages.edit.loadingImages : messages.edit.noImage}</option>
           {media.map((item) => (
@@ -325,7 +325,7 @@ function ImageControl({
             if (file) void upload(file);
             event.target.value = '';
           }}
-          className="mt-2 block w-full text-xs text-ink-muted"
+          className="mt-2 block w-full min-w-0 max-w-full text-xs text-ink-muted"
         />
         <p className="mt-1 text-xs text-ink-muted">
           {uploading ? messages.edit.uploading : messages.edit.uploadHint}

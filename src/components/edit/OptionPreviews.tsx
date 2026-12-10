@@ -160,7 +160,7 @@ export function StyleCards({
         return (
           <label
             key={optionValue}
-            className={`flex cursor-pointer flex-col gap-1 rounded-input border p-1.5 text-start transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${
+            className={`flex min-w-0 cursor-pointer flex-col gap-1 rounded-input border p-1.5 text-start transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${
               checked
                 ? 'border-brand-primary bg-brand-primary/5 ring-1 ring-brand-primary'
                 : 'border-line hover:border-brand-primary/60'

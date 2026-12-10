@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PAGE_BLOCKS } from './allowed';
+import { blockThumbnailPath, blockThumbnailSvg } from './thumbnail';
 import {
   BLOCK_STYLES,
   IMAGE_STYLE_BLOCKS,
@@ -42,6 +43,20 @@ describe('block styles', () => {
       if (slug === 'hero') continue;
       expect(hasImageStyle, `${slug} image style`).toBe(IMAGE_STYLE_BLOCKS.has(slug));
     }
+  });
+
+  it('draws an admin thumbnail for every block using its sample copy', () => {
+    for (const slug of slugs) {
+      const svg = blockThumbnailSvg(slug);
+      expect(svg, `${slug} thumbnail`).toBeTruthy();
+      expect(svg!.startsWith('<svg')).toBe(true);
+      // The headline is split into lines, so compare the first word.
+      const firstWord = SAMPLE_COPY[slug].headline.split(' ')[0].replace(/&/g, '&amp;');
+      expect(svg, `${slug} thumbnail shows sample copy`).toContain(firstWord);
+      expect(blockThumbnailPath(slug)).toBe(`/api/block-thumbnail/${slug}`);
+    }
+
+    expect(blockThumbnailSvg('unknown')).toBeNull();
   });
 
   it('falls back to the first style for unknown or missing values', () => {

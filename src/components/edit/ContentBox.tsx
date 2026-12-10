@@ -247,11 +247,13 @@ export function ContentBox({
       </div>
 
       {renderPreview ? (
-        <div className="border-b border-line bg-surface-alt/60 p-4">{renderPreview(values)}</div>
+        <div className="min-w-0 overflow-x-hidden border-b border-line bg-surface-alt/60 p-4">
+          {renderPreview(values)}
+        </div>
       ) : null}
 
       <form
-        className="flex-1 space-y-5 overflow-y-auto p-4"
+        className="min-w-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto p-4"
         onSubmit={(event) => {
           event.preventDefault();
           void save();
@@ -267,7 +269,10 @@ export function ContentBox({
       </form>
 
       {conflict ? (
-        <div role="alert" className="border-t border-line bg-surface-alt p-4 text-sm text-ink">
+        <div
+          role="alert"
+          className="min-w-0 overflow-x-hidden border-t border-line bg-surface-alt p-4 text-sm text-ink"
+        >
           <p className="font-medium">{messages.edit.conflict}</p>
           <p className="mt-1 text-xs text-ink-muted">{messages.edit.conflictHelp}</p>
           <div className="mt-3 flex flex-wrap gap-2">
