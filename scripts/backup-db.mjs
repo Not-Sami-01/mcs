@@ -110,12 +110,14 @@ const args = [
 if (parsed.hostname) args.push('--host', parsed.hostname);
 if (parsed.port) args.push('--port', parsed.port);
 if (parsed.username) args.push('--username', decodeURIComponent(parsed.username));
-const sslmode = parsed.searchParams.get('sslmode');
-if (sslmode) args.push(`--sslmode=${sslmode}`);
 args.push('--dbname', database);
 
+// libpq settings go through the environment: pg_dump has no --sslmode flag
+// (18 rejects it), and PGPASSWORD keeps the secret off the command line.
 const env = { ...process.env };
 if (parsed.password) env.PGPASSWORD = decodeURIComponent(parsed.password);
+const sslmode = parsed.searchParams.get('sslmode');
+if (sslmode) env.PGSSLMODE = sslmode;
 
 console.log(`Dumping ${parsed.hostname ?? 'localhost'}/${database} → ${basename(finalPath)}`);
 const result = spawnSync('pg_dump', args, { stdio: 'inherit', env });
