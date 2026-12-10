@@ -48,6 +48,7 @@ export function ContentBox({
   savedLabel = messages.edit.saved,
   renderPreview,
   onPreviewChange,
+  blockType,
 }: {
   schema: EditNode[];
   initialValues: Record<string, unknown>;
@@ -65,6 +66,8 @@ export function ContentBox({
   renderPreview?: (values: Record<string, unknown>) => ReactNode;
   /** Called with the live values on open and on every edit (live preview). */
   onPreviewChange?: (values: Record<string, unknown>) => void;
+  /** Block slug, so select fields can show their style previews. */
+  blockType?: string;
 }) {
   const [values, setValues] = useState<Record<string, unknown>>(initialValues);
   const [baseline, setBaseline] = useState<Record<string, unknown>>(initialValues);
@@ -254,7 +257,13 @@ export function ContentBox({
           void save();
         }}
       >
-        <EditFields schema={schema} values={values} errors={errors} onChange={update} />
+        <EditFields
+          schema={schema}
+          values={values}
+          errors={errors}
+          onChange={update}
+          blockType={blockType}
+        />
       </form>
 
       {conflict ? (

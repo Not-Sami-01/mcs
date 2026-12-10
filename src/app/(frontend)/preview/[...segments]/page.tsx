@@ -23,6 +23,7 @@ const VARIANTS: { value: HeroVariant; label: string }[] = [
   { value: 'split', label: 'Split' },
   { value: 'centered', label: 'Centred' },
   { value: 'banner', label: 'Banner' },
+  { value: 'carousel', label: 'Carousel' },
 ];
 
 /**

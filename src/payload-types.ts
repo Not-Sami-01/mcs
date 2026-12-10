@@ -342,7 +342,31 @@ export interface Page {
             /**
              * Try the other layouts in the draft preview before publishing.
              */
-            variant?: ('split' | 'centered' | 'banner') | null;
+            variant?: ('split' | 'centered' | 'banner' | 'carousel') | null;
+            /**
+             * Three to five slides. Each slide needs its own photo; the first one loads immediately.
+             */
+            slides?:
+              | {
+                  /**
+                   * Recommended 1600×900 px landscape — 16:9, keep the subject away from the edges.
+                   */
+                  image: number | Media;
+                  /**
+                   * Max 40 characters.
+                   */
+                  eyebrow?: string | null;
+                  /**
+                   * Max 80 characters.
+                   */
+                  headline: string;
+                  /**
+                   * Max 200 characters.
+                   */
+                  subheadline?: string | null;
+                  id?: string | null;
+                }[]
+              | null;
             /**
              * Max 40 characters.
              */
@@ -393,6 +417,10 @@ export interface Page {
             blockType: 'hero';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('bar' | 'cards') | null;
             items?:
               | {
                   /**
@@ -420,6 +448,10 @@ export interface Page {
           }
         | {
             /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('cards' | 'rows') | null;
+            /**
              * Max 80 characters.
              */
             headline: string;
@@ -442,6 +474,10 @@ export interface Page {
           }
         | {
             /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('cards' | 'image') | null;
+            /**
              * Max 80 characters.
              */
             headline: string;
@@ -463,6 +499,10 @@ export interface Page {
                 }[]
               | null;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -471,6 +511,10 @@ export interface Page {
             blockType: 'whyChoose';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('split' | 'image') | null;
             /**
              * Max 80 characters.
              */
@@ -493,6 +537,10 @@ export interface Page {
              */
             proofNote: string;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -501,6 +549,10 @@ export interface Page {
             blockType: 'ourDifference';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('steps' | 'image') | null;
             /**
              * Max 80 characters.
              */
@@ -519,6 +571,10 @@ export interface Page {
                 }[]
               | null;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -527,6 +583,10 @@ export interface Page {
             blockType: 'howItWorks';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('panel' | 'image') | null;
             /**
              * Max 80 characters.
              */
@@ -556,6 +616,10 @@ export interface Page {
               href: string;
             };
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -564,6 +628,10 @@ export interface Page {
             blockType: 'warrantyPromise';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('cards' | 'image') | null;
             /**
              * Max 80 characters.
              */
@@ -593,6 +661,10 @@ export interface Page {
                 }[]
               | null;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -601,6 +673,10 @@ export interface Page {
             blockType: 'whoWeServe';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('pairs' | 'stacked') | null;
             /**
              * Max 80 characters.
              */
@@ -637,6 +713,10 @@ export interface Page {
           }
         | {
             /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('cards' | 'quotes') | null;
+            /**
              * Max 80 characters.
              */
             headline: string;
@@ -653,6 +733,10 @@ export interface Page {
             blockType: 'reviews';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('grid' | 'row') | null;
             /**
              * Max 80 characters.
              */
@@ -684,6 +768,10 @@ export interface Page {
           }
         | {
             /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('panel' | 'image') | null;
+            /**
              * Max 80 characters.
              */
             headline: string;
@@ -691,6 +779,10 @@ export interface Page {
              * Form fields themselves are fixed (docs/CONTENT.md §6).
              */
             shortParagraph: string;
+            /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
             /**
              * Visitors will not see this section. It stays in the draft.
              */
@@ -700,6 +792,10 @@ export interface Page {
             blockType: 'inspectionForm';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('list' | 'image') | null;
             /**
              * Max 80 characters.
              */
@@ -718,6 +814,10 @@ export interface Page {
                 }[]
               | null;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -726,6 +826,10 @@ export interface Page {
             blockType: 'faq';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('band' | 'image' | 'light') | null;
             /**
              * Max 80 characters.
              */
@@ -749,6 +853,10 @@ export interface Page {
                 }[]
               | null;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -757,6 +865,10 @@ export interface Page {
             blockType: 'cta';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('split' | 'image' | 'centered') | null;
             /**
              * Max 80 characters.
              */
@@ -771,6 +883,10 @@ export interface Page {
                 }[]
               | null;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -779,6 +895,10 @@ export interface Page {
             blockType: 'textBlocks';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('cards' | 'band') | null;
             /**
              * Max 80 characters.
              */
@@ -909,6 +1029,10 @@ export interface Service {
   layout?:
     | (
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('bar' | 'cards') | null;
             items?:
               | {
                   /**
@@ -936,6 +1060,10 @@ export interface Service {
           }
         | {
             /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('cards' | 'image') | null;
+            /**
              * Max 80 characters.
              */
             headline: string;
@@ -957,6 +1085,10 @@ export interface Service {
                 }[]
               | null;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -965,6 +1097,10 @@ export interface Service {
             blockType: 'whyChoose';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('split' | 'image') | null;
             /**
              * Max 80 characters.
              */
@@ -987,6 +1123,10 @@ export interface Service {
              */
             proofNote: string;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -995,6 +1135,10 @@ export interface Service {
             blockType: 'ourDifference';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('steps' | 'image') | null;
             /**
              * Max 80 characters.
              */
@@ -1013,6 +1157,10 @@ export interface Service {
                 }[]
               | null;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -1021,6 +1169,10 @@ export interface Service {
             blockType: 'howItWorks';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('panel' | 'image') | null;
             /**
              * Max 80 characters.
              */
@@ -1050,6 +1202,10 @@ export interface Service {
               href: string;
             };
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -1058,6 +1214,10 @@ export interface Service {
             blockType: 'warrantyPromise';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('cards' | 'image') | null;
             /**
              * Max 80 characters.
              */
@@ -1087,6 +1247,10 @@ export interface Service {
                 }[]
               | null;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -1095,6 +1259,10 @@ export interface Service {
             blockType: 'whoWeServe';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('pairs' | 'stacked') | null;
             /**
              * Max 80 characters.
              */
@@ -1131,6 +1299,10 @@ export interface Service {
           }
         | {
             /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('cards' | 'quotes') | null;
+            /**
              * Max 80 characters.
              */
             headline: string;
@@ -1147,6 +1319,10 @@ export interface Service {
             blockType: 'reviews';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('grid' | 'row') | null;
             /**
              * Max 80 characters.
              */
@@ -1178,6 +1354,10 @@ export interface Service {
           }
         | {
             /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('panel' | 'image') | null;
+            /**
              * Max 80 characters.
              */
             headline: string;
@@ -1185,6 +1365,10 @@ export interface Service {
              * Form fields themselves are fixed (docs/CONTENT.md §6).
              */
             shortParagraph: string;
+            /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
             /**
              * Visitors will not see this section. It stays in the draft.
              */
@@ -1194,6 +1378,10 @@ export interface Service {
             blockType: 'inspectionForm';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('list' | 'image') | null;
             /**
              * Max 80 characters.
              */
@@ -1212,6 +1400,10 @@ export interface Service {
                 }[]
               | null;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -1220,6 +1412,10 @@ export interface Service {
             blockType: 'faq';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('band' | 'image' | 'light') | null;
             /**
              * Max 80 characters.
              */
@@ -1243,6 +1439,10 @@ export interface Service {
                 }[]
               | null;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -1251,6 +1451,10 @@ export interface Service {
             blockType: 'cta';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('split' | 'image' | 'centered') | null;
             /**
              * Max 80 characters.
              */
@@ -1265,6 +1469,10 @@ export interface Service {
                 }[]
               | null;
             /**
+             * Shown by the styles that include an image. Landscape photos work best.
+             */
+            image?: (number | null) | Media;
+            /**
              * Visitors will not see this section. It stays in the draft.
              */
             hidden?: boolean | null;
@@ -1273,6 +1481,10 @@ export interface Service {
             blockType: 'textBlocks';
           }
         | {
+            /**
+             * Each style is previewed with sample text before you choose it.
+             */
+            style?: ('cards' | 'band') | null;
             /**
              * Max 80 characters.
              */
@@ -2310,6 +2522,15 @@ export interface PagesSelect<T extends boolean = true> {
           | T
           | {
               variant?: T;
+              slides?:
+                | T
+                | {
+                    image?: T;
+                    eyebrow?: T;
+                    headline?: T;
+                    subheadline?: T;
+                    id?: T;
+                  };
               eyebrow?: T;
               headline?: T;
               subheadline?: T;
@@ -2336,6 +2557,7 @@ export interface PagesSelect<T extends boolean = true> {
         trustStrip?:
           | T
           | {
+              style?: T;
               items?:
                 | T
                 | {
@@ -2351,6 +2573,7 @@ export interface PagesSelect<T extends boolean = true> {
         servicesGrid?:
           | T
           | {
+              style?: T;
               headline?: T;
               intro?: T;
               mode?: T;
@@ -2362,6 +2585,7 @@ export interface PagesSelect<T extends boolean = true> {
         whyChoose?:
           | T
           | {
+              style?: T;
               headline?: T;
               items?:
                 | T
@@ -2371,6 +2595,7 @@ export interface PagesSelect<T extends boolean = true> {
                     cardBody?: T;
                     id?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2378,6 +2603,7 @@ export interface PagesSelect<T extends boolean = true> {
         ourDifference?:
           | T
           | {
+              style?: T;
               headline?: T;
               shortParagraph?: T;
               points?:
@@ -2387,6 +2613,7 @@ export interface PagesSelect<T extends boolean = true> {
                     id?: T;
                   };
               proofNote?: T;
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2394,6 +2621,7 @@ export interface PagesSelect<T extends boolean = true> {
         howItWorks?:
           | T
           | {
+              style?: T;
               headline?: T;
               steps?:
                 | T
@@ -2402,6 +2630,7 @@ export interface PagesSelect<T extends boolean = true> {
                     cardBody?: T;
                     id?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2409,6 +2638,7 @@ export interface PagesSelect<T extends boolean = true> {
         warrantyPromise?:
           | T
           | {
+              style?: T;
               headline?: T;
               shortParagraph?: T;
               highlights?:
@@ -2424,6 +2654,7 @@ export interface PagesSelect<T extends boolean = true> {
                     kind?: T;
                     href?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2431,6 +2662,7 @@ export interface PagesSelect<T extends boolean = true> {
         whoWeServe?:
           | T
           | {
+              style?: T;
               headline?: T;
               items?:
                 | T
@@ -2446,6 +2678,7 @@ export interface PagesSelect<T extends boolean = true> {
                         };
                     id?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2453,6 +2686,7 @@ export interface PagesSelect<T extends boolean = true> {
         beforeAfter?:
           | T
           | {
+              style?: T;
               headline?: T;
               pairs?:
                 | T
@@ -2471,6 +2705,7 @@ export interface PagesSelect<T extends boolean = true> {
         reviews?:
           | T
           | {
+              style?: T;
               headline?: T;
               reviews?: T;
               hidden?: T;
@@ -2480,6 +2715,7 @@ export interface PagesSelect<T extends boolean = true> {
         certificates?:
           | T
           | {
+              style?: T;
               headline?: T;
               items?:
                 | T
@@ -2496,8 +2732,10 @@ export interface PagesSelect<T extends boolean = true> {
         inspectionForm?:
           | T
           | {
+              style?: T;
               headline?: T;
               shortParagraph?: T;
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2505,6 +2743,7 @@ export interface PagesSelect<T extends boolean = true> {
         faq?:
           | T
           | {
+              style?: T;
               headline?: T;
               items?:
                 | T
@@ -2513,6 +2752,7 @@ export interface PagesSelect<T extends boolean = true> {
                     answer?: T;
                     id?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2520,6 +2760,7 @@ export interface PagesSelect<T extends boolean = true> {
         cta?:
           | T
           | {
+              style?: T;
               headline?: T;
               cardBody?: T;
               buttons?:
@@ -2530,6 +2771,7 @@ export interface PagesSelect<T extends boolean = true> {
                     href?: T;
                     id?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2537,6 +2779,7 @@ export interface PagesSelect<T extends boolean = true> {
         textBlocks?:
           | T
           | {
+              style?: T;
               headline?: T;
               paragraphs?:
                 | T
@@ -2544,6 +2787,7 @@ export interface PagesSelect<T extends boolean = true> {
                     paragraph?: T;
                     id?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2551,6 +2795,7 @@ export interface PagesSelect<T extends boolean = true> {
         contactDetails?:
           | T
           | {
+              style?: T;
               headline?: T;
               hidden?: T;
               id?: T;
@@ -2617,6 +2862,7 @@ export interface ServicesSelect<T extends boolean = true> {
         trustStrip?:
           | T
           | {
+              style?: T;
               items?:
                 | T
                 | {
@@ -2632,6 +2878,7 @@ export interface ServicesSelect<T extends boolean = true> {
         whyChoose?:
           | T
           | {
+              style?: T;
               headline?: T;
               items?:
                 | T
@@ -2641,6 +2888,7 @@ export interface ServicesSelect<T extends boolean = true> {
                     cardBody?: T;
                     id?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2648,6 +2896,7 @@ export interface ServicesSelect<T extends boolean = true> {
         ourDifference?:
           | T
           | {
+              style?: T;
               headline?: T;
               shortParagraph?: T;
               points?:
@@ -2657,6 +2906,7 @@ export interface ServicesSelect<T extends boolean = true> {
                     id?: T;
                   };
               proofNote?: T;
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2664,6 +2914,7 @@ export interface ServicesSelect<T extends boolean = true> {
         howItWorks?:
           | T
           | {
+              style?: T;
               headline?: T;
               steps?:
                 | T
@@ -2672,6 +2923,7 @@ export interface ServicesSelect<T extends boolean = true> {
                     cardBody?: T;
                     id?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2679,6 +2931,7 @@ export interface ServicesSelect<T extends boolean = true> {
         warrantyPromise?:
           | T
           | {
+              style?: T;
               headline?: T;
               shortParagraph?: T;
               highlights?:
@@ -2694,6 +2947,7 @@ export interface ServicesSelect<T extends boolean = true> {
                     kind?: T;
                     href?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2701,6 +2955,7 @@ export interface ServicesSelect<T extends boolean = true> {
         whoWeServe?:
           | T
           | {
+              style?: T;
               headline?: T;
               items?:
                 | T
@@ -2716,6 +2971,7 @@ export interface ServicesSelect<T extends boolean = true> {
                         };
                     id?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2723,6 +2979,7 @@ export interface ServicesSelect<T extends boolean = true> {
         beforeAfter?:
           | T
           | {
+              style?: T;
               headline?: T;
               pairs?:
                 | T
@@ -2741,6 +2998,7 @@ export interface ServicesSelect<T extends boolean = true> {
         reviews?:
           | T
           | {
+              style?: T;
               headline?: T;
               reviews?: T;
               hidden?: T;
@@ -2750,6 +3008,7 @@ export interface ServicesSelect<T extends boolean = true> {
         certificates?:
           | T
           | {
+              style?: T;
               headline?: T;
               items?:
                 | T
@@ -2766,8 +3025,10 @@ export interface ServicesSelect<T extends boolean = true> {
         inspectionForm?:
           | T
           | {
+              style?: T;
               headline?: T;
               shortParagraph?: T;
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2775,6 +3036,7 @@ export interface ServicesSelect<T extends boolean = true> {
         faq?:
           | T
           | {
+              style?: T;
               headline?: T;
               items?:
                 | T
@@ -2783,6 +3045,7 @@ export interface ServicesSelect<T extends boolean = true> {
                     answer?: T;
                     id?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2790,6 +3053,7 @@ export interface ServicesSelect<T extends boolean = true> {
         cta?:
           | T
           | {
+              style?: T;
               headline?: T;
               cardBody?: T;
               buttons?:
@@ -2800,6 +3064,7 @@ export interface ServicesSelect<T extends boolean = true> {
                     href?: T;
                     id?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2807,6 +3072,7 @@ export interface ServicesSelect<T extends boolean = true> {
         textBlocks?:
           | T
           | {
+              style?: T;
               headline?: T;
               paragraphs?:
                 | T
@@ -2814,6 +3080,7 @@ export interface ServicesSelect<T extends boolean = true> {
                     paragraph?: T;
                     id?: T;
                   };
+              image?: T;
               hidden?: T;
               id?: T;
               blockName?: T;
@@ -2821,6 +3088,7 @@ export interface ServicesSelect<T extends boolean = true> {
         contactDetails?:
           | T
           | {
+              style?: T;
               headline?: T;
               hidden?: T;
               id?: T;
@@ -3452,6 +3720,10 @@ export interface CataloguePage {
     layout?:
       | (
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('bar' | 'cards') | null;
               items?:
                 | {
                     /**
@@ -3479,6 +3751,10 @@ export interface CataloguePage {
             }
           | {
               /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('cards' | 'image') | null;
+              /**
                * Max 80 characters.
                */
               headline: string;
@@ -3500,6 +3776,10 @@ export interface CataloguePage {
                   }[]
                 | null;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -3508,6 +3788,10 @@ export interface CataloguePage {
               blockType: 'whyChoose';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('split' | 'image') | null;
               /**
                * Max 80 characters.
                */
@@ -3530,6 +3814,10 @@ export interface CataloguePage {
                */
               proofNote: string;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -3538,6 +3826,10 @@ export interface CataloguePage {
               blockType: 'ourDifference';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('steps' | 'image') | null;
               /**
                * Max 80 characters.
                */
@@ -3556,6 +3848,10 @@ export interface CataloguePage {
                   }[]
                 | null;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -3564,6 +3860,10 @@ export interface CataloguePage {
               blockType: 'howItWorks';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('panel' | 'image') | null;
               /**
                * Max 80 characters.
                */
@@ -3593,6 +3893,10 @@ export interface CataloguePage {
                 href: string;
               };
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -3601,6 +3905,10 @@ export interface CataloguePage {
               blockType: 'warrantyPromise';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('cards' | 'image') | null;
               /**
                * Max 80 characters.
                */
@@ -3630,6 +3938,10 @@ export interface CataloguePage {
                   }[]
                 | null;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -3638,6 +3950,10 @@ export interface CataloguePage {
               blockType: 'whoWeServe';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('pairs' | 'stacked') | null;
               /**
                * Max 80 characters.
                */
@@ -3674,6 +3990,10 @@ export interface CataloguePage {
             }
           | {
               /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('cards' | 'quotes') | null;
+              /**
                * Max 80 characters.
                */
               headline: string;
@@ -3690,6 +4010,10 @@ export interface CataloguePage {
               blockType: 'reviews';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('grid' | 'row') | null;
               /**
                * Max 80 characters.
                */
@@ -3721,6 +4045,10 @@ export interface CataloguePage {
             }
           | {
               /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('panel' | 'image') | null;
+              /**
                * Max 80 characters.
                */
               headline: string;
@@ -3728,6 +4056,10 @@ export interface CataloguePage {
                * Form fields themselves are fixed (docs/CONTENT.md §6).
                */
               shortParagraph: string;
+              /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
               /**
                * Visitors will not see this section. It stays in the draft.
                */
@@ -3737,6 +4069,10 @@ export interface CataloguePage {
               blockType: 'inspectionForm';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('list' | 'image') | null;
               /**
                * Max 80 characters.
                */
@@ -3755,6 +4091,10 @@ export interface CataloguePage {
                   }[]
                 | null;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -3763,6 +4103,10 @@ export interface CataloguePage {
               blockType: 'faq';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('band' | 'image' | 'light') | null;
               /**
                * Max 80 characters.
                */
@@ -3786,6 +4130,10 @@ export interface CataloguePage {
                   }[]
                 | null;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -3794,6 +4142,10 @@ export interface CataloguePage {
               blockType: 'cta';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('split' | 'image' | 'centered') | null;
               /**
                * Max 80 characters.
                */
@@ -3808,6 +4160,10 @@ export interface CataloguePage {
                   }[]
                 | null;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -3816,6 +4172,10 @@ export interface CataloguePage {
               blockType: 'textBlocks';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('cards' | 'band') | null;
               /**
                * Max 80 characters.
                */
@@ -3850,6 +4210,10 @@ export interface CataloguePage {
     layout?:
       | (
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('bar' | 'cards') | null;
               items?:
                 | {
                     /**
@@ -3877,6 +4241,10 @@ export interface CataloguePage {
             }
           | {
               /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('cards' | 'image') | null;
+              /**
                * Max 80 characters.
                */
               headline: string;
@@ -3898,6 +4266,10 @@ export interface CataloguePage {
                   }[]
                 | null;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -3906,6 +4278,10 @@ export interface CataloguePage {
               blockType: 'whyChoose';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('split' | 'image') | null;
               /**
                * Max 80 characters.
                */
@@ -3928,6 +4304,10 @@ export interface CataloguePage {
                */
               proofNote: string;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -3936,6 +4316,10 @@ export interface CataloguePage {
               blockType: 'ourDifference';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('steps' | 'image') | null;
               /**
                * Max 80 characters.
                */
@@ -3954,6 +4338,10 @@ export interface CataloguePage {
                   }[]
                 | null;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -3962,6 +4350,10 @@ export interface CataloguePage {
               blockType: 'howItWorks';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('panel' | 'image') | null;
               /**
                * Max 80 characters.
                */
@@ -3991,6 +4383,10 @@ export interface CataloguePage {
                 href: string;
               };
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -3999,6 +4395,10 @@ export interface CataloguePage {
               blockType: 'warrantyPromise';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('cards' | 'image') | null;
               /**
                * Max 80 characters.
                */
@@ -4028,6 +4428,10 @@ export interface CataloguePage {
                   }[]
                 | null;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -4036,6 +4440,10 @@ export interface CataloguePage {
               blockType: 'whoWeServe';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('pairs' | 'stacked') | null;
               /**
                * Max 80 characters.
                */
@@ -4072,6 +4480,10 @@ export interface CataloguePage {
             }
           | {
               /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('cards' | 'quotes') | null;
+              /**
                * Max 80 characters.
                */
               headline: string;
@@ -4088,6 +4500,10 @@ export interface CataloguePage {
               blockType: 'reviews';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('grid' | 'row') | null;
               /**
                * Max 80 characters.
                */
@@ -4119,6 +4535,10 @@ export interface CataloguePage {
             }
           | {
               /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('panel' | 'image') | null;
+              /**
                * Max 80 characters.
                */
               headline: string;
@@ -4126,6 +4546,10 @@ export interface CataloguePage {
                * Form fields themselves are fixed (docs/CONTENT.md §6).
                */
               shortParagraph: string;
+              /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
               /**
                * Visitors will not see this section. It stays in the draft.
                */
@@ -4135,6 +4559,10 @@ export interface CataloguePage {
               blockType: 'inspectionForm';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('list' | 'image') | null;
               /**
                * Max 80 characters.
                */
@@ -4153,6 +4581,10 @@ export interface CataloguePage {
                   }[]
                 | null;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -4161,6 +4593,10 @@ export interface CataloguePage {
               blockType: 'faq';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('band' | 'image' | 'light') | null;
               /**
                * Max 80 characters.
                */
@@ -4184,6 +4620,10 @@ export interface CataloguePage {
                   }[]
                 | null;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -4192,6 +4632,10 @@ export interface CataloguePage {
               blockType: 'cta';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('split' | 'image' | 'centered') | null;
               /**
                * Max 80 characters.
                */
@@ -4206,6 +4650,10 @@ export interface CataloguePage {
                   }[]
                 | null;
               /**
+               * Shown by the styles that include an image. Landscape photos work best.
+               */
+              image?: (number | null) | Media;
+              /**
                * Visitors will not see this section. It stays in the draft.
                */
               hidden?: boolean | null;
@@ -4214,6 +4662,10 @@ export interface CataloguePage {
               blockType: 'textBlocks';
             }
           | {
+              /**
+               * Each style is previewed with sample text before you choose it.
+               */
+              style?: ('cards' | 'band') | null;
               /**
                * Max 80 characters.
                */
@@ -4354,6 +4806,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               trustStrip?:
                 | T
                 | {
+                    style?: T;
                     items?:
                       | T
                       | {
@@ -4369,6 +4822,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               whyChoose?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     items?:
                       | T
@@ -4378,6 +4832,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           cardBody?: T;
                           id?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4385,6 +4840,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               ourDifference?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     shortParagraph?: T;
                     points?:
@@ -4394,6 +4850,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           id?: T;
                         };
                     proofNote?: T;
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4401,6 +4858,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               howItWorks?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     steps?:
                       | T
@@ -4409,6 +4867,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           cardBody?: T;
                           id?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4416,6 +4875,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               warrantyPromise?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     shortParagraph?: T;
                     highlights?:
@@ -4431,6 +4891,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           kind?: T;
                           href?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4438,6 +4899,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               whoWeServe?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     items?:
                       | T
@@ -4453,6 +4915,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                               };
                           id?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4460,6 +4923,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               beforeAfter?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     pairs?:
                       | T
@@ -4478,6 +4942,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               reviews?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     reviews?: T;
                     hidden?: T;
@@ -4487,6 +4952,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               certificates?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     items?:
                       | T
@@ -4503,8 +4969,10 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               inspectionForm?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     shortParagraph?: T;
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4512,6 +4980,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               faq?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     items?:
                       | T
@@ -4520,6 +4989,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           answer?: T;
                           id?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4527,6 +4997,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               cta?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     cardBody?: T;
                     buttons?:
@@ -4537,6 +5008,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           href?: T;
                           id?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4544,6 +5016,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               textBlocks?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     paragraphs?:
                       | T
@@ -4551,6 +5024,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           paragraph?: T;
                           id?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4558,6 +5032,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               contactDetails?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     hidden?: T;
                     id?: T;
@@ -4577,6 +5052,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               trustStrip?:
                 | T
                 | {
+                    style?: T;
                     items?:
                       | T
                       | {
@@ -4592,6 +5068,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               whyChoose?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     items?:
                       | T
@@ -4601,6 +5078,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           cardBody?: T;
                           id?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4608,6 +5086,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               ourDifference?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     shortParagraph?: T;
                     points?:
@@ -4617,6 +5096,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           id?: T;
                         };
                     proofNote?: T;
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4624,6 +5104,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               howItWorks?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     steps?:
                       | T
@@ -4632,6 +5113,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           cardBody?: T;
                           id?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4639,6 +5121,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               warrantyPromise?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     shortParagraph?: T;
                     highlights?:
@@ -4654,6 +5137,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           kind?: T;
                           href?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4661,6 +5145,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               whoWeServe?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     items?:
                       | T
@@ -4676,6 +5161,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                               };
                           id?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4683,6 +5169,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               beforeAfter?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     pairs?:
                       | T
@@ -4701,6 +5188,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               reviews?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     reviews?: T;
                     hidden?: T;
@@ -4710,6 +5198,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               certificates?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     items?:
                       | T
@@ -4726,8 +5215,10 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               inspectionForm?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     shortParagraph?: T;
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4735,6 +5226,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               faq?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     items?:
                       | T
@@ -4743,6 +5235,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           answer?: T;
                           id?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4750,6 +5243,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               cta?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     cardBody?: T;
                     buttons?:
@@ -4760,6 +5254,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           href?: T;
                           id?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4767,6 +5262,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               textBlocks?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     paragraphs?:
                       | T
@@ -4774,6 +5270,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
                           paragraph?: T;
                           id?: T;
                         };
+                    image?: T;
                     hidden?: T;
                     id?: T;
                     blockName?: T;
@@ -4781,6 +5278,7 @@ export interface CataloguePagesSelect<T extends boolean = true> {
               contactDetails?:
                 | T
                 | {
+                    style?: T;
                     headline?: T;
                     hidden?: T;
                     id?: T;

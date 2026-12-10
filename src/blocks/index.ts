@@ -2,6 +2,7 @@ import type { Block, Field } from 'payload';
 
 import { actionFields, rows, seoGroup, textField, textareaField } from '../cms/fields';
 import { IMAGE_SIZE_HINTS } from '../cms/image-guidance';
+import { BLOCK_STYLES, IMAGE_STYLE_BLOCKS, defaultStyle } from './styles';
 
 /**
  * First set of blocks (docs/CONTENT.md §6). Blocks that need relations to
@@ -21,6 +22,33 @@ const media = (name: string, label: string, required = false, hint?: string): Fi
   admin: hint ? { description: hint } : undefined,
 });
 
+/**
+ * The layout-style select for a block (docs/BLOCK-STYLES.md). Options come from
+ * `src/blocks/styles.ts`, so the panel, the content box and the renderer share
+ * one list. Hero keeps its original `variant` field name for compatibility.
+ */
+const styleField = (slug: string): Field => ({
+  name: 'style',
+  label: 'Style',
+  type: 'select',
+  defaultValue: defaultStyle(slug),
+  options: (BLOCK_STYLES[slug] ?? []).map((style) => ({
+    label: `${style.label}: ${style.description}`,
+    value: style.value,
+  })),
+  admin: {
+    description: 'Each style is previewed with sample text before you choose it.',
+  },
+});
+
+/** Optional image used by a block's image-bearing style. */
+const styleImage: Field = media(
+  'image',
+  'Style image',
+  false,
+  'Shown by the styles that include an image. Landscape photos work best.',
+);
+
 export const hero: Block = {
   slug: 'hero',
   fields: [
@@ -33,8 +61,36 @@ export const hero: Block = {
         { label: 'Split: text and image side by side', value: 'split' },
         { label: 'Centred: text above a wide image', value: 'centered' },
         { label: 'Banner: text over a full-width image', value: 'banner' },
+        { label: 'Carousel: rotating slides with photos', value: 'carousel' },
       ],
       admin: { description: 'Try the other layouts in the draft preview before publishing.' },
+    },
+    {
+      name: 'slides',
+      label: 'Carousel slides',
+      type: 'array',
+      ...rows('heroSlides'),
+      admin: {
+        condition: (data) => (data as { variant?: string } | undefined)?.variant === 'carousel',
+        description:
+          'Three to five slides. Each slide needs its own photo; the first one loads immediately.',
+      },
+      validate: (value: unknown, { siblingData }: { siblingData?: unknown }) => {
+        const slides = Array.isArray(value) ? value : [];
+        const carousel = (siblingData as { variant?: string } | undefined)?.variant === 'carousel';
+        // An empty list is allowed so the style can be chosen first; the page
+        // falls back to the banner until three slides exist.
+        if (carousel && slides.length > 0 && (slides.length < 3 || slides.length > 5)) {
+          return 'Choose 3 to 5 slides for the carousel.';
+        }
+        return true;
+      },
+      fields: [
+        media('image', 'Slide image', true, IMAGE_SIZE_HINTS.hero),
+        textField({ name: 'eyebrow', label: 'Eyebrow', preset: 'eyebrow' }),
+        textField({ name: 'headline', label: 'Headline', preset: 'headline', required: true }),
+        textareaField({ name: 'subheadline', label: 'Subheadline', preset: 'subheadline' }),
+      ],
     },
     textField({ name: 'eyebrow', label: 'Eyebrow', preset: 'eyebrow' }),
     textField({ name: 'headline', label: 'Headline', preset: 'headline', required: true }),
@@ -413,7 +469,16 @@ export const BLOCKS: Block[] = [
   cta,
   textBlocks,
   contactDetails,
-].map((block) => ({ ...block, fields: [...block.fields, hiddenField] }));
+].map((block) => ({
+  ...block,
+  fields: [
+    // Hero's `variant` already is its style control.
+    ...(block.slug === 'hero' ? [] : [styleField(block.slug)]),
+    ...block.fields,
+    ...(IMAGE_STYLE_BLOCKS.has(block.slug) ? [styleImage] : []),
+    hiddenField,
+  ],
+}));
 
 /** Blocks in docs/CONTENT.md §6 that wait on CP-5 collections. */
 export const DEFERRED_BLOCK_SLUGS = [

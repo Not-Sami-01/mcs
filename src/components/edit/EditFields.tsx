@@ -43,6 +43,7 @@ function ScalarControl({
   error,
   onChange,
   idBase,
+  blockType,
 }: {
   node: EditScalar;
   path: string;
@@ -50,13 +51,14 @@ function ScalarControl({
   error?: string;
   onChange: Change;
   idBase: string;
+  blockType?: string;
 }) {
   const id = `${idBase}-${path}`;
   const helpId = `${id}-help`;
   const countId = `${id}-count`;
   const describedBy =
     node.type === 'text' || node.type === 'textarea' ? `${helpId} ${countId}` : helpId;
-  const previews = node.type === 'select' ? previewsFor(node.name) : undefined;
+  const previews = node.type === 'select' ? previewsFor(blockType, node.name) : undefined;
 
   if (node.type === 'select' && previews) {
     return (
@@ -346,6 +348,7 @@ function GroupControl({
   errors,
   onChange,
   idBase,
+  blockType,
 }: {
   node: EditGroup;
   path: string;
@@ -353,6 +356,7 @@ function GroupControl({
   errors: Record<string, string>;
   onChange: Change;
   idBase: string;
+  blockType?: string;
 }) {
   const groupValue =
     value && typeof value === 'object' && !Array.isArray(value)
@@ -373,6 +377,7 @@ function GroupControl({
           path={path}
           onChange={onChange}
           idBase={idBase}
+          blockType={blockType}
         />
       </div>
     </fieldset>
@@ -386,6 +391,7 @@ function ArrayControl({
   errors,
   onChange,
   idBase,
+  blockType,
 }: {
   node: EditArray;
   path: string;
@@ -393,6 +399,7 @@ function ArrayControl({
   errors: Record<string, string>;
   onChange: Change;
   idBase: string;
+  blockType?: string;
 }) {
   const items = Array.isArray(value) ? (value as Record<string, unknown>[]) : [];
   const atMax = items.length >= node.maxRows;
@@ -431,6 +438,7 @@ function ArrayControl({
                   path={rowPath}
                   onChange={onChange}
                   idBase={idBase}
+                  blockType={blockType}
                 />
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -498,6 +506,7 @@ export function FieldList({
   path,
   onChange,
   idBase,
+  blockType,
 }: {
   nodes: EditNode[];
   values: Record<string, unknown>;
@@ -505,6 +514,7 @@ export function FieldList({
   path: string;
   onChange: Change;
   idBase: string;
+  blockType?: string;
 }) {
   return (
     <>
@@ -522,6 +532,7 @@ export function FieldList({
               errors={errors}
               onChange={onChange}
               idBase={idBase}
+              blockType={blockType}
             />
           );
         }
@@ -536,6 +547,7 @@ export function FieldList({
               errors={errors}
               onChange={onChange}
               idBase={idBase}
+              blockType={blockType}
             />
           );
         }
@@ -549,6 +561,7 @@ export function FieldList({
             error={errors[nodePath]}
             onChange={onChange}
             idBase={idBase}
+            blockType={blockType}
           />
         );
       })}
@@ -561,11 +574,13 @@ export function EditFields({
   values,
   errors,
   onChange,
+  blockType,
 }: {
   schema: EditNode[];
   values: Record<string, unknown>;
   errors: Record<string, string>;
   onChange: Change;
+  blockType?: string;
 }) {
   const idBase = useId();
   return (
@@ -576,6 +591,7 @@ export function EditFields({
       path=""
       onChange={onChange}
       idBase={idBase}
+      blockType={blockType}
     />
   );
 }

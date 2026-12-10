@@ -68,6 +68,7 @@ export type TextPreset = keyof typeof TEXT_LIMITS;
 export const COUNT_LIMITS = {
   blocksPerPage: { label: 'Blocks per page', min: 1, max: 30 },
   heroSecondaryButtons: { label: 'Hero secondary buttons', min: 0, max: 2 },
+  heroSlides: { label: 'Hero carousel slides', min: 0, max: 5 },
   trustStripItems: { label: 'Trust strip items', min: 3, max: 5 },
   servicesGridCards: { label: 'Services grid cards', min: 4, max: 12 },
   whyChooseItems: { label: 'Why choose items', min: 3, max: 6 },

@@ -1,3 +1,4 @@
+import { resolveStyle } from '@/blocks/styles';
 import { messages } from '@/messages';
 
 import { Section, SectionHeading } from './Section';
@@ -9,13 +10,16 @@ export function BeforeAfter({ block }: { block: BlockOf<'beforeAfter'> }) {
   const pairs = (block.pairs ?? []).filter((pair) => pair.consentConfirmed === true);
   if (pairs.length === 0) return null;
 
+  const style = resolveStyle('beforeAfter', block.style);
+  const stacked = style?.value === 'stacked';
+
   return (
-    <Section tone="alt">
+    <Section tone={stacked ? 'alt' : 'surface'}>
       <SectionHeading>{block.headline}</SectionHeading>
       <div className="mt-8 grid gap-8 md:grid-cols-2">
         {pairs.map((pair, index) => (
           <figure key={pair.id ?? `pair-${index}`}>
-            <div className="grid grid-cols-2 gap-2">
+            <div className={stacked ? 'grid gap-2' : 'grid grid-cols-2 gap-2'}>
               {(
                 [
                   { label: messages.blocks.before, image: pair.before },
@@ -23,14 +27,22 @@ export function BeforeAfter({ block }: { block: BlockOf<'beforeAfter'> }) {
                 ] as const
               ).map((side) => (
                 <div key={side.label}>
-                  <div className="aspect-square overflow-hidden rounded-card bg-surface">
+                  <div
+                    className={`overflow-hidden rounded-card bg-surface ${
+                      stacked ? 'aspect-[16/10]' : 'aspect-square'
+                    }`}
+                  >
                     <SiteImage
                       image={side.image}
-                      sizes="(max-width: 767px) 50vw, 300px"
+                      sizes={
+                        stacked
+                          ? '(max-width: 767px) 100vw, 560px'
+                          : '(max-width: 767px) 50vw, 300px'
+                      }
                       className="h-full w-full object-cover"
                     />
                   </div>
-                  <p className="mt-2 text-xs font-medium text-ink-muted ">{side.label}</p>
+                  <p className="mt-2 text-xs font-medium text-ink-muted">{side.label}</p>
                 </div>
               ))}
             </div>

@@ -26,6 +26,7 @@ export function Editable({
   hidden = false,
   tools,
   expectedUpdatedAt = null,
+  blockType,
 }: {
   children: ReactNode;
   label: string;
@@ -37,6 +38,8 @@ export function Editable({
   hidden?: boolean;
   tools?: ReactNode;
   expectedUpdatedAt?: string | null;
+  /** Block slug, used by the style previews in the content box. */
+  blockType?: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -112,6 +115,7 @@ export function Editable({
             onClose={close}
             onReload={reload}
             expectedUpdatedAt={version}
+            blockType={blockType}
           />
         </>
       ) : null}

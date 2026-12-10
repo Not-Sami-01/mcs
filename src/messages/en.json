@@ -173,6 +173,7 @@
     "delete": "Delete",
     "confirmDelete": "Delete this section from the draft?",
     "sectionType": "Section type",
+    "sectionStyle": "Style (preview with sample text)",
     "addSection": "Add section",
     "hiddenSection": "Hidden section — visitors cannot see it",
     "addFirstSection": "Add the first section",

@@ -19,6 +19,7 @@ import * as migration_20261130_111026_hero_variants from './20261130_111026_hero
 import * as migration_20261201_120000_theme_presets from './20261201_120000_theme_presets';
 import * as migration_20261202_100000_theme_defaults from './20261202_100000_theme_defaults';
 import * as migration_20261209_120000_remove_site_settings_chat from './20261209_120000_remove_site_settings_chat';
+import * as migration_20261209_160000_block_styles from './20261209_160000_block_styles';
 
 export const migrations = [
   {
@@ -125,5 +126,10 @@ export const migrations = [
     up: migration_20261209_120000_remove_site_settings_chat.up,
     down: migration_20261209_120000_remove_site_settings_chat.down,
     name: '20261209_120000_remove_site_settings_chat'
+  },
+  {
+    up: migration_20261209_160000_block_styles.up,
+    down: migration_20261209_160000_block_styles.down,
+    name: '20261209_160000_block_styles'
   },
 ];

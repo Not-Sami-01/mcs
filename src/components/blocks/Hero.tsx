@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import type { SiteChrome } from '@/cms/site-chrome';
 
 import { BlockAction, resolveAction } from './BlockAction';
+import { HeroCarousel, type CarouselSlide } from './HeroCarousel';
 import { SiteImage } from './SiteImage';
 import type { BlockOf } from './types';
 
@@ -13,7 +14,7 @@ const VISIT_ITEMS = [
   'Follow-up included',
 ];
 
-export type HeroVariant = 'split' | 'centered' | 'banner';
+export type HeroVariant = 'split' | 'centered' | 'banner' | 'carousel';
 
 export function Hero({
   block,
@@ -25,8 +26,25 @@ export function Hero({
   /** Draft preview override; published pages use the saved variant. */
   variant?: HeroVariant;
 }) {
-  const layout: HeroVariant = variant ?? (block.variant as HeroVariant | null) ?? 'split';
+  const requested: HeroVariant = variant ?? (block.variant as HeroVariant | null) ?? 'split';
   const image = block.image && typeof block.image === 'object' ? block.image : null;
+
+  // Slides without a saved photo would render an empty carousel; fall back to
+  // the banner, which uses the hero's own image.
+  const slides: CarouselSlide[] = (block.slides ?? []).flatMap((slide, index) =>
+    slide.image && typeof slide.image === 'object' && slide.image.url
+      ? [
+          {
+            id: slide.id ?? `slide-${index}`,
+            image: slide.image,
+            eyebrow: slide.eyebrow,
+            headline: slide.headline,
+            subheadline: slide.subheadline,
+          },
+        ]
+      : [],
+  );
+  const layout: HeroVariant = requested === 'carousel' && slides.length < 2 ? 'banner' : requested;
 
   const actions = (
     <div className={`mt-8 flex flex-wrap gap-3 ${layout === 'centered' ? 'justify-center' : ''}`}>
@@ -73,6 +91,26 @@ export function Hero({
       ) : null}
     </>
   );
+
+  if (layout === 'carousel') {
+    return (
+      <HeroCarousel
+        slides={slides}
+        actions={
+          <div className="flex flex-wrap gap-3">
+            <BlockAction action={resolveAction(block.primaryAction, chrome)} variant="on-brand" />
+            {(block.secondaryActions ?? []).slice(0, 1).map((action, index) => (
+              <BlockAction
+                key={action.id ?? `secondary-${index}`}
+                action={resolveAction(action, chrome)}
+                variant="on-brand-outline"
+              />
+            ))}
+          </div>
+        }
+      />
+    );
+  }
 
   if (layout === 'banner') {
     return (

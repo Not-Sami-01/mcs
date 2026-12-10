@@ -76,6 +76,7 @@ export function BlockRenderer({
             blockIndex={index}
             hidden={block.hidden === true}
             expectedUpdatedAt={edit.updatedAt ?? null}
+            blockType={block.blockType}
             tools={
               <BlockTools
                 pageId={edit.pageId}

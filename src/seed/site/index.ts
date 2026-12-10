@@ -47,24 +47,34 @@ const seedUser = { id: 1, email: 'seed@mcs.local', roles: ['super-admin'] };
 
 type Created = Record<string, number | string>;
 
-type MediaInput = { name: string; alt: string };
+type MediaInput = { name: string; alt: string; width?: number; height?: number };
 
-/** Placeholder photo every seeded image uses (content-plan.md). */
-const PICSUM_URL = 'https://picsum.photos/200/300';
+/**
+ * Placeholder images come from placehold.co (content-plan.md): one download per
+ * size, labelled with its own dimensions so it is obvious in the editor that the
+ * picture is a stand-in.
+ */
+const PLACEHOLD_URL = 'https://placehold.co';
 
-let cachedPhoto: Promise<Buffer> | undefined;
+const photoCache = new Map<string, Promise<Buffer>>();
 
-/** Fetch once per seed run, keeping a copy in temp/ for inspection. */
-function placeholderPhoto(): Promise<Buffer> {
-  cachedPhoto ??= (async () => {
-    const response = await fetch(PICSUM_URL);
-    if (!response.ok) throw new Error(`picsum.photos returned ${response.status}`);
+function placeholderPhoto(width: number, height: number): Promise<Buffer> {
+  const key = `${width}x${height}`;
+  const cached = photoCache.get(key);
+  if (cached) return cached;
+
+  const pending = (async () => {
+    const url = `${PLACEHOLD_URL}/${key}.jpeg?text=${key}`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`placehold.co returned ${response.status}`);
     const buffer = Buffer.from(await response.arrayBuffer());
     await mkdir('temp', { recursive: true });
-    await writeFile('temp/picsum-200x300.jpg', buffer);
+    await writeFile(`temp/placehold-${key}.jpg`, buffer);
     return buffer;
   })();
-  return cachedPhoto;
+
+  photoCache.set(key, pending);
+  return pending;
 }
 
 async function uploadPlaceholder(
@@ -72,7 +82,7 @@ async function uploadPlaceholder(
   input: MediaInput,
 ): Promise<number | undefined> {
   try {
-    const buffer = await placeholderPhoto();
+    const buffer = await placeholderPhoto(input.width ?? 800, input.height ?? 600);
 
     const media = await payload.create({
       collection: 'media',
@@ -128,10 +138,20 @@ export async function seedSite(): Promise<void> {
     const heroImage = await uploadPlaceholder(payload, {
       name: 'home-hero.jpg',
       alt: 'Placeholder photo for the MCS pest control hero image',
+      width: 1600,
+      height: 900,
     });
     const aboutImage = await uploadPlaceholder(payload, {
       name: 'about-mcs.jpg',
       alt: 'Placeholder photo for the MCS team photograph',
+      width: 1600,
+      height: 900,
+    });
+    const slideImage = await uploadPlaceholder(payload, {
+      name: 'home-slide.jpg',
+      alt: 'Placeholder photo for the third hero carousel slide',
+      width: 1600,
+      height: 900,
     });
 
     const productIds: Created = {};
@@ -213,7 +233,43 @@ export async function seedSite(): Promise<void> {
           metaDescription:
             'Professional pest control in Lahore for homes and businesses. Explore treatments, book a free inspection and get a clear quote.',
         },
-        layout: [{ ...homeTop[0], image: heroImage }, ...homeTop.slice(1), ...homeBottom],
+        layout: [
+          {
+            ...homeTop[0],
+            image: heroImage,
+            // The demo shows the carousel; the other pages keep the split hero.
+            variant: 'carousel',
+            slides: [heroImage, aboutImage, slideImage].flatMap((image, index) =>
+              image
+                ? [
+                    {
+                      image,
+                      eyebrow: ['Inspection first', 'Written quotes', 'Follow-up included'][index],
+                      headline: [
+                        'Pest control in Lahore, done carefully',
+                        'One visit, one clear plan',
+                        'We come back if they do',
+                      ][index],
+                      subheadline:
+                        'Slide preview for the demo site. Replace the copy and photos in the editor.',
+                    },
+                  ]
+                : [],
+            ),
+          },
+          ...homeTop
+            .slice(1)
+            .map((block) =>
+              block.blockType === 'textBlocks'
+                ? { ...block, style: 'image', image: aboutImage }
+                : block,
+            ),
+          ...homeBottom.map((block) => {
+            if (block.blockType === 'cta') return { ...block, style: 'image', image: heroImage };
+            if (block.blockType === 'faq') return { ...block, style: 'image', image: aboutImage };
+            return block;
+          }),
+        ],
       },
       ...pageGroupA.map((page) => ({
         ...page,

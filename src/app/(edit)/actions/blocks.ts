@@ -28,7 +28,11 @@ function parseInput(value: unknown): BlockActionInput | null {
   if (input.op === 'add') {
     if (typeof input.blockType !== 'string' || input.blockType.length > 80) return null;
     if (typeof input.index !== 'number' || !Number.isInteger(input.index)) return null;
-    return { op: 'add', pageId, blockType: input.blockType, index: input.index };
+    const style =
+      typeof input.style === 'string' && input.style.length > 0 && input.style.length <= 40
+        ? input.style
+        : undefined;
+    return { op: 'add', pageId, blockType: input.blockType, index: input.index, style };
   }
 
   if (

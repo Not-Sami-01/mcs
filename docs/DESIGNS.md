@@ -25,22 +25,22 @@ Defined as CSS variables and mapped in the Tailwind theme. Colours in OKLCH or h
 
 ### Colour (placeholders, replace with brand)
 
-| Token                                  | Placeholder                | Use                                                                    |
-| -------------------------------------- | -------------------------- | ---------------------------------------------------------------------- |
-| `--brand-primary`                      | deep green `#0D4A35`       | Primary buttons, links, accents                                        |
-| `--brand-deep`                         | near-black green `#0A2A1F` | Hero panels, footer, dark CTA                                          |
-| `--brand-primary-contrast`             | limewash `#FBFAF4`         | Text on primary/deep                                                   |
-| `--brand-accent`                       | lime `#CDE36F`             | The treatment marker, dark-panel buttons, small checks                 |
-| `--brand-accent-ink`                   | `#1B2F18`                  | Text on the lime accent                                                |
-| `--surface`                            | limewash `#FBFAF4`         | Page and card background                                               |
-| `--surface-alt`                        | warm sand `#F2EFE4`        | Alternating sections, quiet panels                                     |
-| `--surface-soft`                       | `#E8ECDD`                  | Inputs and soft fills (no gradients)                                   |
-| `--ink`                                | `#16211B`                  | Body text                                                              |
-| `--ink-muted`                          | `#59655C`                  | Secondary text (check contrast)                                        |
-| `--border` / `--line`                  | `#DDD9CB`                  | Lines, inputs (hairlines)                                              |
-| `--success` / `--warning` / `--danger` | green / amber / red        | Status and form feedback                                               |
-| `--whatsapp`                           | muted leaf `#D8E9D2`       | Secondary WhatsApp tint only; the glyph stays neutral                  |
-| `--focus`                              | high-contrast blue         | 2 px outline plus offset                                               |
+| Token                                  | Placeholder                | Use                                                    |
+| -------------------------------------- | -------------------------- | ------------------------------------------------------ |
+| `--brand-primary`                      | deep green `#0D4A35`       | Primary buttons, links, accents                        |
+| `--brand-deep`                         | near-black green `#0A2A1F` | Hero panels, footer, dark CTA                          |
+| `--brand-primary-contrast`             | limewash `#FBFAF4`         | Text on primary/deep                                   |
+| `--brand-accent`                       | lime `#CDE36F`             | The treatment marker, dark-panel buttons, small checks |
+| `--brand-accent-ink`                   | `#1B2F18`                  | Text on the lime accent                                |
+| `--surface`                            | limewash `#FBFAF4`         | Page and card background                               |
+| `--surface-alt`                        | warm sand `#F2EFE4`        | Alternating sections, quiet panels                     |
+| `--surface-soft`                       | `#E8ECDD`                  | Inputs and soft fills (no gradients)                   |
+| `--ink`                                | `#16211B`                  | Body text                                              |
+| `--ink-muted`                          | `#59655C`                  | Secondary text (check contrast)                        |
+| `--border` / `--line`                  | `#DDD9CB`                  | Lines, inputs (hairlines)                              |
+| `--success` / `--warning` / `--danger` | green / amber / red        | Status and form feedback                               |
+| `--whatsapp`                           | muted leaf `#D8E9D2`       | Secondary WhatsApp tint only; the glyph stays neutral  |
+| `--focus`                              | high-contrast blue         | 2 px outline plus offset                               |
 
 ### Typography
 
@@ -130,15 +130,24 @@ Edit-mode styles live in their own CSS and are loaded only on the edit route. Th
 
 Branded on 2026-11-28 and re-skinned on 2026-12-09, without forking Payload components. `src/app/(payload)/custom.scss` overrides Payload's layered CSS with the public site's **terracotta** default: `--mcs-brand` (6.7:1 on the panel canvas), `--mcs-brand-deep` and `--mcs-accent` carry light and dark palettes with hex fallbacks, so the admin matches the app while staying readable. Radii are 8–16 px, panels sit on a warm canvas with hairline borders, list tables render as cards and form focus uses a visible brand ring. The sidebar is forced visible from 1200–1499 px (Payload hides it below ~1500 px), page content uses `var(--gutter-h)`, and the six dashboard stat cards share one row. The panel theme is **static**: it does not follow the Site Settings presets, so a client-chosen palette never makes the admin unreadable. Dark mode has its own token block.
 
-| Piece       | Implementation                                                                                                                                                                                                                                                                                                                                              |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Brand marks | `src/components/admin/AdminIcon.tsx` (nav) and `AdminLogo.tsx` (login/reset), registered under `admin.components.graphics`.                                                                                                                                                                                                                                 |
+| Piece       | Implementation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brand marks | `src/components/admin/AdminIcon.tsx` (nav) and `AdminLogo.tsx` (login/reset), registered under `admin.components.graphics`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | Dashboard   | `src/components/admin/Dashboard.tsx`, registered at `admin.components.views.dashboard`. Shows six content counts with published/draft splits, the seven most recently updated pages/articles/services/products, role-aware quick actions and the newest audit entries (Super Admin only). All queries use the signed-in request, so access control applies. Stat and quick-action icons come from `lucide-react` (2026-11-28), not hand-drawn SVG. Since 2026-12-09 the "Publishing activity" panel shows only publish, unpublish, delete, price_change and export events and links to the full audit log, so login and two-factor noise stays out of the dashboard. |
-| Login       | Payload's form, restyled by `.template-minimal` and `.login__form`; logo comes from the graphics config.                                                                                                                                                                                                                                                    |
+| Login       | Payload's form, restyled by `.template-minimal` and `.login__form`; logo comes from the graphics config.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 Do not fork Payload components without a decision recorded in `DECISIONS.md`; CSS overrides and registered components are the supported extension points.
 
 ---
+
+## 7b. Layout styles and the hero carousel
+
+Every implemented block offers two to four layout styles (docs/BLOCK-STYLES.md); the style is chosen per section, never per site. They share one rhythm: the same section padding, the same image frame (`rounded-panel`, hairline border, 4:3 crop), and the image moves beside the copy at `md` and stacks below on phones. Two rules keep the page calm:
+
+- **One image per section.** A style either shows an image or it does not; nothing adds a second decorative picture.
+- **The tone carries the change.** A style that needs separation uses the alternate surface (or the deep brand band for the CTA and contact band), never a new gradient or shadow.
+
+The hero carousel uses the banner treatment per slide: full-bleed photo at 55% opacity under the brand-deep overlay, copy bottom-left, controls bottom-right (dots, previous, pause, next). Dots and controls are 40 px targets with visible focus rings; the carousel stops rotating when the visitor pauses it or prefers reduced motion.
 
 ## 8. Defensive CSS (worst-case content)
 

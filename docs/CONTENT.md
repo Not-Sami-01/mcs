@@ -118,6 +118,7 @@ Canonical values live in `src/cms/limits.ts`. They are starting points. Tune the
 | ------------------------ | --: | --: |
 | Blocks per page          |   1 |  30 |
 | Hero secondary buttons   |   0 |   2 |
+| Hero carousel slides     |   0 |   5 |
 | Trust strip items        |   3 |   5 |
 | Services grid cards      |   4 |  12 |
 | Why choose items         |   3 |   6 |

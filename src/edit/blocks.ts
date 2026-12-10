@@ -1,6 +1,7 @@
 import type { Payload } from 'payload';
 
 import { PAGE_BLOCKS } from '@/blocks/allowed';
+import { defaultStyle, styleValues } from '@/blocks/styles';
 import { COUNT_LIMITS } from '@/cms/limits';
 import type { Page } from '@/payload-types';
 import type { EditSession } from './session';
@@ -9,7 +10,14 @@ type SessionUser = Extract<EditSession, { status: 'ok' }>['user'];
 type Block = NonNullable<Page['layout']>[number];
 
 export type BlockActionInput =
-  | { op: 'add'; pageId: number | string; blockType: string; index: number }
+  | {
+      op: 'add';
+      pageId: number | string;
+      blockType: string;
+      index: number;
+      /** Layout style chosen in the add-section picker; defaults to the first. */
+      style?: string;
+    }
   | { op: 'duplicate' | 'remove' | 'toggleHidden'; pageId: number | string; blockId: string }
   | { op: 'move'; pageId: number | string; blockId: string; direction: 'up' | 'down' };
 
@@ -61,8 +69,13 @@ export async function applyBlockAction({
       if (layout.length >= max) {
         return { ok: false, code: 'INVALID', message: `Limit reached: ${max} sections.` };
       }
+      const allowed = styleValues(input.blockType);
+      const style =
+        input.style && allowed.includes(input.style) ? input.style : defaultStyle(input.blockType);
       const index = Math.max(0, Math.min(input.index, layout.length));
-      layout.splice(index, 0, { blockType: input.blockType } as Block);
+      // Hero keeps its original `variant` field; other blocks use `style`.
+      const preset = input.blockType === 'hero' ? { variant: style } : { style };
+      layout.splice(index, 0, { blockType: input.blockType, ...preset } as Block);
       break;
     }
 

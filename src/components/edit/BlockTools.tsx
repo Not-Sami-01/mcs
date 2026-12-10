@@ -4,7 +4,10 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 
 import { blockAction } from '@/app/(edit)/actions/blocks';
+import { BLOCK_STYLES, defaultStyle } from '@/blocks/styles';
 import { messages } from '@/messages';
+
+import { StyleCards, previewsFor } from './OptionPreviews';
 
 export type BlockTypeOption = { value: string; label: string };
 
@@ -143,7 +146,11 @@ export function BlockTools({
   );
 }
 
-/** "Add section" after the last block, or the first one on an empty page. */
+/**
+ * "Add section" after the last block, or the first one on an empty page.
+ * The style cards show the section's real shape with sample copy, and the
+ * chosen style is added with the block in one request (docs/BLOCK-STYLES.md).
+ */
 export function AddSection({
   pageId,
   index,
@@ -158,46 +165,72 @@ export function AddSection({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [addType, setAddType] = useState(blockTypes[0]?.value ?? '');
+  const [style, setStyle] = useState(defaultStyle(blockTypes[0]?.value ?? ''));
   const [error, setError] = useState<string | null>(null);
 
+  const previews = previewsFor(addType, addType === 'hero' ? 'variant' : 'style') ?? {};
+  const styleOptions = Object.values(previews).map((preview) => preview.style.value);
+  const activeStyle = styleOptions.includes(style) ? style : (styleOptions[0] ?? '');
+
+  function chooseType(next: string) {
+    setAddType(next);
+    setStyle(defaultStyle(next));
+  }
+
   return (
-    <div className="flex flex-wrap items-end gap-2 rounded-input border border-dashed border-line p-3">
-      <div className="min-w-40 flex-1">
-        <label htmlFor="add-section-end" className="text-xs font-medium text-ink">
-          {messages.edit.sectionType}
-        </label>
-        <select
-          id="add-section-end"
-          value={addType}
-          disabled={pending}
-          onChange={(event) => setAddType(event.target.value)}
-          className="mt-1 min-h-11 w-full rounded-input border border-line bg-surface px-3 text-sm text-ink"
-        >
-          {blockTypes.map((type) => (
-            <option key={type.value} value={type.value}>
-              {type.label}
-            </option>
-          ))}
-        </select>
+    <div className="rounded-input border border-dashed border-line p-3">
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="min-w-40 flex-1">
+          <label htmlFor="add-section-end" className="text-xs font-medium text-ink">
+            {messages.edit.sectionType}
+          </label>
+          <select
+            id="add-section-end"
+            value={addType}
+            disabled={pending}
+            onChange={(event) => chooseType(event.target.value)}
+            className="mt-1 min-h-11 w-full rounded-input border border-line bg-surface px-3 text-sm text-ink"
+          >
+            {blockTypes.map((type) => (
+              <option key={type.value} value={type.value}>
+                {type.label}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
+
+      {Object.keys(previews).length > 0 ? (
+        <div className="mt-3">
+          <p className="mb-2 text-xs font-medium text-ink-muted">{messages.edit.sectionStyle}</p>
+          <StyleCards
+            id="add-section-style"
+            previews={previews}
+            value={activeStyle}
+            onChange={setStyle}
+            columns={BLOCK_STYLES[addType]?.length === 3 ? 3 : 2}
+          />
+        </div>
+      ) : null}
+
       <button
         type="button"
         disabled={pending || !addType}
         onClick={() => {
           setError(null);
-          void blockAction({ op: 'add', pageId, blockType: addType, index })
+          void blockAction({ op: 'add', pageId, blockType: addType, index, style: activeStyle })
             .then((result) => {
               if (!result.ok) setError(result.message);
               else startTransition(() => router.refresh());
             })
             .catch(() => setError(messages.edit.saveFailed));
         }}
-        className="inline-flex min-h-11 items-center rounded-input bg-brand-primary px-4 text-sm font-medium text-brand-primary-contrast hover:bg-ink disabled:opacity-50"
+        className="mt-3 inline-flex min-h-11 items-center rounded-input bg-brand-primary px-4 text-sm font-medium text-brand-primary-contrast hover:bg-ink disabled:opacity-50"
       >
         {first ? messages.edit.addFirstSection : messages.edit.addSection}
       </button>
       {error ? (
-        <p role="status" className="w-full text-xs text-red-700">
+        <p role="status" className="mt-2 w-full text-xs text-red-700">
           {error}
         </p>
       ) : null}
