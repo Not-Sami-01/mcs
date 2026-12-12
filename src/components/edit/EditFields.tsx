@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react';
 
 import { listMediaAction, type MediaOption } from '@/app/(edit)/actions/media';
+import { MEDIA_LIMITS } from '@/cms/limits';
 import type { EditArray, EditGroup, EditNode, EditScalar } from '@/edit/registry';
 import { messages } from '@/messages';
 
@@ -252,15 +253,27 @@ function ImageControl({
     body.set('alt', alt.trim());
 
     try {
-      const response = await fetch('/api/media', { method: 'POST', body });
-      if (!response.ok) throw new Error('upload failed');
-      const doc = (await response.json()) as { doc?: { id?: number | string } };
-      if (doc.doc?.id === undefined) throw new Error('upload failed');
+      // The editor's own endpoint, not Payload's CSRF-guarded REST route.
+      const response = await fetch('/api/edit-media', { method: 'POST', body });
+      const result = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        item?: MediaOption;
+        message?: string;
+      } | null;
+      if (!response.ok || !result?.ok || !result.item) {
+        setUploadError(result?.message ?? messages.edit.uploadFailed);
+        return;
+      }
 
       mediaCache = null;
       const items = await loadMedia();
-      setMedia(items);
-      onChange(path, String(doc.doc.id));
+      // Fall back to the created document when the refreshed list lags behind.
+      setMedia(
+        items.some((item) => String(item.id) === String(result.item?.id))
+          ? items
+          : [result.item, ...items],
+      );
+      onChange(path, String(result.item.id));
       setAlt('');
     } catch {
       setUploadError(messages.edit.uploadFailed);
@@ -271,37 +284,90 @@ function ImageControl({
 
   return (
     <div>
-      <label htmlFor={id} className="text-sm font-medium text-ink">
-        {node.label}
-        {node.required ? <span className="text-ink-muted"> *</span> : null}
-      </label>
+      <div className="flex items-baseline justify-between gap-3">
+        <p id={`${id}-label`} className="text-sm font-medium text-ink">
+          {node.label}
+          {node.required ? <span className="text-ink-muted"> *</span> : null}
+        </p>
+        <p className="min-w-0 truncate text-xs text-ink-muted">
+          {selected ? selected.alt || `#${selected.id}` : messages.edit.noImage}
+        </p>
+      </div>
 
-      <div className="mt-2 flex min-w-0 items-start gap-3">
-        {selected?.thumb ? (
-          // eslint-disable-next-line @next/next/no-img-element -- media URLs come from the CMS
-          <img
-            src={selected.thumb}
-            alt={selected.alt}
-            className="h-16 w-16 shrink-0 rounded-input border border-line object-cover"
-          />
-        ) : null}
+      {/* Thumbnail grid: the editor sees every image while choosing, not just
+          the selected one. Radio inputs keep it keyboard accessible. */}
+      <div
+        role="radiogroup"
+        aria-labelledby={`${id}-label`}
+        aria-describedby={helpId}
+        aria-invalid={Boolean(error)}
+        className="mt-2 max-h-72 min-w-0 overflow-x-hidden overflow-y-auto rounded-input border border-line p-2"
+      >
+        {loading ? (
+          <p className="p-2 text-xs text-ink-muted">{messages.edit.loadingImages}</p>
+        ) : (
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            <label
+              className={`flex min-w-0 cursor-pointer flex-col gap-1 rounded-input border p-1 text-center text-xs text-ink-muted transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${
+                selectedId === ''
+                  ? 'border-brand-primary ring-1 ring-brand-primary'
+                  : 'border-line hover:border-brand-primary/60'
+              }`}
+            >
+              <input
+                type="radio"
+                name={`${id}-image`}
+                value=""
+                checked={selectedId === ''}
+                onChange={() => onChange(path, null)}
+                className="sr-only"
+              />
+              <span className="grid aspect-[4/3] place-items-center rounded-[2px] bg-surface-alt px-1">
+                {messages.edit.noImage}
+              </span>
+            </label>
 
-        <select
-          id={id}
-          value={selectedId}
-          disabled={loading}
-          aria-describedby={helpId}
-          aria-invalid={Boolean(error)}
-          onChange={(event) => onChange(path, event.target.value || null)}
-          className="min-h-11 w-full min-w-0 flex-1 rounded-input border border-line bg-surface px-3 text-sm text-ink"
-        >
-          <option value="">{loading ? messages.edit.loadingImages : messages.edit.noImage}</option>
-          {media.map((item) => (
-            <option key={item.id} value={String(item.id)}>
-              {item.alt || `#${item.id}`}
-            </option>
-          ))}
-        </select>
+            {media.map((item) => {
+              const checked = selectedId === String(item.id);
+              return (
+                <label
+                  key={item.id}
+                  className={`flex min-w-0 cursor-pointer flex-col gap-1 rounded-input border p-1 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${
+                    checked
+                      ? 'border-brand-primary bg-brand-primary/5 ring-1 ring-brand-primary'
+                      : 'border-line hover:border-brand-primary/60'
+                  }`}
+                  title={item.alt || `#${item.id}`}
+                >
+                  <input
+                    type="radio"
+                    name={`${id}-image`}
+                    value={String(item.id)}
+                    checked={checked}
+                    onChange={() => onChange(path, String(item.id))}
+                    className="sr-only"
+                  />
+                  {item.thumb ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- media URLs come from the CMS
+                    <img
+                      src={item.thumb}
+                      alt={item.alt}
+                      loading="lazy"
+                      className="aspect-[4/3] w-full rounded-[2px] bg-surface-alt object-cover"
+                    />
+                  ) : (
+                    <span className="grid aspect-[4/3] place-items-center rounded-[2px] bg-surface-alt px-1 text-[0.65rem] text-ink-muted">
+                      {item.alt || `#${item.id}`}
+                    </span>
+                  )}
+                  <span className="line-clamp-2 min-w-0 px-0.5 text-[0.65rem] leading-tight text-ink-muted">
+                    {item.alt || `#${item.id}`}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <div className="mt-3 rounded-input border border-dashed border-line p-3">
@@ -311,7 +377,7 @@ function ImageControl({
         <input
           id={`${id}-alt`}
           value={alt}
-          maxLength={160}
+          maxLength={MEDIA_LIMITS.altMaxLength}
           onChange={(event) => setAlt(event.target.value)}
           className="mt-1 min-h-11 w-full rounded-input border border-line bg-surface px-3 text-sm text-ink"
         />

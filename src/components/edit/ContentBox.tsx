@@ -184,8 +184,10 @@ export function ContentBox({
   }, [initialValues, onPreviewChange]);
 
   async function close() {
-    // Do not throw away unsaved text: keep the box open if the save fails.
-    if (dirty && !(await save())) return;
+    // A modal must always be dismissible. Try one last autosave, then close
+    // even when validation fails: otherwise a single invalid field traps the
+    // editor in the panel with no way out. Nothing is published by closing.
+    if (dirty) await save();
     onClose();
   }
 

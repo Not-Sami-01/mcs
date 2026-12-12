@@ -193,7 +193,7 @@ A failed gate shows a clear message in the content box naming the field.
 
 ## 11. Accessibility
 
-- The staff bar and content box are landmarks with labels. Focus moves into the box on open, is trapped while open, and returns to the clicked region on close. `Escape` closes (asking to confirm if there are unsaved changes).
+- The staff bar and content box are landmarks with labels. Focus moves into the box on open, is trapped while open, and returns to the clicked region on close. `Escape` closes. Unsaved changes get one last autosave attempt, and the box closes even when validation blocks that save, so a single invalid field can never trap the modal.
 - Counters and validation messages use `aria-describedby` and polite live regions.
 - Target size at least 44 px. Visible focus. Works with a sticky mobile call bar without hiding focused fields (WCAG 2.4.11).
 - Reduced motion is respected for the drawer animation.

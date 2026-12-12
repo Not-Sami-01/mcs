@@ -144,3 +144,35 @@ describe('global configuration access', () => {
     }
   });
 });
+
+describe('block field conditions', () => {
+  type ConditionalField = { admin?: { condition?: (...args: unknown[]) => boolean } };
+
+  function conditionFor(blockSlug: string, fieldName: string): (...args: unknown[]) => boolean {
+    const block = BLOCKS.find((candidate) => candidate.slug === blockSlug);
+    const field = block?.fields.find(
+      (candidate) => 'name' in candidate && candidate.name === fieldName,
+    ) as ConditionalField | undefined;
+    const condition = field?.admin?.condition;
+    if (!condition) throw new Error(`No condition on ${blockSlug}.${fieldName}`);
+    return condition;
+  }
+
+  // Block conditions get the whole page as the first argument and the block's
+  // own data as the second (Payload's `(data, siblingData)` signature). Reading
+  // the page document left the carousel slides editor permanently hidden.
+  const page = { title: 'Home', slug: 'home' };
+
+  it('shows the hero slides only for the carousel layout', () => {
+    const condition = conditionFor('hero', 'slides');
+    expect(condition(page, { variant: 'carousel' }, {})).toBe(true);
+    expect(condition(page, { variant: 'banner' }, {})).toBe(false);
+    expect(condition(page, {}, {})).toBe(false);
+  });
+
+  it('shows the manual services picker only in manual mode', () => {
+    const condition = conditionFor('servicesGrid', 'services');
+    expect(condition(page, { mode: 'manual' }, {})).toBe(true);
+    expect(condition(page, { mode: 'auto' }, {})).toBe(false);
+  });
+});

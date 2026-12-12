@@ -72,7 +72,12 @@ export const hero: Block = {
       type: 'array',
       ...rows('heroSlides'),
       admin: {
-        condition: (data) => (data as { variant?: string } | undefined)?.variant === 'carousel',
+        // Inside a block, `admin.condition` receives the whole page document as
+        // its first argument and the block's own data as the second. Reading
+        // `data.variant` here always saw the page (no `variant`) and left the
+        // slides editor hidden, so Carousel had no way to add a slide.
+        condition: (_data, siblingData) =>
+          (siblingData as { variant?: string } | undefined)?.variant === 'carousel',
         description:
           'Three to five slides. Each slide needs its own photo; the first one loads immediately.',
       },
@@ -168,7 +173,8 @@ export const servicesGrid: Block = {
       relationTo: 'services',
       hasMany: true,
       admin: {
-        condition: (data) => (data as { mode?: string } | undefined)?.mode === 'manual',
+        condition: (_data, siblingData) =>
+          (siblingData as { mode?: string } | undefined)?.mode === 'manual',
         description: 'Pick 4 to 12 services. Cards follow this order.',
       },
       validate: (value: unknown, { data }: { data?: unknown }) => {
